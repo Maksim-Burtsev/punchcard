@@ -586,15 +586,46 @@ headless run (`claude -p`, CI), post without asking: the run itself is
 the permission. When posting was not asked for, this section does not
 apply — render in the conversation as usual.
 
+**Collapsed evidence in posted cards (GitHub and GitLab).** The terminal
+render does not change. In the posted body only, fold each card's evidence
+(attribution sentences, fenced snippets, main-vs-PR block) inside a collapsed
+`<details>` block so the PR/MR timeline reads like the summary while the
+proof stays one click away:
+
+````markdown
+### 🔴 1 · Title that states the consequence
+
+[`path/file.py:42`](https://github.com/{o}/{r}/blob/{sha}/path/file.py#L42) · One sentence: who is hurt and how.
+
+<details><summary>Evidence</summary>
+
+The diff adds the loop at `path/file.py:42`:
+
+```python
+...
+```
+
+</details>
+
+> 🔧 **Fix:** one line of direction.
+````
+
+Keep the blank line after `<details><summary>Evidence</summary>` and before
+`</details>` — both GitHub and GitLab require it to render fenced code blocks
+inside `<details>`. Nothing is cut from the evidence; it is the exact same
+text, folded. What stays visible without expanding: verdict heading, readout,
+summary table, and for each card its title, linked `path:line`, damage
+sentence, and `Fix:` blockquote.
+
 **GitHub — one review, one body.** Post a single PR review with
 `event: COMMENT` — never `APPROVE` or `REQUEST_CHANGES`; the verdict
 stays a heading in the body, merge gating is the humans' call. The body
-is the standard render, whole and in order: verdict heading, readout,
-summary table, every card. Replace each card's `path:line` location
-line with a blob permalink at the reviewed head sha
-(`https://github.com/{o}/{r}/blob/{sha}/{path}#L{n}`) — GitHub expands
-same-repo permalinks into snippet cards right in the review; keep the
-fenced snippets too, permalinks decorate and fences prove. One command:
+is the standard render with each card folded as above: verdict heading,
+readout, summary table, every card. Link each card's visible `path:line`
+location to a blob permalink at the reviewed head sha
+(`[`{path}:{n}`](https://github.com/{o}/{r}/blob/{sha}/{path}#L{n})`) —
+keep the fenced snippets inside `<details>` so the proof does not depend on
+bare-URL permalink expansion. One command:
 `gh pr review {n} --comment --body-file review.md`.
 
 No inline comments. Punchcard findings are design-level cards with
@@ -617,13 +648,11 @@ None: post a new one. A PR gets one Punchcard entry in its timeline for
 its whole life, not one per run; a review that reposts itself on every
 push is the noise everyone mutes.
 
-**GitLab — one MR note.** Post the standard render as a single note:
+**GitLab — one MR note.** Post the folded render as a single note:
 `glab mr note {iid} -m "$(cat review.md)"`, with the same
-`<!-- punchcard -->` marker, credit line and update-in-place rule
-(`glab api -X PUT projects/:id/merge_requests/{iid}/notes/{note_id}`).
-GitLab does not expand blob
-permalinks into snippets, so location lines are plain markdown links to
-`/-/blob/{sha}/{path}#L{n}` and the fenced snippets carry the evidence.
+`<!-- punchcard -->` marker, credit line, `<details>` evidence fold, and
+update-in-place rule (`glab api -X PUT projects/:id/merge_requests/{iid}/notes/{note_id}`).
+Link each card's visible `path:line` location to `/-/blob/{sha}/{path}#L{n}`.
 No inline discussions, for the same reason as on GitHub.
 
 **When posting fails, the review still gets delivered.** The attempt is
