@@ -254,7 +254,16 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    the one-test command and the example that passed; how to run one
    input against base and against head — which tree, which interpreter,
    and the check that each imports its own code; what is known not to
-   run. Finders do not re-derive what the pack states.
+   run; and the `## Deterministic Leads` block printed by
+   `python3 scripts/leads.py <repo> <base sha> <head sha>` (beside this
+   file — zero model calls: missing `git log` co-change partners, recent
+   fix hotspots, newly added literals already living in other files, new
+   import edges, and call-site/implementation counts for newly added
+   abstractions). Finders do not re-derive what the pack states; every
+   pass checks any lead that falls in its scope — especially missing
+   co-change partners, duplicated literals, unexpected import edges, and
+   single-consumer abstractions — and treats a lead as a place to look,
+   never as a finding on its own.
 
    *Cleanup* runs at the point step 9 gives it, and a review stopped
    partway runs it too: `scripts/scratch.sh cleanup <repo> <scratch>`.
