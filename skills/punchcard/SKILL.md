@@ -197,9 +197,10 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    directory is more than 24 hours old, never sooner — a coordinator can
    sleep four hours mid-review. A live owner is a concurrent review;
    never touch it. Then `mktemp -d "${TMPDIR:-/tmp}/punchcard-XXXXXX"`, a
-   `.punchcard-owner` file in it with `repo=` (the absolute
-   `git rev-parse --git-common-dir`), `started=` (`date -u +%s`) and
-   `pid=$PPID`, one per line, and
+   `.punchcard-owner` file in it with `repo=` (the physical path,
+   `cd "$(git rev-parse --git-common-dir)" && pwd -P` from inside the
+   repository — the sweep compares it as a string), `started=`
+   (`date -u +%s`) and `pid=$PPID`, one per line, and
    `git worktree add --detach <scratch>/base <base>`, the same for head.
 
    *The user's tree is read-only.* Never run `git stash` — anywhere: its
@@ -404,7 +405,12 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    4. Remove every worktree and the scratch directory (Cleanup, step 3).
       A probe kept for whoever fixes the findings lives in its own small
       directory outside the scratch directory, never in a worktree.
-   5. Post, then delete `review.md`.
+   5. Show the review, or post it, and delete `review.md` — after the
+      post, a failed post, or a user who declined to post.
+
+   Showing the review is the last act, never before step 4: the turn
+   ends there, and a scratch directory whose owner is still the running
+   harness is one no sweep will touch.
 
 ## Verdict — always the first line
 

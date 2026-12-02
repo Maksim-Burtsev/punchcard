@@ -92,10 +92,14 @@ sweep() {
 
 # Clone only on one APFS volume: there cp -c is copy-on-write. Anywhere else
 # cp -c silently falls back to a full copy, and a target/ can be gigabytes.
+# Compare mount points, not st_dev: macOS reports one st_dev for / and
+# /System/Volumes/Data, which are two volumes.
 can_clone() {
+  local mp
   [ "$(uname -s)" = Darwin ] || return 1
-  [ "$(stat -f %d "$1")" = "$(stat -f %d "$2")" ] || return 1
-  mount | grep -qF " on $(df -P "$1" | awk 'NR==2 {print $NF}') (apfs"
+  mp=$(df -P "$1" | awk 'NR==2 {print $NF}')
+  [ -n "$mp" ] && [ "$mp" = "$(df -P "$2" | awk 'NR==2 {print $NF}')" ] || return 1
+  mount | grep -qF " on $mp (apfs"
 }
 
 # Reads <user_target>, never writes to it. Prints "cloned" or "empty".

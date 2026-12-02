@@ -203,6 +203,18 @@ class ScratchTest(unittest.TestCase):
                            env=self.env, capture_output=True, text=True)
         self.assertNotEqual(r.returncode, 0, "seeding over an existing target must refuse")
 
+    def test_seed_target_off_volume_is_empty(self):
+        # macOS: /usr/share sits on the sealed system volume, scratch on the data
+        # volume. cp -c would silently copy byte for byte; the helper must not.
+        src = Path("/usr/share/man")
+        mounts = {subprocess.run(["df", "-P", str(p)], capture_output=True, text=True)
+                  .stdout.splitlines()[-1].split()[-1] for p in (src, self.tmp)}
+        if sys.platform != "darwin" or len(mounts) < 2:
+            self.skipTest("needs a source on another volume")
+        dest = self.tmp / "punchcard-seed01" / "head" / "target"
+        self.assertEqual(self.helper("seed-target", src, dest), "empty")
+        self.assertEqual(list(dest.iterdir()), [])
+
     # 4. end order: review.md outside scratch outlives the cleanup
 
     def test_cleanup_keeps_review_outside_scratch(self):
