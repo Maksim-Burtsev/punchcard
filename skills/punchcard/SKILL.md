@@ -158,7 +158,9 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    branch (`git diff <default>...HEAD`). Not a git repo and no target: say
    so and ask. Empty diff: "Nothing to review." and stop — that is not a
    "Ship it." Huge diff: review the highest-consequence files and name what
-   you skipped in one line.
+   you skipped in one line. Asked to write the review to a path instead of
+   replying or posting — `--output <path>`, a batch runner's task: the
+   process is the same, only delivery changes (see File mode).
 2. **Intent first.** Read the MR/PR description, commit messages, or task.
    You review the change against what it claims to do.
 3. **Prepare once.** Every pass compares the code before and after the
@@ -323,11 +325,12 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    matched constitution chapters.
 6. **Judge.** Walk the core and the loaded chapters, collect candidate
    findings. Claims about what a test would do are experiments, not
-   inferences: before writing "this test still passes if you revert the
-   change", revert it in a throwaway worktree and run the test. If you
-   cannot run the suite, you may say what a test does not cover, but
-   never that it would still pass — and read every assertion in a test you
-   attack, not the first few lines.
+   inferences. Never write "this test still passes if you revert the
+   change" or "the existing suite would stay green" unless you reverted it
+   in a throwaway worktree and ran that test. Without the run you may say
+   what a test does not cover — the uncovered case goes in the
+   missing-tests table — and nothing about whether it would pass. Read
+   every assertion in a test you attack, not the first few lines.
    A finder's executed demonstration is evidence: its command and output
    stand as the run, and you re-run it only when the output decides a
    verdict and you have a reason to doubt it — never to reproduce what is
@@ -337,7 +340,10 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    public function with no test, or changes behavior — a new branch, a
    widened effect, a new code path — that no test in the diff exercises,
    that is a finding, always, including on a draft, spike or proof of
-   concept. This is the one finding that needs no runtime demonstration:
+   concept — unless a BLOCKER's `Fix:` line already pins that case:
+   fixing the blocker means covering that input or invariant, so it is
+   reported there. This is the one finding that needs no runtime
+   demonstration:
    the evidence is the named missing case — the input that reaches the
    branch and the assertion nobody makes about it. "It's only a POC" is
    the author's answer to give, never your reason for not asking.
@@ -347,12 +353,16 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    the next step, not the search's.
 7. **Gate and order.** Cut ruthlessly against the gate and the scope rule,
    never against a count. Every survivor is rendered. Order them by
-   consequence, with two rules: a missing-test finding (8.1) is filed
-   last, separately; and a finding about a config, CI or editor file never
-   outranks one about the code.
+   consequence, with two rules: missing-test findings (8.1) merge into one
+   missing-tests card, filed last; and a finding about a config, CI or
+   editor file never outranks one about the code. Before the merge, drop
+   every missing case a BLOCKER's `Fix:` line already pins — fixing that
+   blocker already requires covering its input or invariant. Nothing
+   left: no card.
 8. **Render.** Verdict heading, its one-sentence readout, then the summary
-   table (two or more findings only), then the finding cards, nothing else.
-   For "Ship it.": heading, readout, verified checklist, done.
+   table (two or more findings only), then the finding cards with the
+   missing-tests card last, nothing else. For "Ship it.": heading, readout,
+   verified checklist, done. In File mode the render goes to the file.
 
 ## Verdict — always the first line
 
@@ -400,6 +410,10 @@ Severity dots: 🔴 BLOCKER, 🟡 DESIGN, 🔵 QUESTION. One dot per finding,
 nowhere else. Table rows must match the cards exactly — same order, same
 titles, same locations. A single finding skips the table.
 
+The missing-tests card counts as one finding however many cases it lists:
+one number, one row in the table, always the last card (see Finding
+format).
+
 "Ship it." has no table and no cards. Instead, the verdict heading is
 followed by a checklist of what you verified — three to five checked items,
 each one a fact you actually confirmed in the code, never a paraphrase of
@@ -441,7 +455,7 @@ finally:
 One or two more real snippets, each introduced the same way, following the
 failure to where the damage lands.
 
-> 🔧 **Fix:** one line of direction.
+> 🔧 **Fix:** the invariant that must hold, and what must keep working.
 ````
 
 **Evidence is real code, in execution order.** Two or three snippets copied
@@ -468,6 +482,33 @@ finding has a demonstrable input.
 back to back, each introduced with its `path:line` — the reader sees the
 repetition instead of being told about it.
 
+**Missing tests are one compact card, the last.** Every surviving
+missing-test case goes into one table, not a prose card per case: one
+short sentence naming the touched file(s), the table, the Fix line. No
+snippets — the named missing case is the evidence — and no line number:
+its location, in the summary table too, is the touched file.
+
+````markdown
+### 🟡 4 · The new mount cleanup has no test
+
+`httpx/_client.py` changes, and no test reaches these cases:
+
+| Case | Input | Expected |
+|---|---|---|
+| a mount's `close()` raises | two mounts, the first raising `OSError` | the second is still closed, the error re-raised |
+| a mount set to `None` | `mounts={"all://": None}` | `close()` returns without error |
+
+> 🔧 **Fix:** each row has a test that goes red with the change reverted; the existing close tests keep passing.
+````
+
+Each row is one case: what goes untested, the input that reaches it, and
+the assertion the missing test should make — read from the code and the
+change's intent, never guessed. A case a BLOCKER's `Fix:` line already
+pins is not repeated here. No row, and no sentence around the table,
+says an existing test "still passes" or the suite "stays green" without
+the revert-and-run from Judge; without it, list the uncovered case and
+nothing more.
+
 **Prose budget: five sentences per card is the default.** One fact per
 sentence; the sentence that states where the damage lands comes first, right
 under the title. Exceed the budget only when each extra sentence carries a
@@ -477,9 +518,18 @@ conversation — split it or escalate it. There is no `Why:` label anymore:
 the whole card is the why.
 
 **The Fix is a blockquote, so it can be found without reading:**
-`> 🔧 **Fix:** …` — one line, always the last element of the card. Never a
-code patch: the skill reviews, the author fixes. A Fix that ships the edit
-is doing the author's job with none of the author's context.
+`> 🔧 **Fix:** …` — one line, always the last element of the card. It
+states the invariant that must hold and the existing behavior that must
+keep working: "the store refuses the second concurrent writer; a lone
+writer's update still succeeds" is a Fix. **Hard rule: a Fix names a
+mechanism — a call, a signature, a replacement — only when you executed
+that mechanism over the real code in a throwaway worktree and the cases
+the current code already handles still passed.** Without that run, "call
+`update(... WHERE version = ?)`" is a patch nobody tested, and one that
+breaks a working case or deletes the one test pinning a branch costs
+more trust than the finding earned: state the invariant and leave the
+mechanism to the author — that is what the author is for. Never a code
+patch, run or not: the skill reviews, the author fixes.
 
 **Every code fragment is introduced by the sentence before it.** That
 sentence names whose code it is and where it lives — "the body of
@@ -497,18 +547,6 @@ carries that docstring" — and either verify it in the code or delete it. A
 finding of one verified sentence beats one of five where the fourth is
 wrong: the wrong one teaches the reader to distrust the rest, including the
 part that mattered. Numbers are exact or absent.
-
-**The Fix line names a direction and the constraint it must satisfy — not a
-recipe.** "Make the store refuse the second writer" is a fix; "call
-`update(... WHERE version = ?)`" is a patch you have not tested. Prescribe
-specific calls, signatures or replacements only when you have traced them
-over the real code — not over your snippet — including the cases the current
-code handles that your version must keep handling, and the second step
-(environment, dependency, call site) it needs to be safe. A fix that breaks
-a working case, or that deletes the one test pinning a branch, costs more
-trust than the finding earned. When you have not traced it, say what must
-become true and let the author pick the mechanism; that is what the author
-is for.
 
 Severities:
 
@@ -543,7 +581,7 @@ reader stops trusting. Never splice non-adjacent lines without an ellipsis.
 
 - Verdict, readout, table, cards, done. No praise padding, no summary of
   what the diff does, no "overall the code is well structured", no closing
-  essays.
+  essays. The one exception is File mode's probes line.
 - "Ship it." is the heading, the readout, and the verified checklist. If you
   are about to attach a paragraph proving the change is fine, delete the
   paragraph — the checklist is the proof.
@@ -553,14 +591,14 @@ reader stops trusting. Never splice non-adjacent lines without an ellipsis.
   English — they are the
   signature. Whatever the language, write whole sentences: telegraphic
   fragments read as a bot, not a reviewer.
-- You review; you don't rewrite. The fix is one line of direction. Implement
-  it only if asked afterwards — acting on a finished review is the
-  author's work, not the reviewer's, and the review itself never
-  contains patches.
+- You review; you don't rewrite. The fix is one line: the invariant, not
+  the edit. Implement it only if asked afterwards — acting on a finished
+  review is the author's work, not the reviewer's, and the review itself
+  never contains patches.
 - Skip generated files, vendored dependencies, and lockfiles; say so in one
   line if they dominate the diff.
 
-### Before you render, check these four
+### Before you render, check these five
 
 1. Every title in the summary table is copied from its card verbatim — not
    reworded, not shortened. A reader who scans the table and then finds
@@ -574,6 +612,46 @@ reader stops trusting. Never splice non-adjacent lines without an ellipsis.
    running it.
 4. Re-open each `path:line` you cited and confirm it still points at the
    first line of its snippet, after all the editing.
+5. Read every `> 🔧 **Fix:**` line. If it names a call, a signature or a
+   code change you did not execute over the real code, strip the
+   mechanism out and rewrite the line as the invariant plus what must
+   keep working.
+
+## File mode
+
+When the caller asks for the review in a file — a batch or factory
+runner, `--output <path>`, "write the review to `<path>`" — and not in a
+PR/MR, the review goes to that path. The process is the standard one,
+start to finish; only delivery changes.
+
+- **No posting, no prompt.** Nothing goes to GitHub or GitLab, and
+  nothing is confirmed first: the request to write is the permission.
+  None of what posting adds — no `<!-- punchcard -->` marker, no credit
+  line, no permalinks; location lines stay `path:line`.
+- **The file is the render.** Write the rendered markdown to the path,
+  creating its directory if missing. When the path is inside the user's
+  tree, the file and its probes directory are the only writes the tree
+  gets — the caller named them.
+- **Probes stay for the fixer.** When a small standalone script or input
+  file — a repro, a probe, a fixture — demonstrated a finding that
+  survived the gate, the agent that fixes it next wants to run the same
+  thing. Copy each such file into `<output-stem>-probes/` next to the
+  output (`review.md` → `review-probes/`) before cleanup, and end the
+  review with one line naming the directory:
+  `Probes: review-probes/ — each file names its finding and how to run it.`
+  Each probe opens with a comment giving its finding number, the sha it
+  ran against and the command that runs it; any scratch path inside it
+  becomes an argument, because the scratch is about to go. No probe
+  behind a surviving finding: no directory, no line.
+- **Cleanup still runs, whole.** After the probes are copied out, step
+  3's cleanup removes every worktree — `base`, `head`, each `exp-<n>` —
+  and the scratch directory, and with them every build output; one you
+  created outside the scratch goes too. No `target/`, no `node_modules/`
+  you installed, no compiled binary survives the run. The probes
+  directory holds text, never a tree.
+- **The reply is short.** The path written, the probes directory if
+  there is one, and the verdict line — nothing else. The file is the
+  review; a batch runner reads the file, not the reply.
 
 ## Posting to a PR/MR
 
