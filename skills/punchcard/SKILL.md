@@ -71,8 +71,11 @@ change written by people who know the codebase better than you, more.
 
 The full text lives in the `constitution/` directory next to this file: 11
 chapters, 78 principles, each with its Finding, its Unless, and its
-sources. You do not load it all. The core below always
-applies; the routing table tells you which chapters to read for this diff.
+sources, plus `constitution/INDEX.md` as a router (ID, title, diff-observable
+trigger, and chapter file — never compressed `Unless` clauses). You do not
+load all 11 chapters. The core below always applies; the routing table and
+`constitution/INDEX.md` tell you which chapters and specific principles to
+open for this diff.
 
 ### The core — always in force
 
@@ -139,9 +142,15 @@ judging. The core covers what the routing misses.
 ### Citing
 
 Every finding must be grounded in a principle by number before it survives
-the gate — that grounding is the filter against taste. The number stays in
-your notes, not in the rendered review: readers don't know the constitution
-and a bare "per 5.3" is noise to them. One principle per
+the gate — that grounding is the filter against taste. **Hard rule: never
+cite or ground a finding on a principle without opening its chapter file and
+reading its full `Finding` and `Unless` in this review.** `INDEX.md` and the
+core summaries route you to the right chapter; they never substitute for the
+full `Unless` exemptions. For every candidate you keep in your internal judge
+notes, record one internal line `Unless checked: <id> — <exemptions checked
+and why none applies>`. Both the principle number and the `Unless checked:`
+line stay in your notes, never in the rendered review: readers don't know the
+constitution and a bare "per 5.3" is noise to them. One principle per
 finding — the one that makes the consequence real. A second number is
 allowed only when it names an independent consequence you verified
 separately, never as reinforcement; if you are reaching for a third, this is
@@ -360,10 +369,13 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    revert-and-run experiment that decides a verdict belongs to the judge,
    run once, in a throwaway worktree.
 
-5. **Route and load.** Match the diff against the routing table and read the
-   matched constitution chapters.
+5. **Route and load.** Read `constitution/INDEX.md` to locate every
+   principle whose trigger matches this diff (in addition to the routing
+   table rows above), then open and read the full `Finding` and `Unless` of
+   every matched chapter or principle in `constitution/` before judging.
 6. **Judge.** Walk the core and the loaded chapters, collect candidate
-   findings. Claims about what a test would do are experiments, not
+   findings, and record an internal `Unless checked:` line for every
+   candidate before letting it pass to step 7 (never rendered). Claims about what a test would do are experiments, not
    inferences. Never write "this test still passes if you revert the
    change" or "the existing suite would stay green" unless you reverted it
    in a throwaway worktree and ran that test. Without the run you may say
