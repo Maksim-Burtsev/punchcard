@@ -2,7 +2,7 @@
 name: punchcard
 description: "Architecture-level design review of a code change: module boundaries, dependency direction, data model, error paths, cost of the next change — never naming, formatting, or anything a linter catches. Use when the user invokes /punchcard, says 'punchcard review', or asks for any design, architecture, or structural review of a diff, branch, merge request, or PR. Do not use for general correctness/bug review, style feedback, or whole-repo audits."
 license: MIT
-compatibility: "Needs git and a shell; gh/glab only to post into a PR/MR. Runs the three finders in parallel when the harness has a subagent tool, sequentially otherwise; a small or mechanical diff skips the fan-out entirely."
+compatibility: "Needs git and a shell; gh/glab only to post into a PR/MR. Runs the three finders (plus a conditional fourth design finder when the diff touches structural boundaries) in parallel when the harness has a subagent tool, sequentially otherwise; a small or mechanical diff skips the fan-out entirely."
 ---
 
 # Punchcard
@@ -267,7 +267,8 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    The shortcut and the sequential passes start from the same trees and
    pack: they are cheap, and they make the main-vs-PR demonstration
    safe however the passes run.
-4. **Triage, then search in three independent passes.** Size the change
+4. **Triage, then search in three independent passes — four when the
+   diff touches structure.** Size the change
    before dispatching anything, and size it by what it does, not only by
    how long it is. A diff earns the no-fan-out shortcut only when both
    are true: it is small — as a rule of thumb, under about a hundred
@@ -284,7 +285,33 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    reading effort, and what the fan-out protects is search effort. When
    in doubt, fan out.
 
-   On the shortcut, run the three passes yourself, in sequence, each
+   Triage makes one more decision, separate from the first: whether
+   Pass 4 runs. Match the diff against the routing table now — the
+   chapters still load in step 5 — and turn Pass 4 on only for these
+   rows: `Schema, migration, stored/persisted shape`; `New remote call,
+   integration, vendor SDK`; `Auth, permissions, secrets, config
+   defaults, untrusted input`; `New service, module, layer, or published
+   boundary`; `Refactoring, rename, move, mechanical change set` unless
+   it is trivial — a rename inside one module, a dependency bump, a
+   formatting sweep: nothing moves between files or modules and no
+   signature that other code calls changes; and `Domain logic: new
+   branch, flag, enum arm, rule, type` only when the addition is a new
+   type, abstraction or boundary, not one more branch, flag or arm
+   inside what already exists. Write down the matched row before the
+   first pass starts: no row written, no Pass 4. "When in doubt, fan
+   out" decides how the passes run, never whether this one does; its
+   default is off. A localized bug fix or small inline change that
+   matches none of these rows — no new module, layer, interface or
+   wrapper, no stored, wire or published shape changed, no new
+   integration, no restructuring — gets Passes 1–3 and nothing more,
+   and Pass 4 costs it nothing. The two decisions combine plainly. On
+   the shortcut, a structural match makes Pass 4 a fourth reading you
+   run yourself, with no dispatch, so a twenty-line change to a trust
+   boundary or a new wrapper still gets it. On the full pipeline, a
+   structural match means four finders in parallel instead of three.
+
+   On the shortcut, run the passes yourself — the three, and Pass 4
+   when triage turned it on — in sequence, each
    starting from the diff again, exactly as when no subagent tool is
    available. On a change one screen tall the independence that
    subagents buy protects nothing — you can hold all of it at once —
@@ -293,16 +320,21 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    looked mid-pass — a value crosses into a dependency, a removed
    guarantee has no visible home, the mechanical change turns out to
    hide a behavior change — stop and dispatch all three passes as
-   subagents after all; the candidates you already collected go to the
+   subagents after all, and Pass 4 with them when a structural row
+   matches, including one the closer look just turned up; the
+   candidates you already collected go to the
    gate alongside theirs, and nothing is discarded. A triage decision
    is never a reason to trace less, and never a reason to skip a pass:
-   the shortcut skips the dispatch, not the readings.
+   the shortcut skips the dispatch, not the readings. Whether Pass 4 is
+   one of the readings is the row match's call, never the shortcut's.
 
-   The three passes below are three
-   readings of the same diff, run by finders that do not see each other's
+   The passes below are independent
+   readings of the same diff — three always, a fourth when a structural
+   row matched — run by finders that do not see each other's
    notes. When a subagent tool is available and triage chose the full
    pipeline, dispatch them in parallel and
-   wait for all three to return before you judge — never end your turn,
+   wait for every finder you dispatched to return before you judge —
+   never end your turn,
    set a timer or poll while a finder is still running; their return is
    what resumes you. The wait is not idle: while the finders run, do step 5
    yourself — match the routing table, load the chapters — so that when the
@@ -315,7 +347,8 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    and what that printed, or the words "not executed" — with no severity,
    no verdict and no card. Finders do not read the constitution; the
    chapters are loaded once, by you, in step 5. When no subagent tool is
-   available, run the three passes yourself
+   available, run the passes yourself — Pass 4 included when a structural
+   row matched —
    in sequence, starting each one from the diff again rather than from what
    the last pass concluded. Independence is the whole point: a reviewer who
    has written down one consequence of a value stops looking at that value,
@@ -359,6 +392,58 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    total — beyond that, name the missing case by reading. The one
    revert-and-run experiment that decides a verdict belongs to the judge,
    run once, in a throwaway worktree.
+
+   **Pass 4 — structural shape, boundaries, and house patterns.** Runs
+   only when triage wrote down a structural row. The first three passes
+   follow values, guarantees and tests through the code; this one reads
+   the shape the diff gives the code against the shape the codebase
+   already has, and every check ends in a grep, an import line or a
+   count, never in taste. It starts from the repository's own record of
+   that shape: its `CLAUDE.md` and `AGENTS.md` — at the root and in
+   every directory on the way to a changed file, read in `head` — and
+   the modules beside the changed ones. **Hard rule: this finder always
+   sees those two files; never strip them from its context or tell it
+   to skip them, inline or in a dispatch.** They are where a team writes
+   down its house patterns and the architectural rules the code alone
+   does not show, and the house-pattern check (1.7) cannot be made
+   without them. They are the repository's conventions, not the constitution,
+   which this finder still does not read. A repository with neither: the
+   neighboring modules and the grep are the whole record, and the pass
+   says so.
+
+   Then four checks. Indirection: for each new interface, trait, base
+   class, wrapper, adapter or factory, grep for its real implementations
+   and its call sites and write the counts down — a single real
+   implementation, a single call site, or a layer that passes its
+   arguments through and hides no secret, is a candidate. Dependency direction: read the import list of every
+   changed file. Domain or policy code that now imports HTTP, an ORM, a
+   vendor SDK or a CLI framework; a lower layer that branches on who
+   called it; visibility widened so one module can reach past another's
+   boundary; one concept split across sibling modules that each hold a
+   piece of it — each is a candidate. Knowledge the codebase already
+   has: for each new rule, parser, tokenizer, state machine, retry loop
+   or error-handling pattern, grep for an existing one before calling it
+   new; a second copy, or a different house way of solving the same
+   class of problem — in the code or written in `CLAUDE.md` or
+   `AGENTS.md` — is the candidate. What the new shape leaves open: a
+   call that leaves the process — network, another process, a pool —
+   with no timeout you can point at, vendor client defaults included; a
+   collection or cache with no bound; an error caught and dropped;
+   restructuring and a behavior change in the same diff, with the lines
+   that do each.
+
+   Pass 4 returns what the other finders return — candidates only. Each
+   gives the file, the line, the structural mechanism and its evidence —
+   the duplicated code path, the import edge, the implementation and
+   call-site counts, or the house pattern it departs from, with its
+   `path:line` — and for each claim the command it ran and what that
+   printed, or the words "not executed". No severity, no verdict, no
+   card. It runs no tests and reverts nothing: the test that goes red is
+   Pass 3's, and the revert-and-run that decides a verdict is the
+   judge's. Whether a candidate survives — whether an `Unless` excuses
+   the seam, whether the diff or the house pattern is the thing to fix —
+   is decided once, by you, in step 6, against the chapters loaded in
+   step 5.
 
 5. **Route and load.** Match the diff against the routing table and read the
    matched constitution chapters.
