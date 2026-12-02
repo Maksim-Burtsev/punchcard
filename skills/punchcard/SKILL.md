@@ -178,11 +178,30 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    `git stash create` prints: a commit of the working tree, staged and
    unstaged, written without touching the tree, the index or the stash
    list; copy in any untracked file the change needs. Both go in a
-   scratch directory outside the user's tree (`mktemp -d`):
+   scratch directory outside the user's tree, made by the helper next to
+   this file:
+   `scripts/scratch.sh init <repo> <base> <head> --pid $PPID`. It sweeps
+   what earlier reviews of this repository left behind, makes
+   `punchcard-XXXXXX` under `$TMPDIR`, writes its owner marker, adds
+   `base` and `head` as detached worktrees, and prints the directory.
+   Pass `$PPID` on the command line you run: in an agent's shell that is
+   the harness, which lives as long as the review. A PR with no local
+   repository: read files at its head sha through whatever opened it, as
+   the brief does, and run only what can run without a checkout.
+
+   Without the helper, the same rules by hand. Sweep first: a
+   `punchcard-*` directory in `$TMPDIR` whose marker names this
+   repository — or, with no marker, that holds a worktree this repository
+   has registered — is removed only when its owner pid is dead
+   (`! kill -0 <pid>`). No marker or no readable pid: only when the
+   directory is more than 24 hours old, never sooner — a coordinator can
+   sleep four hours mid-review. A live owner is a concurrent review;
+   never touch it. Then `mktemp -d "${TMPDIR:-/tmp}/punchcard-XXXXXX"`, a
+   `.punchcard-owner` file in it with `repo=` (the physical path,
+   `cd "$(git rev-parse --git-common-dir)" && pwd -P` from inside the
+   repository — the sweep compares it as a string), `started=`
+   (`date -u +%s`) and `pid=$PPID`, one per line, and
    `git worktree add --detach <scratch>/base <base>`, the same for head.
-   A PR with no local repository: read files at its head sha through
-   whatever opened it, as the brief does, and run only what can run
-   without a checkout.
 
    *The user's tree is read-only.* Never run `git stash` — anywhere: its
    list is shared by every worktree of the repository; `stash create`
@@ -201,13 +220,31 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    once in each tree on a real test, so the command passed on is one
    that worked. Dependencies that live in the tree (`.venv`,
    `node_modules`) are reused by the other trees through the same
-   interpreter or a symlink, not installed twice — and then check that
+   interpreter or a symlink, not installed twice — but only when the
+   diff touches no manifest or lockfile (`pyproject.toml`,
+   `requirements*.txt`, `uv.lock`, `poetry.lock`, `package.json`,
+   `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lock*`). When
+   it does, base and head need different dependencies: each tree installs
+   its own, or the comparison is recorded as not run. Then check that
    each tree runs its own code, not the copy the shared environment
    points at: an editable install imports the user's tree from anywhere,
    and a "main vs PR" run that imports the PR twice proves nothing. Ask
    the interpreter where the changed module came from, in each tree.
    When the environment cannot be made to run, record that once; every
    pass then traces by reading and says so.
+
+   Build output is per tree. Never give `base` and `head` one
+   `CARGO_TARGET_DIR`: cargo locks it, so parallel passes queue behind
+   each other, and `target/debug/<bin>` is unhashed, so both trees run
+   whichever binary was built last — importing the PR twice again. Each
+   tree, `exp-*` included, builds with `CARGO_TARGET_DIR=<tree>/target`,
+   seeded from the user's `target/` by
+   `scripts/scratch.sh seed-target <user target> <tree>/target` (or
+   `init --target <user target>`): a copy-on-write clone (`cp -c -R`) on
+   one APFS volume, an empty directory anywhere else, because off APFS
+   `cp -c` silently copies byte for byte and a `target/` can be
+   gigabytes. The user's `target/` is only ever read. `GOCACHE` is
+   content-addressed and safe to share: leave it where it is.
 
    *The context pack* is one short block, handed verbatim to every
    finder and kept by you: the target and its intent in one line; base
@@ -217,11 +254,13 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    and the check that each imports its own code; what is known not to
    run. Finders do not re-derive what the pack states.
 
-   *Cleanup.* When the review ends — rendered, posted, or stopped partway
-   — remove every worktree you added with `git worktree remove --force`
-   (it works when the directory is already gone; `prune` would also drop
-   the user's own entries) and the scratch directory. The user's
-   repository is left with the worktrees it had.
+   *Cleanup* runs at the point step 9 gives it, and a review stopped
+   partway runs it too: `scripts/scratch.sh cleanup <repo> <scratch>`.
+   It removes every worktree under the scratch directory with
+   `git worktree remove --force` (it works when the directory is already
+   gone; `prune` would also drop the user's own entries), then the
+   directory. What a crash leaves, the next review's sweep removes. The
+   user's repository is left with the worktrees it had.
 
    The shortcut and the sequential passes start from the same trees and
    pack: they are cheap, and they make the main-vs-PR demonstration
@@ -353,6 +392,25 @@ clause, and keep the finding — gaps feed the constitution's next revision.
 8. **Render.** Verdict heading, its one-sentence readout, then the summary
    table (two or more findings only), then the finding cards, nothing else.
    For "Ship it.": heading, readout, verified checklist, done.
+9. **End, in this order.** Cleanup comes before posting, so a run that
+   dies after the post leaks nothing.
+   1. The last execution — a finder's or your own experiment — has
+      finished.
+   2. Run "Before you render, check these four", re-opening every cited
+      `path:line` while `head` still exists.
+   3. If the review is posted or written out, write the final render to
+      a file outside the scratch directory
+      (`mktemp "${TMPDIR:-/tmp}/review.XXXXXX"`); that file is `review.md`
+      in the posting commands.
+   4. Remove every worktree and the scratch directory (Cleanup, step 3).
+      A probe kept for whoever fixes the findings lives in its own small
+      directory outside the scratch directory, never in a worktree.
+   5. Show the review, or post it, and delete `review.md` — after the
+      post, a failed post, or a user who declined to post.
+
+   Showing the review is the last act, never before step 4: the turn
+   ends there, and a scratch directory whose owner is still the running
+   harness is one no sweep will touch.
 
 ## Verdict — always the first line
 
@@ -573,7 +631,8 @@ reader stops trusting. Never splice non-adjacent lines without an ellipsis.
    Nothing in a fence that is not code from a file or output you produced by
    running it.
 4. Re-open each `path:line` you cited and confirm it still points at the
-   first line of its snippet, after all the editing.
+   first line of its snippet, after all the editing. Re-open it in
+   `head`, which is why this check runs before cleanup.
 
 ## Posting to a PR/MR
 
@@ -584,7 +643,10 @@ conversation, or a headless run whose task is to post. In an interactive session
 verdict line and ask before posting — posting is publishing. In a
 headless run (`claude -p`, CI), post without asking: the run itself is
 the permission. When posting was not asked for, this section does not
-apply — render in the conversation as usual.
+apply — render in the conversation as usual. `review.md` below is the
+file step 9 wrote outside the scratch directory; by the time you post,
+the worktrees are already gone. Look up your previous review (below)
+before writing that file — its readout depends on it.
 
 **Collapsed evidence in posted cards (GitHub and GitLab).** The terminal
 render does not change. In the posted body only, fold each card's evidence
@@ -661,7 +723,7 @@ token), a 404 (no access to the repo), a missing or unauthenticated
 `gh`/`glab` — in every such case render the full review in the reply as
 usual, plus one sentence naming why it was not posted — a sentence, not
 a section on how the run went. Never let a posting failure eat the
-review.
+review. Delete `review.md` either way.
 
 A finding the author has answered in the thread of your previous review
 is settled — the same rule as an answered decision in the PR
