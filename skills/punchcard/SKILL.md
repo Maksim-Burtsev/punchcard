@@ -254,7 +254,14 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    the one-test command and the example that passed; how to run one
    input against base and against head — which tree, which interpreter,
    and the check that each imports its own code; what is known not to
-   run. Finders do not re-derive what the pack states.
+   run; and, when the reviewed repository's own `CLAUDE.md` or
+   `AGENTS.md` states architectural or behavioral invariants —
+   contracts, concurrency rules, forbidden shortcuts, test and build
+   invariants, never personal style or editor rules — those invariants
+   in two to five short lines, because a clean finder never loads those
+   files. No stated invariants: no lines. The user's personal
+   `CLAUDE.md` is never a source. Finders do not re-derive what the
+   pack states.
 
    *Cleanup* runs at the point step 9 gives it, and a review stopped
    partway runs it too: `scripts/scratch.sh cleanup <repo> <scratch>`.
@@ -314,8 +321,21 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    consequence it traced to the end, and for each claim the command it ran
    and what that printed, or the words "not executed" — with no severity,
    no verdict and no card. Finders do not read the constitution; the
-   chapters are loaded once, by you, in step 5. When no subagent tool is
-   available, run the three passes yourself
+   chapters are loaded once, by you, in step 5.
+
+   Every finder dispatch — the fan-out and a shortcut that escalates
+   mid-pass — uses the clean finder when the harness lists it:
+   `subagent_type: "punchcard:punchcard-finder"` (or `"punchcard-finder"`),
+   an agent type Claude Code loads from this plugin. It runs with no `CLAUDE.md` in
+   its context, so the repository's stated invariants reach it only
+   through the pack. When neither type is listed — an `npx skills add`
+   install, Codex, Gemini CLI, any harness without plugin agents — fall
+   back without comment to the general-purpose subagent type, with the
+   same pack and the same pass. The clean finder is for Passes 1–3
+   only: never dispatch it for a design or house-pattern reading that
+   needs the repository's `CLAUDE.md` or `AGENTS.md` in full.
+
+   When no subagent tool is available, run the three passes yourself
    in sequence, starting each one from the diff again rather than from what
    the last pass concluded. Independence is the whole point: a reviewer who
    has written down one consequence of a value stops looking at that value,
