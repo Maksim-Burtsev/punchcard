@@ -3,6 +3,7 @@
   "version": "1.5.2",
   "description": "Architecture-level code review from a fifty-year veteran: design, boundaries, data and error paths — never naming or formatting. Plus a brief that orients the reviewer before the review.",
   "skills": [
-    "./skills/punchcard"
+    "./skills/punchcard",
+    "./skills/punchcard-brief"
   ]
 }

@@ -1,8 +1,8 @@
 ---
 name: punchcard-brief
-description: "Reviewer's orientation for a PR/MR/branch/diff, before the review: what the change claims, a before/after map of the flow it changed, the table of what held before and what holds now, and the hunks where the decision lands. Never a review, never findings — problems belong to the punchcard skill. Use when the user invokes /punchcard:brief, or asks what a change does, how it works now, or to be brought up to speed on a branch before reviewing it."
+description: "Reviewer's orientation for a PR/MR/branch/diff before a code review: what the change claims, a before/after ASCII map of the flow it changed, the table of what held before and what holds now, and the hunks where behavior is decided. Never a review, never findings — problems belong to the punchcard skill. Use when the user invokes /punchcard:brief, says 'punchcard brief', or explicitly asks for a pre-review brief or reviewer orientation on a PR, MR, or branch. Do not trigger on casual questions like 'what does this change do' or general code explanations."
 license: MIT
-compatibility: "Needs git and a shell. A PR/MR is opened with whatever the harness has — gh or glab if installed, an MCP or browser tool otherwise. Reads three files and the diff — no fan-out, no subagents."
+compatibility: "Needs git and a shell. A PR/MR is opened with whatever the harness has — gh or glab if installed, an MCP or browser tool otherwise. Self-contained: reads only the diff and the files the map needs — no fan-out, no subagents."
 ---
 
 # Punchcard — the brief
@@ -67,24 +67,31 @@ reviewer sees the difference.
    base64-encoded). Only the files the map needs; a hundred-file sweep is not
    a hundred calls.
 
-## Load before reading
+## Principles in force
 
-Three files, and only these three:
+Everything the brief needs lives here — do not load the full 78-principle
+review constitution. You are orienting, not judging, and loading the review
+constitution pays a review's cost for none of its output. Five reading
+principles govern this brief:
 
-- `constitution/11-the-review-act.md` — 11.2, classify the claim: the class
-  tells the reviewer which evidence would close it.
-- `constitution/09-change-refactoring-legacy.md` — 9.1, where the diff landed
-  is evidence about the boundaries; that is the altitude the map is drawn at.
-- `../../corpus/distillates/10-programmers-brain.md` — 10.9, plan knowledge,
-  not code narration.
-
-Not the whole constitution: the brief needs the reading law, not all 78
-principles. You are not judging, and loading 78 to draw one map pays a review's
-cost for none of its output.
-
-Two more principles are in force, restated here so you do not open a fourth
-file:
-
+- **Classify the claim (11.2).** Name what the change promises in one word so
+  the reviewer knows what class of claim sits in front of them:
+  - *existential* — this input now yields that output, this bug no longer reproduces;
+  - *universal* — this never deadlocks, this is always authorized, this invariant always holds, this protocol always conforms;
+  - *performance*, *capacity*, or *compatibility* — a quantitative or wire/API promise that holds only against a running system or concrete contract.
+  The brief names the class and stops there; pricing and checking the evidence
+  belongs to the review.
+- **Read where the diff landed as evidence about the boundaries (9.1).** Look
+  at which modules had to move together — a single rule, field, format or
+  behavior landing across a request type, mapper, validator and entity, or
+  repeated special cases stacking in one file. That boundary altitude is the
+  altitude at which you draw The map (skip wide, shallow mechanical edits like
+  renames or formatting passes, and remember vertical slices legitimately touch
+  a layer per stage when each layer's edit means something different there).
+- **Plan knowledge, not code narration (10.9).** Code encodes what it says,
+  not why it hangs together. Every caption states what a hunk *decides* — the
+  choice, trade-off, or behavioral switch — never a line-by-line narration
+  restating the statements below.
 - **Name the pattern the code already follows (23.7).** The surrounding code
   has a shape — a repository, a pipeline, a middleware stack, a state machine,
   a framework's conventions — and it is almost never written down. The map is
