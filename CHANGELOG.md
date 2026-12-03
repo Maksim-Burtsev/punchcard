@@ -1,5 +1,76 @@
 # Changelog
 
+## 2.0.0 — 2026-12-03
+
+- **Verify, bounded.** `/punchcard:verify` is the look after the fixes,
+  in `skills/punchcard/VERIFY.md`. Three questions and no others: was
+  each finding fixed (the earlier proof re-run at `HEAD`, plus one sibling
+  input per fixed blocker, so a guard keyed to the reported input stays
+  open), did a fix break something (Passes 1 and 2 over the fix delta
+  only), is a fix fighting its mechanism (`🔴 Wrong shape. Stop patching
+  <X>.`, never another patch). No new cards on code the full review
+  already read. Two rounds, counted in a hidden marker stored with the
+  review, then a human decides; every render ends on a `Next:` line an
+  agent can act on. `/punchcard:pr` on a PR that already carries a
+  Punchcard review now verifies instead of reviewing again; `full` after
+  the target forces the full review. Replayed on three real fix rounds
+  from merl#265: all three verdicts as expected, $1.36–$1.78 a run
+  ([#66](https://github.com/Maksim-Burtsev/punchcard/pull/66)).
+- **Scratch directories that survive a crash.** Each review's scratch
+  directory carries an owner marker, and the next review in the same
+  repository sweeps what a dead one left; a live owner is never touched.
+  Each tree builds into its own `target/`, cloned copy-on-write only
+  within one volume. `skills/punchcard/scripts/scratch.sh` does sweep,
+  init, seed and cleanup; `scripts/test_scratch_cleanup.py` is the
+  kill-test, 6/6
+  ([#61](https://github.com/Maksim-Burtsev/punchcard/pull/61)).
+- **Evidence folded in posted reviews.** On GitHub and GitLab each card's
+  evidence sits inside a collapsed `<details>`, so the PR timeline reads
+  as verdict, table and Fix lines. Nothing is cut; the terminal render is
+  unchanged ([#59](https://github.com/Maksim-Burtsev/punchcard/pull/59)).
+- **The brief stands alone.** `skills/punchcard/BRIEF.md` moved to
+  `skills/punchcard-brief/SKILL.md`, with its three principles inlined, so
+  `npx skills add` and Gemini CLI find it as a skill of its own; copy that
+  directory if you installed by hand. A `gemini-extension.json` at the
+  root ([#58](https://github.com/Maksim-Burtsev/punchcard/pull/58)).
+- **File mode, sterile Fix lines, one missing-tests table.** `--output
+  <path>` writes the review to a file, with the probes that proved
+  surviving findings copied to `<stem>-probes/` for the fixer. A Fix line
+  names a call or signature only when it was run over the real code. Missing
+  test cases merge into one `Case | Input | Expected` card, filed last
+  ([#60](https://github.com/Maksim-Burtsev/punchcard/pull/60)).
+- **`/punchcard:pr` says where the skill is.** In 13 of 16 measured
+  reviews the agent found no method in the command's text and searched
+  the disk for `SKILL.md`
+  ([#50](https://github.com/Maksim-Burtsev/punchcard/pull/50)).
+- **Measured on Opus 5.5, 300 cold runs**
+  (`benchmarks/v2.0-opus-5-5-2026-12.md`,
+  [#68](https://github.com/Maksim-Burtsev/punchcard/pull/68)), scored
+  blind by Gemini 4 Neon XHigh and Claude Opus 5.5 Max. On regression
+  PRs: 27/27 blockers against 16/21 for bare Opus 5.5 and `/code-review`,
+  false-claim weight 0.10 against 0.61–0.83 for `/code-review`, a verdict
+  in 21 of 21 runs, at a median $0.56 inline and $2.26 fanned out against
+  $0.20–$0.36. On agent-authored PRs that maintainers rejected,
+  `/code-review` came out slightly ahead on recall — 14/21 blockers and
+  11.5/30 design against 13/21 and 9.0/30 — at 2.2–2.4× the false-claim
+  weight and no verdict in 24 runs; both scored 0 on five of the
+  maintainers' deepest objections. The shipped commit re-run 20 times
+  (12/12 Track A blockers, 9/14 Track B) and the same `SKILL.md` smoked
+  on Gemini 4 Neon Medium (12/18 blockers, no false claims).
+- **Five candidates measured and not shipped**
+  ([#67](https://github.com/Maksim-Burtsev/punchcard/pull/67) ships the
+  baseline they lost to): a constitution `INDEX.md` router (+17.7% cost,
+  lost a zod key), deterministic static leads (fewer blockers on both
+  tracks), a conditional fourth design finder (+41.9% / +28.7% cost, the
+  one timeout crash), a clean finder subagent (failed the Track B blocker
+  gate, 11/21), and a prompt edit against deferring to the PR description
+  (missed every key it was aimed at). The numbers are in the README's
+  "Built, measured, rejected".
+- **The README says what the Opus 5.5 numbers support.** Install moved to
+  the top; the cost claims from Sonnet 5 are gone, because on Opus 5.5
+  Punchcard costs more than `/code-review`; Track B is reported with what
+  `/code-review` did better.
+
 ## 1.5.2 — 2026-10-19
 
 - **Your working tree is left alone.** The review prepares the
