@@ -1,6 +1,6 @@
 ---
 name: punchcard
-description: "Architecture-level design review of a code change: module boundaries, dependency direction, data model, error paths, cost of the next change — never naming, formatting, or anything a linter catches. Use when the user invokes /punchcard, says 'punchcard review', or asks for any design, architecture, or structural review of a diff, branch, merge request, or PR. Do not use for general correctness/bug review, style feedback, or whole-repo audits."
+description: "Architecture-level design review of a code change: module boundaries, dependency direction, data model, error paths, cost of the next change — never naming, formatting, or anything a linter catches. Use when the user invokes /punchcard, says 'punchcard review', or asks for any design, architecture, or structural review of a diff, branch, merge request, or PR; also for 'punchcard verify' or /punchcard:verify — re-checking fixes against an earlier Punchcard review (VERIFY.md). Do not use for general correctness/bug review, style feedback, or whole-repo audits."
 license: MIT
 compatibility: "Needs git and a shell; gh/glab only to post into a PR/MR. Runs the three finders in parallel when the harness has a subagent tool, sequentially otherwise; a small or mechanical diff skips the fan-out entirely."
 ---
@@ -148,6 +148,16 @@ separately, never as reinforcement; if you are reaching for a third, this is
 either two findings or one weak one. If a finding passes Consequence and
 Depth but fits no principle, cite `gap`, name the missing principle in one
 clause, and keep the finding — gaps feed the constitution's next revision.
+
+## Verify — after the fixes
+
+A request to check fixes against an earlier Punchcard review —
+`punchcard verify`, `/punchcard:verify`, or `/punchcard:pr` without `full`
+on a PR/MR whose Punchcard review is older than its head — is not a full
+review. Read
+`VERIFY.md`, next to this file, and follow it instead of the Process below.
+It reuses this file's gate, Passes 1 and 2, finding format, scratch
+directory and posting rules, and names each one where it does.
 
 ## Process
 
@@ -687,7 +697,11 @@ start to finish; only delivery changes.
 - **No posting, no prompt.** Nothing goes to GitHub or GitLab, and
   nothing is confirmed first: the request to write is the permission.
   None of what posting adds — no `<!-- punchcard -->` marker, no credit
-  line, no permalinks; location lines stay `path:line`.
+  line, no permalinks; location lines stay `path:line`. The one line kept
+  is the verify marker, the file's first line, hidden when rendered:
+  `<!-- punchcard verify 0/2 sha=<head> base=<base> -->` with the full
+  shas step 3 pinned. A later verify reads its round and what was
+  reviewed there (`VERIFY.md`).
 - **The file is the render.** Write the rendered markdown to the path,
   creating its directory if missing. When the path is inside the user's
   tree, the file and its probes directory are the only writes the tree
@@ -726,6 +740,14 @@ apply — render in the conversation as usual. `review.md` below is the
 file step 9 wrote outside the scratch directory; by the time you post,
 the worktrees are already gone. Look up your previous review (below)
 before writing that file — its readout depends on it.
+
+**An earlier review makes `/punchcard:pr` a verify.** `/punchcard:pr` looks
+that previous review up first, before step 1. When it carries a verify
+marker — the second line, below — whose `sha` is older than the PR/MR head,
+the fixes are verified, not reviewed again: follow `VERIFY.md`, next to
+this file. When the `sha` is the head, nothing moved: one line, nothing
+posted. `full` after the target always runs the full review, and so does an
+earlier review without the marker; the full review writes `0/2`.
 
 **Collapsed evidence in posted cards (GitHub and GitLab).** The terminal
 render does not change. In the posted body only, fold each card's evidence
@@ -776,7 +798,11 @@ cards already carry file, line, permalink and snippet. One coherent
 report beats a split one.
 
 **One review per PR, updated in place.** Start the body with the marker
-`<!-- punchcard -->` on its own line, and put the credit line under it,
+`<!-- punchcard -->` on its own line. The second line is the verify
+marker, `<!-- punchcard verify 0/2 sha=<head> base=<base> -->`, with the
+full shas step 3 pinned: it is where `VERIFY.md` keeps its round across
+sessions, and it never goes first, because the lookup below matches a body
+that starts with `<!-- punchcard -->`. Put the credit line under the two,
 above the verdict heading:
 `<sub>Design review by [Punchcard](https://github.com/Maksim-Burtsev/punchcard)</sub>`.
 A reader who likes the review finds where it came from. Before posting, look for your own
