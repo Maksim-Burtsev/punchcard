@@ -1,6 +1,6 @@
 ---
 name: punchcard
-description: "Architecture-level design review of a code change: module boundaries, dependency direction, data model, error paths, cost of the next change — never naming, formatting, or anything a linter catches. Use when the user invokes /punchcard, says 'punchcard review', or asks for any design, architecture, or structural review of a diff, branch, merge request, or PR. Do not use for general correctness/bug review, style feedback, or whole-repo audits."
+description: "Architecture-level design review of a code change: module boundaries, dependency direction, data model, error paths, cost of the next change — never naming, formatting, or anything a linter catches. Use when the user invokes /punchcard, says 'punchcard review', or asks for any design, architecture, or structural review of a diff, branch, merge request, or PR; also for 'punchcard verify' or /punchcard:verify — re-checking fixes against an earlier Punchcard review (VERIFY.md). Do not use for general correctness/bug review, style feedback, or whole-repo audits."
 license: MIT
 compatibility: "Needs git and a shell; gh/glab only to post into a PR/MR. Runs the three finders in parallel when the harness has a subagent tool, sequentially otherwise; a small or mechanical diff skips the fan-out entirely."
 ---
@@ -149,6 +149,16 @@ either two findings or one weak one. If a finding passes Consequence and
 Depth but fits no principle, cite `gap`, name the missing principle in one
 clause, and keep the finding — gaps feed the constitution's next revision.
 
+## Verify — after the fixes
+
+A request to check fixes against an earlier Punchcard review —
+`punchcard verify`, `/punchcard:verify`, or `/punchcard:pr` without `full`
+on a PR/MR whose Punchcard review is older than its head — is not a full
+review. Read
+`VERIFY.md`, next to this file, and follow it instead of the Process below.
+It reuses this file's gate, Passes 1 and 2, finding format, scratch
+directory and posting rules, and names each one where it does.
+
 ## Process
 
 1. **Acquire the change.** In order of precedence: an explicitly given
@@ -158,7 +168,9 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    branch (`git diff <default>...HEAD`). Not a git repo and no target: say
    so and ask. Empty diff: "Nothing to review." and stop — that is not a
    "Ship it." Huge diff: review the highest-consequence files and name what
-   you skipped in one line.
+   you skipped in one line. Asked to write the review to a path instead of
+   replying or posting — `--output <path>`, a batch runner's task: the
+   process is the same, only delivery changes (see File mode).
 2. **Intent first.** Read the MR/PR description, commit messages, or task.
    You review the change against what it claims to do.
 3. **Prepare once.** Every pass compares the code before and after the
@@ -178,11 +190,30 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    `git stash create` prints: a commit of the working tree, staged and
    unstaged, written without touching the tree, the index or the stash
    list; copy in any untracked file the change needs. Both go in a
-   scratch directory outside the user's tree (`mktemp -d`):
+   scratch directory outside the user's tree, made by the helper next to
+   this file:
+   `scripts/scratch.sh init <repo> <base> <head> --pid $PPID`. It sweeps
+   what earlier reviews of this repository left behind, makes
+   `punchcard-XXXXXX` under `$TMPDIR`, writes its owner marker, adds
+   `base` and `head` as detached worktrees, and prints the directory.
+   Pass `$PPID` on the command line you run: in an agent's shell that is
+   the harness, which lives as long as the review. A PR with no local
+   repository: read files at its head sha through whatever opened it, as
+   the brief does, and run only what can run without a checkout.
+
+   Without the helper, the same rules by hand. Sweep first: a
+   `punchcard-*` directory in `$TMPDIR` whose marker names this
+   repository — or, with no marker, that holds a worktree this repository
+   has registered — is removed only when its owner pid is dead
+   (`! kill -0 <pid>`). No marker or no readable pid: only when the
+   directory is more than 24 hours old, never sooner — a coordinator can
+   sleep four hours mid-review. A live owner is a concurrent review;
+   never touch it. Then `mktemp -d "${TMPDIR:-/tmp}/punchcard-XXXXXX"`, a
+   `.punchcard-owner` file in it with `repo=` (the physical path,
+   `cd "$(git rev-parse --git-common-dir)" && pwd -P` from inside the
+   repository — the sweep compares it as a string), `started=`
+   (`date -u +%s`) and `pid=$PPID`, one per line, and
    `git worktree add --detach <scratch>/base <base>`, the same for head.
-   A PR with no local repository: read files at its head sha through
-   whatever opened it, as the brief does, and run only what can run
-   without a checkout.
 
    *The user's tree is read-only.* Never run `git stash` — anywhere: its
    list is shared by every worktree of the repository; `stash create`
@@ -201,13 +232,31 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    once in each tree on a real test, so the command passed on is one
    that worked. Dependencies that live in the tree (`.venv`,
    `node_modules`) are reused by the other trees through the same
-   interpreter or a symlink, not installed twice — and then check that
+   interpreter or a symlink, not installed twice — but only when the
+   diff touches no manifest or lockfile (`pyproject.toml`,
+   `requirements*.txt`, `uv.lock`, `poetry.lock`, `package.json`,
+   `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lock*`). When
+   it does, base and head need different dependencies: each tree installs
+   its own, or the comparison is recorded as not run. Then check that
    each tree runs its own code, not the copy the shared environment
    points at: an editable install imports the user's tree from anywhere,
    and a "main vs PR" run that imports the PR twice proves nothing. Ask
    the interpreter where the changed module came from, in each tree.
    When the environment cannot be made to run, record that once; every
    pass then traces by reading and says so.
+
+   Build output is per tree. Never give `base` and `head` one
+   `CARGO_TARGET_DIR`: cargo locks it, so parallel passes queue behind
+   each other, and `target/debug/<bin>` is unhashed, so both trees run
+   whichever binary was built last — importing the PR twice again. Each
+   tree, `exp-*` included, builds with `CARGO_TARGET_DIR=<tree>/target`,
+   seeded from the user's `target/` by
+   `scripts/scratch.sh seed-target <user target> <tree>/target` (or
+   `init --target <user target>`): a copy-on-write clone (`cp -c -R`) on
+   one APFS volume, an empty directory anywhere else, because off APFS
+   `cp -c` silently copies byte for byte and a `target/` can be
+   gigabytes. The user's `target/` is only ever read. `GOCACHE` is
+   content-addressed and safe to share: leave it where it is.
 
    *The context pack* is one short block, handed verbatim to every
    finder and kept by you: the target and its intent in one line; base
@@ -217,11 +266,13 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    and the check that each imports its own code; what is known not to
    run. Finders do not re-derive what the pack states.
 
-   *Cleanup.* When the review ends — rendered, posted, or stopped partway
-   — remove every worktree you added with `git worktree remove --force`
-   (it works when the directory is already gone; `prune` would also drop
-   the user's own entries) and the scratch directory. The user's
-   repository is left with the worktrees it had.
+   *Cleanup* runs at the point step 9 gives it, and a review stopped
+   partway runs it too: `scripts/scratch.sh cleanup <repo> <scratch>`.
+   It removes every worktree under the scratch directory with
+   `git worktree remove --force` (it works when the directory is already
+   gone; `prune` would also drop the user's own entries), then the
+   directory. What a crash leaves, the next review's sweep removes. The
+   user's repository is left with the worktrees it had.
 
    The shortcut and the sequential passes start from the same trees and
    pack: they are cheap, and they make the main-vs-PR demonstration
@@ -323,11 +374,12 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    matched constitution chapters.
 6. **Judge.** Walk the core and the loaded chapters, collect candidate
    findings. Claims about what a test would do are experiments, not
-   inferences: before writing "this test still passes if you revert the
-   change", revert it in a throwaway worktree and run the test. If you
-   cannot run the suite, you may say what a test does not cover, but
-   never that it would still pass — and read every assertion in a test you
-   attack, not the first few lines.
+   inferences. Never write "this test still passes if you revert the
+   change" or "the existing suite would stay green" unless you reverted it
+   in a throwaway worktree and ran that test. Without the run you may say
+   what a test does not cover — the uncovered case goes in the
+   missing-tests table — and nothing about whether it would pass. Read
+   every assertion in a test you attack, not the first few lines.
    A finder's executed demonstration is evidence: its command and output
    stand as the run, and you re-run it only when the output decides a
    verdict and you have a reason to doubt it — never to reproduce what is
@@ -337,7 +389,10 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    public function with no test, or changes behavior — a new branch, a
    widened effect, a new code path — that no test in the diff exercises,
    that is a finding, always, including on a draft, spike or proof of
-   concept. This is the one finding that needs no runtime demonstration:
+   concept — unless a BLOCKER's `Fix:` line already pins that case:
+   fixing the blocker means covering that input or invariant, so it is
+   reported there. This is the one finding that needs no runtime
+   demonstration:
    the evidence is the named missing case — the input that reaches the
    branch and the assertion nobody makes about it. "It's only a POC" is
    the author's answer to give, never your reason for not asking.
@@ -347,12 +402,36 @@ clause, and keep the finding — gaps feed the constitution's next revision.
    the next step, not the search's.
 7. **Gate and order.** Cut ruthlessly against the gate and the scope rule,
    never against a count. Every survivor is rendered. Order them by
-   consequence, with two rules: a missing-test finding (8.1) is filed
-   last, separately; and a finding about a config, CI or editor file never
-   outranks one about the code.
+   consequence, with two rules: missing-test findings (8.1) merge into one
+   missing-tests card, filed last; and a finding about a config, CI or
+   editor file never outranks one about the code. Before the merge, drop
+   every missing case a BLOCKER's `Fix:` line already pins — fixing that
+   blocker already requires covering its input or invariant. Nothing
+   left: no card.
 8. **Render.** Verdict heading, its one-sentence readout, then the summary
-   table (two or more findings only), then the finding cards, nothing else.
-   For "Ship it.": heading, readout, verified checklist, done.
+   table (two or more findings only), then the finding cards with the
+   missing-tests card last, nothing else. For "Ship it.": heading, readout,
+   verified checklist, done. In File mode the render goes to the file.
+9. **End, in this order.** Cleanup comes before posting, so a run that
+   dies after the post leaks nothing.
+   1. The last execution — a finder's or your own experiment — has
+      finished.
+   2. Run "Before you render, check these five", re-opening every cited
+      `path:line` while `head` still exists.
+   3. If posting, write the final render to a file outside the scratch
+      directory (`mktemp "${TMPDIR:-/tmp}/review.XXXXXX"`); that file is
+      `review.md` in the posting commands. In File mode, write the render
+      to the requested path and copy any probes for surviving findings into
+      `<output-stem>-probes/` now, before cleanup.
+   4. Remove every worktree and the scratch directory (Cleanup, step 3).
+      A probe kept for whoever fixes the findings lives in its own small
+      directory outside the scratch directory, never in a worktree.
+   5. Show the review, or post it, and delete the temporary `review.md` —
+      after the post, a failed post, or a user who declined to post.
+
+   Showing the review is the last act, never before step 4: the turn
+   ends there, and a scratch directory whose owner is still the running
+   harness is one no sweep will touch.
 
 ## Verdict — always the first line
 
@@ -400,6 +479,10 @@ Severity dots: 🔴 BLOCKER, 🟡 DESIGN, 🔵 QUESTION. One dot per finding,
 nowhere else. Table rows must match the cards exactly — same order, same
 titles, same locations. A single finding skips the table.
 
+The missing-tests card counts as one finding however many cases it lists:
+one number, one row in the table, always the last card (see Finding
+format).
+
 "Ship it." has no table and no cards. Instead, the verdict heading is
 followed by a checklist of what you verified — three to five checked items,
 each one a fact you actually confirmed in the code, never a paraphrase of
@@ -441,7 +524,7 @@ finally:
 One or two more real snippets, each introduced the same way, following the
 failure to where the damage lands.
 
-> 🔧 **Fix:** one line of direction.
+> 🔧 **Fix:** the invariant that must hold, and what must keep working.
 ````
 
 **Evidence is real code, in execution order.** Two or three snippets copied
@@ -468,6 +551,33 @@ finding has a demonstrable input.
 back to back, each introduced with its `path:line` — the reader sees the
 repetition instead of being told about it.
 
+**Missing tests are one compact card, the last.** Every surviving
+missing-test case goes into one table, not a prose card per case: one
+short sentence naming the touched file(s), the table, the Fix line. No
+snippets — the named missing case is the evidence — and no line number:
+its location, in the summary table too, is the touched file.
+
+````markdown
+### 🟡 4 · The new mount cleanup has no test
+
+`httpx/_client.py` changes, and no test reaches these cases:
+
+| Case | Input | Expected |
+|---|---|---|
+| a mount's `close()` raises | two mounts, the first raising `OSError` | the second is still closed, the error re-raised |
+| a mount set to `None` | `mounts={"all://": None}` | `close()` returns without error |
+
+> 🔧 **Fix:** each row has a test that goes red with the change reverted; the existing close tests keep passing.
+````
+
+Each row is one case: what goes untested, the input that reaches it, and
+the assertion the missing test should make — read from the code and the
+change's intent, never guessed. A case a BLOCKER's `Fix:` line already
+pins is not repeated here. No row, and no sentence around the table,
+says an existing test "still passes" or the suite "stays green" without
+the revert-and-run from Judge; without it, list the uncovered case and
+nothing more.
+
 **Prose budget: five sentences per card is the default.** One fact per
 sentence; the sentence that states where the damage lands comes first, right
 under the title. Exceed the budget only when each extra sentence carries a
@@ -477,9 +587,18 @@ conversation — split it or escalate it. There is no `Why:` label anymore:
 the whole card is the why.
 
 **The Fix is a blockquote, so it can be found without reading:**
-`> 🔧 **Fix:** …` — one line, always the last element of the card. Never a
-code patch: the skill reviews, the author fixes. A Fix that ships the edit
-is doing the author's job with none of the author's context.
+`> 🔧 **Fix:** …` — one line, always the last element of the card. It
+states the invariant that must hold and the existing behavior that must
+keep working: "the store refuses the second concurrent writer; a lone
+writer's update still succeeds" is a Fix. **Hard rule: a Fix names a
+mechanism — a call, a signature, a replacement — only when you executed
+that mechanism over the real code in a throwaway worktree and the cases
+the current code already handles still passed.** Without that run, "call
+`update(... WHERE version = ?)`" is a patch nobody tested, and one that
+breaks a working case or deletes the one test pinning a branch costs
+more trust than the finding earned: state the invariant and leave the
+mechanism to the author — that is what the author is for. Never a code
+patch, run or not: the skill reviews, the author fixes.
 
 **Every code fragment is introduced by the sentence before it.** That
 sentence names whose code it is and where it lives — "the body of
@@ -497,18 +616,6 @@ carries that docstring" — and either verify it in the code or delete it. A
 finding of one verified sentence beats one of five where the fourth is
 wrong: the wrong one teaches the reader to distrust the rest, including the
 part that mattered. Numbers are exact or absent.
-
-**The Fix line names a direction and the constraint it must satisfy — not a
-recipe.** "Make the store refuse the second writer" is a fix; "call
-`update(... WHERE version = ?)`" is a patch you have not tested. Prescribe
-specific calls, signatures or replacements only when you have traced them
-over the real code — not over your snippet — including the cases the current
-code handles that your version must keep handling, and the second step
-(environment, dependency, call site) it needs to be safe. A fix that breaks
-a working case, or that deletes the one test pinning a branch, costs more
-trust than the finding earned. When you have not traced it, say what must
-become true and let the author pick the mechanism; that is what the author
-is for.
 
 Severities:
 
@@ -543,7 +650,7 @@ reader stops trusting. Never splice non-adjacent lines without an ellipsis.
 
 - Verdict, readout, table, cards, done. No praise padding, no summary of
   what the diff does, no "overall the code is well structured", no closing
-  essays.
+  essays. The one exception is File mode's probes line.
 - "Ship it." is the heading, the readout, and the verified checklist. If you
   are about to attach a paragraph proving the change is fine, delete the
   paragraph — the checklist is the proof.
@@ -553,14 +660,14 @@ reader stops trusting. Never splice non-adjacent lines without an ellipsis.
   English — they are the
   signature. Whatever the language, write whole sentences: telegraphic
   fragments read as a bot, not a reviewer.
-- You review; you don't rewrite. The fix is one line of direction. Implement
-  it only if asked afterwards — acting on a finished review is the
-  author's work, not the reviewer's, and the review itself never
-  contains patches.
+- You review; you don't rewrite. The fix is one line: the invariant, not
+  the edit. Implement it only if asked afterwards — acting on a finished
+  review is the author's work, not the reviewer's, and the review itself
+  never contains patches.
 - Skip generated files, vendored dependencies, and lockfiles; say so in one
   line if they dominate the diff.
 
-### Before you render, check these four
+### Before you render, check these five
 
 1. Every title in the summary table is copied from its card verbatim — not
    reworded, not shortened. A reader who scans the table and then finds
@@ -573,7 +680,52 @@ reader stops trusting. Never splice non-adjacent lines without an ellipsis.
    Nothing in a fence that is not code from a file or output you produced by
    running it.
 4. Re-open each `path:line` you cited and confirm it still points at the
-   first line of its snippet, after all the editing.
+   first line of its snippet, after all the editing. Re-open it in
+   `head`, which is why this check runs before cleanup.
+5. Read every `> 🔧 **Fix:**` line. If it names a call, a signature or a
+   code change you did not execute over the real code, strip the
+   mechanism out and rewrite the line as the invariant plus what must
+   keep working.
+
+## File mode
+
+When the caller asks for the review in a file — a batch or factory
+runner, `--output <path>`, "write the review to `<path>`" — and not in a
+PR/MR, the review goes to that path. The process is the standard one,
+start to finish; only delivery changes.
+
+- **No posting, no prompt.** Nothing goes to GitHub or GitLab, and
+  nothing is confirmed first: the request to write is the permission.
+  None of what posting adds — no `<!-- punchcard -->` marker, no credit
+  line, no permalinks; location lines stay `path:line`. The one line kept
+  is the verify marker, the file's first line, hidden when rendered:
+  `<!-- punchcard verify 0/2 sha=<head> base=<base> -->` with the full
+  shas step 3 pinned. A later verify reads its round and what was
+  reviewed there (`VERIFY.md`).
+- **The file is the render.** Write the rendered markdown to the path,
+  creating its directory if missing. When the path is inside the user's
+  tree, the file and its probes directory are the only writes the tree
+  gets — the caller named them.
+- **Probes stay for the fixer.** When a small standalone script or input
+  file — a repro, a probe, a fixture — demonstrated a finding that
+  survived the gate, the agent that fixes it next wants to run the same
+  thing. Copy each such file into `<output-stem>-probes/` next to the
+  output (`review.md` → `review-probes/`) before cleanup, and end the
+  review with one line naming the directory:
+  `Probes: review-probes/ — each file names its finding and how to run it.`
+  Each probe opens with a comment giving its finding number, the sha it
+  ran against and the command that runs it; any scratch path inside it
+  becomes an argument, because the scratch is about to go. No probe
+  behind a surviving finding: no directory, no line.
+- **Cleanup still runs, whole.** After the probes are copied out, step
+  3's cleanup removes every worktree — `base`, `head`, each `exp-<n>` —
+  and the scratch directory, and with them every build output; one you
+  created outside the scratch goes too. No `target/`, no `node_modules/`
+  you installed, no compiled binary survives the run. The probes
+  directory holds text, never a tree.
+- **The reply is short.** The path written, the probes directory if
+  there is one, and the verdict line — nothing else. The file is the
+  review; a batch runner reads the file, not the reply.
 
 ## Posting to a PR/MR
 
@@ -584,17 +736,59 @@ conversation, or a headless run whose task is to post. In an interactive session
 verdict line and ask before posting — posting is publishing. In a
 headless run (`claude -p`, CI), post without asking: the run itself is
 the permission. When posting was not asked for, this section does not
-apply — render in the conversation as usual.
+apply — render in the conversation as usual. `review.md` below is the
+file step 9 wrote outside the scratch directory; by the time you post,
+the worktrees are already gone. Look up your previous review (below)
+before writing that file — its readout depends on it.
+
+**An earlier review makes `/punchcard:pr` a verify.** `/punchcard:pr` looks
+that previous review up first, before step 1. When it carries a verify
+marker — the second line, below — whose `sha` is older than the PR/MR head,
+the fixes are verified, not reviewed again: follow `VERIFY.md`, next to
+this file. When the `sha` is the head, nothing moved: one line, nothing
+posted. `full` after the target always runs the full review, and so does an
+earlier review without the marker; the full review writes `0/2`.
+
+**Collapsed evidence in posted cards (GitHub and GitLab).** The terminal
+render does not change. In the posted body only, fold each card's evidence
+(attribution sentences, fenced snippets, main-vs-PR block) inside a collapsed
+`<details>` block so the PR/MR timeline reads like the summary while the
+proof stays one click away:
+
+````markdown
+### 🔴 1 · Title that states the consequence
+
+[`path/file.py:42`](https://github.com/{o}/{r}/blob/{sha}/path/file.py#L42) · One sentence: who is hurt and how.
+
+<details><summary>Evidence</summary>
+
+The diff adds the loop at `path/file.py:42`:
+
+```python
+...
+```
+
+</details>
+
+> 🔧 **Fix:** one line of direction.
+````
+
+Keep the blank line after `<details><summary>Evidence</summary>` and before
+`</details>` — both GitHub and GitLab require it to render fenced code blocks
+inside `<details>`. Nothing is cut from the evidence; it is the exact same
+text, folded. What stays visible without expanding: verdict heading, readout,
+summary table, and for each card its title, linked `path:line`, damage
+sentence, and `Fix:` blockquote.
 
 **GitHub — one review, one body.** Post a single PR review with
 `event: COMMENT` — never `APPROVE` or `REQUEST_CHANGES`; the verdict
 stays a heading in the body, merge gating is the humans' call. The body
-is the standard render, whole and in order: verdict heading, readout,
-summary table, every card. Replace each card's `path:line` location
-line with a blob permalink at the reviewed head sha
-(`https://github.com/{o}/{r}/blob/{sha}/{path}#L{n}`) — GitHub expands
-same-repo permalinks into snippet cards right in the review; keep the
-fenced snippets too, permalinks decorate and fences prove. One command:
+is the standard render with each card folded as above: verdict heading,
+readout, summary table, every card. Link each card's visible `path:line`
+location to a blob permalink at the reviewed head sha
+(`[`{path}:{n}`](https://github.com/{o}/{r}/blob/{sha}/{path}#L{n})`) —
+keep the fenced snippets inside `<details>` so the proof does not depend on
+bare-URL permalink expansion. One command:
 `gh pr review {n} --comment --body-file review.md`.
 
 No inline comments. Punchcard findings are design-level cards with
@@ -604,7 +798,11 @@ cards already carry file, line, permalink and snippet. One coherent
 report beats a split one.
 
 **One review per PR, updated in place.** Start the body with the marker
-`<!-- punchcard -->` on its own line, and put the credit line under it,
+`<!-- punchcard -->` on its own line. The second line is the verify
+marker, `<!-- punchcard verify 0/2 sha=<head> base=<base> -->`, with the
+full shas step 3 pinned: it is where `VERIFY.md` keeps its round across
+sessions, and it never goes first, because the lookup below matches a body
+that starts with `<!-- punchcard -->`. Put the credit line under the two,
 above the verdict heading:
 `<sub>Design review by [Punchcard](https://github.com/Maksim-Burtsev/punchcard)</sub>`.
 A reader who likes the review finds where it came from. Before posting, look for your own
@@ -617,13 +815,11 @@ None: post a new one. A PR gets one Punchcard entry in its timeline for
 its whole life, not one per run; a review that reposts itself on every
 push is the noise everyone mutes.
 
-**GitLab — one MR note.** Post the standard render as a single note:
+**GitLab — one MR note.** Post the folded render as a single note:
 `glab mr note {iid} -m "$(cat review.md)"`, with the same
-`<!-- punchcard -->` marker, credit line and update-in-place rule
-(`glab api -X PUT projects/:id/merge_requests/{iid}/notes/{note_id}`).
-GitLab does not expand blob
-permalinks into snippets, so location lines are plain markdown links to
-`/-/blob/{sha}/{path}#L{n}` and the fenced snippets carry the evidence.
+`<!-- punchcard -->` marker, credit line, `<details>` evidence fold, and
+update-in-place rule (`glab api -X PUT projects/:id/merge_requests/{iid}/notes/{note_id}`).
+Link each card's visible `path:line` location to `/-/blob/{sha}/{path}#L{n}`.
 No inline discussions, for the same reason as on GitHub.
 
 **When posting fails, the review still gets delivered.** The attempt is
@@ -632,7 +828,7 @@ token), a 404 (no access to the repo), a missing or unauthenticated
 `gh`/`glab` — in every such case render the full review in the reply as
 usual, plus one sentence naming why it was not posted — a sentence, not
 a section on how the run went. Never let a posting failure eat the
-review.
+review. Delete `review.md` either way.
 
 A finding the author has answered in the thread of your previous review
 is settled — the same rule as an answered decision in the PR

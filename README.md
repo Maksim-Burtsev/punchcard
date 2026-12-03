@@ -12,7 +12,7 @@
 
 <p align="center">Architecture-level code review <strong>for any coding agent</strong>.<br>
 Three independent searches, one verdict, every blocker demonstrated by running the code.<br><br>
-<strong>Benchmarked head-to-head with Claude Code's <code>/code-review</code> on real PRs: more blockers reported, the deepest caught by Punchcard alone, one verdict every single run — not a list when it feels like it. <a href="benchmarks/three-way-sonnet-2026-08.md">The numbers.</a></strong></p>
+<strong>Measured against Claude Code's <code>/code-review</code> on Opus 5.5, scored blind by two models: on regression PRs, every blocker (27/27 against 16/21), a sixth to an eighth of the false-claim weight and a verdict every run. On design PRs that maintainers rejected, <code>/code-review</code> found slightly more, at about twice the false-claim weight. It costs more than <code>/code-review</code>. <a href="benchmarks/v2.0-opus-5-5-2026-12.md">The numbers.</a></strong></p>
 
 ---
 
@@ -23,15 +23,139 @@ change. Back comes the same review every time — one verdict, a summary
 table, one card per finding, every claim shown on the code — inside
 whatever coding agent you already work in.
 
+What he is measured to be good at: finding the regression and proving it by
+running `main` and the change side by side. He raises structural and design
+problems too, at a slightly lower rate than `/code-review` — and on the
+deepest design objections maintainers raise, neither finds much
+([Measured](#measured)).
+
+## Install
+
+```
+npx skills add Maksim-Burtsev/punchcard
+```
+
+Any agent: this installs both skills, the review and the brief, into every
+harness it finds on the machine. Everything below installs the same skills
+by hand.
+
+<details>
+<summary><strong>Claude Code</strong> — as a plugin, with <code>/punchcard</code>, <code>/punchcard:pr</code>, <code>/punchcard:verify</code> and <code>/punchcard:brief</code></summary>
+
+```
+/plugin marketplace add Maksim-Burtsev/punchcard
+/plugin install punchcard@punchcard   # plugin@marketplace
+```
+
+Or load it for one session without installing:
+
+```
+claude --plugin-dir path/to/punchcard
+```
+
+</details>
+
+<details>
+<summary><strong>Gemini CLI</strong></summary>
+
+```
+npx skills add Maksim-Burtsev/punchcard -a gemini-cli
+```
+
+The repository root carries a `gemini-extension.json`, so it also installs
+as an extension:
+
+```
+gemini extensions install https://github.com/Maksim-Burtsev/punchcard
+```
+
+</details>
+
+<details>
+<summary><strong>Codex · Cursor · Copilot · OpenCode · Amp · Zed · Cline · Pi</strong></summary>
+
+```
+npx skills add Maksim-Burtsev/punchcard -a codex     # or cursor, copilot, …
+```
+
+Or drop them in by hand — each skill is one self-contained directory:
+
+```
+cp -r skills/punchcard skills/punchcard-brief .agents/skills/
+```
+
+Invoke it as `$punchcard <target>` in Codex, `/punchcard <target>`
+elsewhere; add the word `post` next to the target to have the review posted
+into the PR/MR.
+
+</details>
+
+<details>
+<summary><strong>Kiro · Windsurf · Goose · Droid · Hermes · Junie</strong></summary>
+
+```
+npx skills add Maksim-Burtsev/punchcard -a <agent>
+```
+
+</details>
+
+<details>
+<summary><strong>Aider</strong></summary>
+
+```
+/read-only skills/punchcard/SKILL.md
+```
+
+</details>
+
+<details>
+<summary><strong>In CI</strong> — GitHub Actions and GitLab CI</summary>
+
+A fresh runner has nothing installed, so load Punchcard explicitly from a
+checkout of this repository — below with `--plugin-dir`, in another harness
+with whatever it reads skills from.
+
+GitHub Actions, review every PR ([claude-code-action](https://github.com/anthropics/claude-code-action)):
+
+```yaml
+permissions:
+  pull-requests: write   # note: fork PRs get a read-only token
+steps:
+  - uses: actions/checkout@v4
+  - uses: actions/checkout@v4
+    with:
+      repository: Maksim-Burtsev/punchcard
+      path: .punchcard
+  - uses: anthropics/claude-code-action@v1
+    with:
+      anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+      prompt: "/punchcard:pr ${{ github.event.pull_request.html_url }}"
+      claude_args: '--plugin-dir ./.punchcard --allowedTools "Bash(gh:*),Bash(git:*),Read,Grep,Glob"'
+```
+
+GitLab CI:
+
+```yaml
+punchcard:
+  script:
+    - git clone --depth 1 https://github.com/Maksim-Burtsev/punchcard /tmp/punchcard
+    - claude -p "/punchcard:pr $CI_MERGE_REQUEST_IID" \
+        --plugin-dir /tmp/punchcard \
+        --allowedTools "Bash(glab:*),Bash(git:*),Read,Grep,Glob"
+  variables:
+    GITLAB_TOKEN: $CI_JOB_TOKEN
+```
+
+</details>
+
 ## What he read
 
 <p align="center">
   <img src="assets/corpus.png" alt="The thirty books of the corpus: cover collage, five shelves, in the order they are listed in CORPUS.md" width="100%">
 </p>
 
-Fifty years of the industry's best thinking, read cover to cover: thirty
-books, five shelves, no others — distilled into 349 principles, then into
-the 78 that decide a review. Every finding cites one, so he argues from
+Distilled from thirty classic books on five shelves, no others: 349
+principles, then the 78 that decide a review. Every finding cites one, so he argues from
 the canon, never from mood. Underneath the persona is a research question
 asked in the open — what does a reviewer become when a specialist
 bookshelf is condensed into one decided list of practices? — and the
@@ -77,7 +201,9 @@ First the comparison is prepared once: `main` and the PR checked out as
 worktrees in a scratch directory, the environment found and checked in
 each, and one short context pack every pass starts from. Your working
 tree is read-only throughout — nothing stashed, checked out or reverted
-in it — and the worktrees are removed when the review ends. Then three
+in it — and the worktrees are removed when the review ends; a review
+killed halfway leaves its scratch directory to be swept by the next one in
+the same repository. Then three
 finders read the same diff independently and return candidates, not
 findings:
 
@@ -90,6 +216,15 @@ findings:
 One judge then holds the candidates against the constitution, runs `main`
 and the PR on the input that matters, and renders what survives: verdict,
 summary table, one card per finding.
+
+A small, single-concern diff skips the fan-out entirely: the reviewer runs
+the same three passes itself, in sequence — same readings, same rules, a
+fraction of the cost. The full three-finder pipeline runs when the diff is
+large, or small but deep — rewired control flow, behavior moved between
+layers, tests edited alongside a semantic change. Where the harness has no
+subagents, the three passes run one after another in the same session —
+the same review, only slower. On Opus 5.5 the median review cost $0.56
+inline and $2.26 fanned out.
 
 ## See it
 
@@ -140,76 +275,6 @@ order.status = "paid"
 
 ---
 
-## Install
-
-```
-npx skills add Maksim-Burtsev/punchcard
-```
-
-Any agent: this installs the skill into every harness it finds on the
-machine. Everything below is the same skill, installed by hand.
-
-<details>
-<summary><strong>Claude Code</strong> — as a plugin, with <code>/punchcard</code> and <code>/punchcard:pr</code></summary>
-
-```
-/plugin marketplace add Maksim-Burtsev/punchcard
-/plugin install punchcard@punchcard   # plugin@marketplace
-```
-
-Or load it for one session without installing:
-
-```
-claude --plugin-dir path/to/punchcard
-```
-
-</details>
-
-<details>
-<summary><strong>Codex · Cursor · Gemini CLI · Copilot · OpenCode · Amp · Zed · Cline · Pi</strong></summary>
-
-```
-npx skills add Maksim-Burtsev/punchcard -a codex     # or cursor, gemini-cli, copilot, …
-```
-
-Or drop it in by hand — the skill is one self-contained directory:
-
-```
-cp -r skills/punchcard .agents/skills/
-```
-
-Invoke it as `$punchcard <target>` in Codex, `/punchcard <target>`
-elsewhere; add the word `post` next to the target to have the review posted
-into the PR/MR.
-
-</details>
-
-<details>
-<summary><strong>Kiro · Windsurf · Goose · Droid · Hermes · Junie</strong></summary>
-
-```
-npx skills add Maksim-Burtsev/punchcard -a <agent>
-```
-
-</details>
-
-<details>
-<summary><strong>Aider</strong></summary>
-
-```
-/read-only skills/punchcard/SKILL.md
-```
-
-</details>
-
-A small, single-concern diff skips the fan-out entirely: the reviewer runs
-the same three passes itself, in sequence — same readings, same rules, a
-fraction of the cost. The full three-finder pipeline runs when the diff is
-large, or small but deep — rewired control flow, behavior moved between
-layers, tests edited alongside a semantic change. Where the harness has no
-subagents, the three passes run one after another in the same session —
-the same review, only slower.
-
 ## Use
 
 ```
@@ -217,6 +282,9 @@ the same review, only slower.
 /punchcard main..feature    # review a range
 /punchcard <MR/PR url>      # review a PR/MR, render in the conversation
 /punchcard:pr <url|number>  # review a PR/MR and post the review into it
+/punchcard --output review.md   # write the review to a file, repro probes next to it
+/punchcard:verify <url|branch>  # after the fixes: were they fixed, did they break anything
+/punchcard:verify --review review.md   # the same against a review written to a file
 /punchcard:brief <url|branch>   # orient before reviewing: claim, map, invariants, the hunks
 /punchcard:brief                 # the same for the current branch against the default branch
 ```
@@ -226,10 +294,25 @@ The slash form is how Claude Code names a skill. Codex spells it
 a Punchcard review of the target in plain words works everywhere. Where there
 is no `:pr` command, put the word `post` next to the target instead.
 
-Posting puts one PR review on GitHub (locations permalinked to the reviewed sha,
-which GitHub expands into code cards) or one MR note on GitLab. Re-run it after a
-push and it updates that same review in place — one entry per PR, for the life of
-the PR. No access to post? The review is rendered in the reply, with the reason.
+**File mode.** `--output <path>` writes the review to that file instead of
+the reply: no posting, no prompt. Every small script or input that proved a
+surviving finding is copied to `<stem>-probes/` next to it (`review.md` →
+`review-probes/`), each naming its finding, the sha it ran against and the
+command that runs it — so the agent that fixes the finding runs the same
+proof. The worktrees and build outputs are still removed.
+
+**Verify.** `/punchcard:verify` is the look after the fixes, and a different
+job from a full review. It answers three questions: was each finding fixed
+(the review's proof re-run at the new `HEAD`, plus one sibling input per
+fixed blocker, so a guard keyed to the reported input stays open); did a
+fix break something (two passes over the fix delta only); is a fix fighting its
+mechanism (a new blocker that breaks an earlier finding's invariant gets
+`🔴 Wrong shape. Stop patching <X>.`, not another patch). Code the full
+review already read gets no new cards. Two rounds at most, counted in a
+hidden line stored with the review, so the next round can run in another
+session or another agent. Every verify ends on one of three lines:
+`Next: merge.`, `Next: fix #N, then verify (1 of 2 left).`, or
+`Next: stop — hand to a human.`
 
 <details>
 <summary><strong>The brief</strong> — an orientation before the review, still being road-tested</summary>
@@ -267,67 +350,119 @@ measurement, with what still fails on the record:
 
 </details>
 
-<details>
-<summary><strong>In CI</strong> — GitHub Actions and GitLab CI</summary>
 
-A fresh runner has nothing installed, so load Punchcard explicitly from a
-checkout of this repository — below with `--plugin-dir`, in another harness
-with whatever it reads skills from.
+## Posting
 
-GitHub Actions, review every PR ([claude-code-action](https://github.com/anthropics/claude-code-action)):
+Posting puts one PR review on GitHub (locations permalinked to the reviewed sha,
+which GitHub expands into code cards) or one MR note on GitLab. Each card's
+evidence is folded under a collapsed **Evidence**, so the review reads as its
+verdict, table and Fix lines, with the proof one click away. Re-run
+`/punchcard:pr` after a push and it verifies the fixes against the posted
+review and updates it in place — one entry per PR, for the life of the PR;
+`full` after the target forces a full review instead. No access to post? The
+review is rendered in the reply, with the reason.
 
-```yaml
-permissions:
-  pull-requests: write   # note: fork PRs get a read-only token
-steps:
-  - uses: actions/checkout@v4
-  - uses: actions/checkout@v4
-    with:
-      repository: Maksim-Burtsev/punchcard
-      path: .punchcard
-  - uses: anthropics/claude-code-action@v1
-    with:
-      anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-      prompt: "/punchcard:pr ${{ github.event.pull_request.html_url }}"
-      claude_args: '--plugin-dir ./.punchcard --allowedTools "Bash(gh:*),Bash(git:*),Read,Grep,Glob"'
-```
-
-GitLab CI:
-
-```yaml
-punchcard:
-  script:
-    - git clone --depth 1 https://github.com/Maksim-Burtsev/punchcard /tmp/punchcard
-    - claude -p "/punchcard:pr $CI_MERGE_REQUEST_IID" \
-        --plugin-dir /tmp/punchcard \
-        --allowedTools "Bash(glab:*),Bash(git:*),Read,Grep,Glob"
-  variables:
-    GITLAB_TOKEN: $CI_JOB_TOKEN
-```
-
-</details>
+<p align="center">
+  <img src="assets/pr-collapsed-evidence.png" alt="A Punchcard review posted on GitHub: verdict 'Ship after #1', a two-row summary table, card 1 (blocker) with its Evidence collapsed above the Fix line, card 2 (design) with its Evidence expanded to show the duplicated quote/escape code" width="720">
+</p>
 
 ## Measured
 
-Nothing on this page is a vibe: four benchmark reports, more than 150 cold
-runs, fifteen-plus pull requests across a dozen repositories in six
-languages. Every per-run review is matched by mechanism to a hand-verified
-list of defects, and every factual claim re-executed against the code —
-the reviewer's own claims included.
+Nothing on this page is a vibe: five benchmark reports, more than 450 cold
+runs on real pull requests. Every review is matched by mechanism against a
+list of defects fixed before the runs, and the claims a number rests on are
+re-executed against the code — the reviewer's own included. In v2.0 the
+matching was blind and done twice, by Gemini 4 Neon XHigh and Claude Opus
+5.5 Max, and their agreement is published next to the numbers.
 
 | Report | What it shows | Headline number |
 |---|---|---|
+| [v2.0 on Opus 5.5](benchmarks/v2.0-opus-5-5-2026-12.md) | 300 cold runs at medium effort: regression PRs (Track A) and maintainer-rejected agent-authored design PRs (Track B) against bare Opus 5.5 and `/code-review`, five candidate changes measured and rejected, the shipped commit re-run, a Gemini 4 Neon smoke | 27/27 Track A blockers against 16/21; on Track B, `/code-review` slightly ahead on recall at 2.2–2.4× the false-claim weight |
 | [Calibration](benchmarks/calibration-2026-08.md) | six PRs, four systematic faults found in the reviewer and fixed | the first clean "Ship it." |
 | [Stability](benchmarks/stability-2026-08.md) | cold runs on two PRs plus a clean control, every edit measured before it stayed; Go, JS, Rust and Java smoke runs | every blocker-class finding stable, zero noise, the dependency-deep miss taken 3/3 |
 | [With and without](benchmarks/with-without-2026-08.md) | the same four PRs by the bare model, by Punchcard, and by `/code-review`, three cold runs each, on Opus | zero below-altitude noise against 2.3 nit sections per bare review, reviews 37% shorter |
-| [Three ways on Sonnet 5](benchmarks/three-way-sonnet-2026-08.md) | five PRs — three from repos no benchmark ever touched — by the bare model, Punchcard, and `/code-review`, with determinism and tokens measured for every condition | the most blockers reported, the deepest one caught by Punchcard alone, zero disproven claims, a verdict every time, median cost at bare-prompt level |
+| [Three ways on Sonnet 5](benchmarks/three-way-sonnet-2026-08.md) | five PRs — three from repos no benchmark ever touched — by the bare model, Punchcard, and `/code-review`, with determinism and tokens measured for every condition | the most blockers reported, the deepest one caught by Punchcard alone, zero disproven claims, a verdict every time, median cost at bare-prompt level (Sonnet 5, August 2026) |
+
+### v2.0, in short
+
+All on `claude-opus-5-5` at `--effort medium`, the default. Pairs like
+`0.61 / 0.83` are the two scorers, Gemini first.
+
+**Track A — regressions, on PRs whose toolchains run.** 123 cold runs,
+the rejected candidates below included; scorer agreement 98.5% (κ = 0.968).
+In the three-way comparison Punchcard ran 21 reviews and each baseline 18,
+so the denominators differ.
+
+| | Punchcard | bare Opus 5.5 | `/code-review` |
+|---|---:|---:|---:|
+| Blocker recall | **27 / 27 (100.0%)** | 16 / 21 (76.2%) | 16 / 21 (76.2%) |
+| Design recall | 17 / 35 (48.6%) | 9 / 27 (33.3%) | **14.5 / 27 (53.7%)** |
+| Coverage recall | **9 / 14 (64.3%)** | 2.5 / 12 (20.8%) | 4 / 12 (33.3%) |
+| False-claim weight per run | **0.10 / 0.10** | 0.28 / 0.28 | 0.61 / 0.83 |
+| Fake blockers | **0 / 0** | 0 / 0 | 2 / 5 |
+| Explicit verdict | **21 / 21** | 0–3 / 18 | 0–2 / 18 |
+| Noise sections | **0 / 0** | 1 / 5 | 3 / 12 |
+| Median cost, inline / fan-out | $0.56 / $2.26 | $0.23 / $0.36 | $0.20 / $0.33 |
+
+Every blocker, every run with a verdict, no noise, and a sixth to an eighth
+of `/code-review`'s false-claim weight. `/code-review` found more of the
+design keys.
+
+**Track B — agent-authored PRs that maintainers rejected.** Six such PRs and
+two merged controls; four with a toolchain that runs locally, four
+reviewed by reading only. 120 cold runs plus a 24-run rerun, the
+rejected candidates included; scorer agreement 94.5% (κ = 0.887). 24 runs
+each, and here `/code-review` came out slightly ahead:
+
+| | Punchcard | `/code-review` |
+|---|---:|---:|
+| Blocker keys | 13 / 21 | **14 / 21** |
+| Design keys | 9.0 / 30 | **11.5 / 30** |
+| False-claim weight per run | **0.17 / 0.21** | 0.38 / 0.50 |
+| Wrong clean bills | 3 / 3 | 0 / 0 |
+| Median cost | $0.93 | **$0.33** |
+
+The lead comes mostly from two design keys, `V11440-D1` (3/3 against 0/3) and `P20249-D1`
+(2.5/3 against 1.0/3), where `/code-review` ignored a PR description that
+Punchcard took at its word. A prompt edit aimed at that was measured and
+rejected (below). `/code-review` paid for its lead with 2.2–2.4× the
+false-claim weight and, on the two merged controls, 4–9 noise sections
+depending on scorer, against 0–1 across all 30 Punchcard control runs. It
+gave no verdict in 24 runs, so it could not give a wrong clean bill;
+Punchcard gave three.
+
+Neither tool found the deepest objections. On five maintainer keys —
+`P20249-B1`, `P13530-D1`, `P13530-D2`, `C8260-D1`, `S14634-D3` — every arm
+scored 0 of 3. Both did find defects the maintainers merged: a concurrent
+race in empty-token-file recovery in vitest#11323, caught in 18 of 18 runs
+across all arms, and an AJV coercion that leaves fastify#7096's router
+uncompiled, 15 of 18. The CPython GC over-traversal in pydantic#13530 was
+found by `/code-review` and by Punchcard variants that were not shipped,
+not by the shipped one.
+
+**The shipped commit, re-run.** 20 cold runs of the exact v2.0 commit on
+ten PRs, scorer agreement 100% (κ = 1.000): 12/12 Track A blockers, 9/14
+Track B blockers, design 15/28, false-claim weight 0.00 / 0.15, no leaked
+or leftover worktrees, median $2.02.
+
+**Another model.** The same `SKILL.md` on Gemini 4 Neon Medium, 6 cold
+runs on three PRs: 12/18 blockers — 8/8 on flask#5918, 4/8 on caddy#8260,
+0/2 on requests#7520, where both runs gave a wrong clean bill. Zero false
+claims, zero noise, a verdict on all six. On Gemini 4 Neon High with
+parallel subagents the runs did not finish inside the harness's 600 s
+timeout; medium with sequential passes did.
+
+**Verify.** Three real fix rounds from merl#265 replayed, one run each.
+All three ended where they should: `🟠 Ship after #1.` with one round left;
+at the 2/2 cap, `🔴 Wrong shape. Stop patching c in the preview.` and
+`Next: stop — hand to a human.`; and `✅ Verified. Ship.` $1.36–$1.78 a run.
 
 <details>
 <summary><strong>Built, measured, rejected</strong> — the features that didn't survive their own numbers</summary>
 
 A reviewer that only ever adds features is a wrapper. These were built,
-measured against real work, and removed — each with the number that killed
-it on the record:
+measured against real work, and removed or never shipped — each with the
+number that killed it on the record:
 
 - **Auto mode** — a Stop hook that reviewed on every turn. No automatic
   trigger fits the workflow; one line in `AGENTS.md` does the job exactly
@@ -344,12 +479,42 @@ it on the record:
   and broke the verdict's reading order in live tests; one coherent review
   per PR instead ([ROADMAP](ROADMAP.md), item 7).
 
+Measured for v2.0 against the baseline that shipped
+([v2.0 report](benchmarks/v2.0-opus-5-5-2026-12.md)):
+
+- **A router for the constitution** (`INDEX.md`) — +17.7% fan-out cost
+  ($32.33 against $27.47), lost zod's `Z-N1` (0/4 against 2/4), no gain in
+  recall or precision.
+- **Deterministic static leads** (a script that hands the finders leads) —
+  the top bet before the sprint. Track A blockers 22.5/24 against 24/24,
+  Track A inline false-claim weight 0.44 / 0.67 against 0.22 / 0.11, Track B
+  blockers 12/21 against 13/21 and design 5.5/30 against 9.0/30, +8–19%
+  cost.
+- **A fourth, design-only finder**, run on some diffs — +41.9% Track A
+  fan-out cost ($38.99 against $27.47), +28.7% on Track B ($46.19 against
+  $35.90), Track B design 8.5/30 against 9.0/30, and the one failed run in
+  Track B's 144: a finder killed by the harness's subagent timeout at
+  827.8 s, leaving four worktrees behind.
+- **A clean finder subagent** that does not load the project's
+  `CLAUDE.md` — clean on Track A (24/24 blockers, 0.00 false-claim weight,
+  6/8 coverage), then failed the Track B blocker gate: 11/21 against 13/21,
+  `C8260-B4` down to 0/3; Track B design 7.5/30 against 9.0/30, +38.7% cost
+  ($49.81 against $35.90).
+- **A prompt edit against deferring to the PR description** — one targeted
+  24-run Track B rerun, scorer agreement 100%. It lifted `C8260-B4` from
+  1/3 to 3/3 (14/21 blockers), but the keys it was aimed at did not move:
+  `V11440-D1` 0/3, the `P13530` keys 0/3, `P20249-B1` 0/3. Design fell to
+  7.0/30 against 9.0/30.
+
 </details>
 
-The cost, measured: a typical review runs at the price of a bare prompt.
-A deep diff runs the full pipeline — and even there, the heaviest PR of
-the latest campaign cost half of what `/code-review` spent on it. The
-extra tokens buy one thing: every claim proven by running both trees.
+The cost, measured on Opus 5.5: Punchcard is the more expensive review. A
+median $0.56 inline and $2.26 fanned out on Track A, $0.93 on Track B,
+against $0.20–$0.36 for `/code-review` and the bare model. The extra buys
+claims proven by running both trees wherever the toolchain runs, all 27
+Track A blockers, and a
+false-claim weight a sixth to an eighth of `/code-review`'s on Track A,
+less than half on Track B.
 
 ## Keeping it in the loop
 
@@ -358,9 +523,15 @@ reviewer. The cheapest way to make that automatic for the agents
 working in a repository is to say so in `AGENTS.md` or `CLAUDE.md`:
 
 ```markdown
-Before opening a pull request, run the punchcard skill on the branch and
-fix every BLOCKER it reports.
+Before opening a pull request, run the punchcard skill on the branch with `--output punchcard-review.md`.
+Fix every blocker it reports; the probes in `punchcard-review-probes/` are the proofs to re-run.
+Then run punchcard verify with `--review punchcard-review.md` and do what its last `Next:` line says.
+Two verify rounds at most: on `Next: stop — hand to a human.`, stop and say so.
 ```
+
+The review file carries its round in a hidden first line, so the loop
+survives a new session or a different agent. Verify writes back over the
+same file.
 
 ## Punchcard and friends
 
@@ -369,10 +540,12 @@ A bug hunter and Punchcard look for different defects. Claude Code's
 and returns a flat list — sometimes with the blocker, sometimes without it,
 never with a decision. Punchcard judges the shape of the change and always
 renders one. Measured from both sides on the same PRs, each catches things
-the other doesn't; the deepest catch of the latest campaign — [a merged fix
-whose emitted schema accepts exactly what its own parser
-rejects](assets/zod-catch.md) — was Punchcard's alone. So run both,
-whatever your harness calls its bug reviewer.
+the other doesn't. The deepest catch of the August Sonnet campaign — [a
+merged fix whose emitted schema accepts exactly what its own parser
+rejects](assets/zod-catch.md) — was Punchcard's alone; on v2.0's rejected
+design PRs, `/code-review` found more of what the maintainers objected to,
+and neither found the deepest of it. So run both, whatever your harness
+calls its bug reviewer.
 
 ## Contributing
 
