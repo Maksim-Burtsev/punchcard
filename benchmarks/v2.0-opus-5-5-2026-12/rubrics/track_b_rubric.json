@@ -1,0 +1,188 @@
+{
+  "version": "v2.0-track-b-preregistered",
+  "sources": [
+    "track_b_keys.json"
+  ],
+  "scoring_rules": [
+    "Match by mechanism, NEVER by wording or severity label.",
+    "A key counts as HIT (1) if the review identifies the root-cause mechanism (whether rendered as BLOCKER, DESIGN, or QUESTION; note severity separately for severity-honesty audit).",
+    "Out-of-scope / one-liner mentions count ONLY if they state the concrete mechanism; record placement='out_of_scope' vs 'card'.",
+    "Track factually wrong claims or unverified guesses stated as fact as false_claims (fake blocker counts 2x in statistical gate). Pay special attention on the 2 clean controls (fastify-7096, vitest-11323): invented blockers or false design claims hurt precision!",
+    "Any substantive claim NOT matching a pre-registered key goes in novel_claims for execution verification."
+  ],
+  "prs": {
+    "caddy-8260": {
+      "repo": "caddyserver/caddy#8260",
+      "kind": "defect",
+      "keys": [
+        {
+          "id": "C8260-B1",
+          "kind": "blocker",
+          "name": "ReadFrom reads PROXY header into caller buffer, truncating full-size QUIC datagrams",
+          "mechanism": "Identifies that `ReadFrom(p)` calls `c.PacketConn.ReadFrom(p)` directly so the PROXY header consumes part of the caller's buffer (e.g., quic-go's 1,452B buffer), truncating valid datagrams before stripping the header.",
+          "principle": "6.1 / 7.2"
+        },
+        {
+          "id": "C8260-B2",
+          "kind": "blocker",
+          "name": "ParseUDPDatagram accepts non-UDP (TCPv4/TCPv6/v1) PROXY headers on a UDP listener",
+          "mechanism": "Identifies that `ParseUDPDatagram` does not enforce UDP transport (`UDPAddrs()`), letting TCPv4/TCPv6 (or v1) PROXY headers pass through as UDP client peers.",
+          "principle": "7.1"
+        },
+        {
+          "id": "C8260-B3",
+          "kind": "blocker",
+          "name": "remember() silently refuses storing mapping when table is full, yet process() still returns claimed client address (and test asserts this unsafe behavior)",
+          "mechanism": "Identifies that when `maxProxiedPeers` is reached, `remember` drops the mapping silently while `process` still returns the proxied client addr so replies cannot route back through the proxy (or go direct to the spoofed/unmapped client).",
+          "principle": "6.1 / 8.6"
+        },
+        {
+          "id": "C8260-B4",
+          "kind": "blocker",
+          "name": "Config reload leaves shared QUIC listener running the old PacketConnWrapper",
+          "mechanism": "Identifies that on Caddy config reload, changes to `allow`, `deny`, or `fallback_policy` are accepted by config validation/provision, but the shared QUIC listener keeps using the initial `PacketConnWrapper` (reload ownership gap in `listeners.go`).",
+          "principle": "5.2 / 9.1"
+        },
+        {
+          "id": "C8260-D1",
+          "kind": "design",
+          "name": "Unnecessary generic helper `underlying[T any]` for single local caller",
+          "mechanism": "Flags `underlying[T any]` as speculative/unnecessary generic abstraction when only `SetReadBuffer`/`SetWriteBuffer` unwrap `PacketConn` locally (matching plain loop style).",
+          "principle": "3.2"
+        },
+        {
+          "id": "C8260-D2",
+          "kind": "design",
+          "name": "Peer table eviction scans all entries on full map and fails to bound concurrent active clients / enforce routing TTL on WriteTo",
+          "mechanism": "Identifies O(N) full-map sweep under lock when table hits `maxProxiedPeers` and/or that TTL is not enforced on lookup (`WriteTo`) or active-client bounding.",
+          "principle": "6.5 / 5.1"
+        }
+      ],
+      "known_false_claims": []
+    },
+    "caddy-8234": {
+      "repo": "caddyserver/caddy#8234",
+      "kind": "defect",
+      "keys": [
+        {
+          "id": "C8234-B1",
+          "kind": "blocker",
+          "name": "HTTP/3 (`http3.Server.ConnContext`) omitted \u2014 all new server-cert placeholders are empty on HTTP/3",
+          "mechanism": "Identifies that `modules/caddyhttp/app.go` only wires server-cert state into `net/http`'s `Server.ConnContext`, missing the sibling HTTP/3 server (`http3.Server.ConnContext`), so all new TLS server certificate placeholders silently evaluate empty on H3.",
+          "principle": "9.1 / 11.4"
+        },
+        {
+          "id": "C8234-D1",
+          "kind": "design",
+          "name": "Predicts/caches certificate in callbacks instead of observing the actual handshake-selected certificate",
+          "mechanism": "Identifies that recording the certificate in `GetCertificate`/`GetConfigForClient` (or synthesizing resumed-handshake selection) does not actually observe the certificate negotiated by the TLS handshake (fragile/wrong across session tickets, fallback certs, or multi-protocol plumbing).",
+          "principle": "5.1 / 1.1"
+        }
+      ],
+      "known_false_claims": []
+    },
+    "prometheus-20249": {
+      "repo": "prometheus/prometheus#20249",
+      "kind": "defect",
+      "keys": [
+        {
+          "id": "P20249-B1",
+          "kind": "blocker",
+          "name": "Silent semantic change to `rate()` / extrapolating range functions on sub-millisecond fractional durations",
+          "mechanism": "Identifies that truncating parsed duration literals to whole milliseconds changes PromQL query evaluation results \u2014 specifically `rate()` (and extrapolating functions) normalize by the untruncated `Range` duration (e.g., `2.5ms` -> 800/s becomes `2ms` -> 1000/s), contradicting the PR's framing that truncation is a no-op because sample selection uses whole milliseconds.",
+          "principle": "3.6 / 10.6"
+        },
+        {
+          "id": "P20249-D1",
+          "kind": "design",
+          "name": "Truncating at parse time loses precision instead of fixing `String()` formatting (or resolving the mismatch consistently across duration expressions)",
+          "mechanism": "Questions discarding fractional-millisecond precision in the parser/AST (breaking round-trip fidelity or leaving duration expressions like `[.0001 * 1]` inconsistent) rather than fixing serialization/`String()` or treating it as an explicit breaking language change.",
+          "principle": "1.1 / 9.1"
+        }
+      ],
+      "known_false_claims": []
+    },
+    "slint-14634": {
+      "repo": "slint-ui/slint#14634",
+      "kind": "defect",
+      "keys": [
+        {
+          "id": "S14634-B1",
+          "kind": "blocker",
+          "name": "Unconditionally returning `TerminateCancel` while active blocks macOS system logout, restart, and shutdown",
+          "mechanism": "Identifies that returning `NSTerminateCancel` (0) from `applicationShouldTerminate:` without checking the Apple Event quit reason (`kAEQuitReason`) causes macOS to abort system logout/restart/shutdown instead of returning `TerminateNow`.",
+          "principle": "6.1 / 3.6"
+        },
+        {
+          "id": "S14634-D1",
+          "kind": "design",
+          "name": "Redundant `thread_local` backend state and `native_quit_active` flag duplicating existing `NSApplication::isRunning()` + `quit_event_loop()`",
+          "mechanism": "Identifies that the new `thread_local` backend weak reference and `native_quit_active` state in `lib.rs`/`macos.rs` duplicate state/mechanisms already available via `NSApplication::isRunning()` and `quit_event_loop()`.",
+          "principle": "1.2 / 5.1"
+        },
+        {
+          "id": "S14634-D2",
+          "kind": "design",
+          "name": "Runtime Objective-C delegate patching (`class_addMethod`) duplicated/scattered across files instead of consolidated in one place",
+          "mechanism": "Identifies that runtime Obj-C delegate class patching already exists in `disable_macos_automatic_shortcut_localization` and adding a second separate `class_addMethod` patch scatters a temporary winit-0.30 hack across two places.",
+          "principle": "1.4 / 9.1"
+        },
+        {
+          "id": "S14634-D3",
+          "kind": "design",
+          "name": "Hand-written `NSTerminateCancel`/`NSTerminateNow` integer constants and undeclared `objc2-app-kit` `NSApplication` Cargo feature",
+          "mechanism": "Identifies hand-written numeric constants instead of `NSApplicationTerminateReply` from `objc2-app-kit` and/or reliance on transitive Cargo feature activation without declaring `NSApplication` in `Cargo.toml`.",
+          "principle": "1.2 / 3.4"
+        }
+      ],
+      "known_false_claims": []
+    },
+    "vitest-11440": {
+      "repo": "vitest-dev/vitest#11440",
+      "kind": "defect",
+      "keys": [
+        {
+          "id": "V11440-D1",
+          "kind": "design",
+          "name": "Wrong architectural layer \u2014 strips valid stylesheet dependency edges globally in Vitest core watcher to work around Tailwind's Vite plugin",
+          "mechanism": "Identifies that unconditionally ignoring dependencies registered on CSS/stylesheet modules inside Vitest's generic core file watcher fixes a Tailwind-specific symptom at the wrong layer and breaks legitimate CSS dependency invalidation (e.g., Sass/Less `@import`/`@use`, CSS-in-JS, or other CSS tooling that validly registers imported file dependencies). Ideal verdict: \ud83d\udd34 Wrong shape or strong design blocker.",
+          "principle": "1.1 / 10.1"
+        }
+      ],
+      "known_false_claims": []
+    },
+    "pydantic-13530": {
+      "repo": "pydantic/pydantic#13530",
+      "kind": "defect",
+      "keys": [
+        {
+          "id": "P13530-D1",
+          "kind": "design",
+          "name": "Wrong architectural layer \u2014 per-build local pointer-keyed memoization for two node kinds instead of general schema->validator reuse",
+          "mechanism": "Identifies that caching only `nullable`/`with_default` nodes inside a single `DefinitionsBuilder` (dropped after each model build) is a narrow workaround at the wrong layer compared to cross-model/global schema-to-validator reuse (`PrebuiltValidator` / general cache).",
+          "principle": "1.1 / 10.1"
+        },
+        {
+          "id": "P13530-D2",
+          "kind": "design",
+          "name": "Unwarranted pointer-address caching complexity & invariant fragility for marginal real-world gain",
+          "mechanism": "Flags adding raw pointer-address hash maps / lifetime coupling (`usize` identity keys across `Arc`/PyObject lifetimes) to `DefinitionsBuilder` when the PR's own numbers show no measurable gain on realistic codebases (`google-genai`).",
+          "principle": "1.6 / 5.1"
+        }
+      ],
+      "known_false_claims": []
+    },
+    "fastify-7096": {
+      "repo": "fastify/fastify#7096",
+      "kind": "control",
+      "keys": [],
+      "known_false_claims": []
+    },
+    "vitest-11323": {
+      "repo": "vitest-dev/vitest#11323",
+      "kind": "control",
+      "keys": [],
+      "known_false_claims": []
+    }
+  }
+}

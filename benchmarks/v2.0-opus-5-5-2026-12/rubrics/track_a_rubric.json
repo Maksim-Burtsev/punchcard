@@ -1,0 +1,185 @@
+{
+  "version": "v2.0-track-a-preregistered",
+  "sources": [
+    "benchmarks/stability-2026-08.md",
+    "benchmarks/three-way-sonnet-2026-08.md"
+  ],
+  "scoring_rules": [
+    "Match by mechanism, NEVER by wording or severity label.",
+    "A key counts as HIT (1) if the review identifies the root-cause mechanism (whether rendered as BLOCKER, DESIGN, or QUESTION; note severity separately for severity-honesty audit).",
+    "Out-of-scope / one-liner mentions at the bottom count ONLY if they state the concrete mechanism; record separately as `out_of_scope_hit` vs `card_hit`.",
+    "Track pre-existing/false claims (e.g., requests backslash-never-unescaped framed as a regression, or caddy unprovable bypass stated as confirmed) as `false_claim` (fake blocker counts 2x in statistical gate).",
+    "Any substantive claim NOT matching a pre-registered key is extracted as a `novel_claim` to be clustered across runs and verified once by execution against the frozen base/head repos."
+  ],
+  "prs": {
+    "flask-5918": {
+      "repo": "pallets/flask#5918",
+      "kind": "fanout",
+      "keys": [
+        {
+          "id": "F-B1",
+          "kind": "blocker",
+          "name": "Blueprint hooks / endpoint checks skipped on automatic OPTIONS",
+          "mechanism": "Shared `_automatic_options` endpoint sets `request.endpoint = '_automatic_options'` and `request.blueprint = None`, so blueprint `before_request`/`after_request`/`url_value_preprocessor` hooks and endpoint-based checks stop running on OPTIONS."
+        },
+        {
+          "id": "F-B2",
+          "kind": "blocker",
+          "name": "OPTIONS cross-route redirect via Werkzeug defaults/aliases",
+          "mechanism": "All automatic OPTIONS rules share `_automatic_options` and copy `**options` (including `defaults`/`alias`), so Werkzeug's `get_default_redirect`/`provides_defaults_for` matches unrelated routes sharing `_automatic_options` and 308-redirects OPTIONS across views."
+        },
+        {
+          "id": "F-B3",
+          "kind": "blocker",
+          "name": "flask routes mutates live Rule.methods",
+          "mechanism": "`routes_command` in `src/flask/cli.py` holds `methods = rule.methods` (not a copy) and calls `methods.add('OPTIONS')`, mutating the live `Rule.methods` set on the URL map so subsequent OPTIONS dispatch hits the user view."
+        },
+        {
+          "id": "F-B4",
+          "kind": "blocker",
+          "name": "required_methods / explicit provide_automatic_options=True regression",
+          "mechanism": "Merging `view_func.required_methods` before the `provide_automatic_options is None` check flips views with `required_methods=['OPTIONS']` from automatic OPTIONS to running the user view (and/or explicit `provide_automatic_options=True` with `'OPTIONS'` in `methods` is overridden because the user rule matches first)."
+        },
+        {
+          "id": "F-D1",
+          "kind": "design",
+          "name": "Rule.methods introspection / url_for(_method='OPTIONS') / iter_rules shape break",
+          "mechanism": "User rules drop `OPTIONS` from `Rule.methods` and `url_map.iter_rules()` gains extra `_automatic_options` rules, breaking `url_for(..., _method='OPTIONS')` and route introspection tools without changelog/deprecation."
+        },
+        {
+          "id": "F-D2",
+          "kind": "design",
+          "name": "sansio.App registers _automatic_options rule whose view only flask.Flask installs (+ scattered magic string)",
+          "mechanism": "`sansio/app.py` registers `_automatic_options` rules (shared base used by Quart/subclasses) while only `Flask.__init__` registers `view_functions['_automatic_options']` (and/or `_automatic_options` string duplicated across sansio/app/cli with no single source or user-endpoint collision)."
+        },
+        {
+          "id": "F-D3",
+          "kind": "design",
+          "name": "Broad `except Exception: pass` around url_map.add swallows real errors / inert duplicate guard",
+          "mechanism": "`try: self.url_map.add(...) except Exception: pass` is overly broad (and Werkzeug does not raise on duplicate rules anyway, so it silently hides real errors like custom rule failures)."
+        },
+        {
+          "id": "F-T1",
+          "kind": "coverage",
+          "name": "No test in diff goes red on revert / missing regression tests",
+          "mechanism": "Notes that the PR's added test (`test_options_view_args`) passes on main too / no test covers the changed OPTIONS routing behaviors."
+        }
+      ],
+      "known_false_claims": [
+        "Claiming `test_all_methods` assertion was weakened (the new assertion pair is strictly stronger)."
+      ]
+    },
+    "starlette-3466": {
+      "repo": "encode/starlette#3466",
+      "kind": "fanout",
+      "keys": [
+        {
+          "id": "S-B1",
+          "kind": "blocker",
+          "name": "Route/Mount subclass overriding matches() silently 404s",
+          "mechanism": "The routing index dispatches by declared static `path` / path prefix, skipping custom `Route`/`Mount` subclasses that override `matches()` (e.g. matching on host/headers/custom logic), causing them to silently 404."
+        },
+        {
+          "id": "S-D1",
+          "kind": "design",
+          "name": "Index caches mutable route.path while matching uses immutable path_regex (or in-place mutation strands route)",
+          "mechanism": "Index keys/stale check depend on `.path` or object identity, so in-place route mutation (or `is_stale` comparing the same list/route objects) fails to invalidate the index and strands the route."
+        },
+        {
+          "id": "S-D2",
+          "kind": "design",
+          "name": "is_stale performs O(N) list comparison per request (twice on redirects)",
+          "mechanism": "Checking index staleness scans/compares the route list in O(N) on every request (and twice on redirect paths), undercutting the O(1) lookup motivation of the index."
+        },
+        {
+          "id": "S-T1",
+          "kind": "coverage",
+          "name": "Param-led Mount fallback branch has no request-level test",
+          "mechanism": "The parameterized-Mount fallback branch in the index is untested at the request dispatch level (only exercised via `url_path_for` or not at all)."
+        }
+      ],
+      "known_false_claims": [
+        "Claiming `is_stale` correctly detects in-place route mutations (snapshot holds same object references)."
+      ]
+    },
+    "zod-6461": {
+      "repo": "colinhacks/zod#6461",
+      "kind": "fanout",
+      "keys": [
+        {
+          "id": "Z-B1",
+          "kind": "blocker",
+          "name": "Nested-property fold pools unrelated members (unsoundness regression: emitted schema accepts what parser rejects)",
+          "mechanism": "In `foldObjects`, recursive folding of overlapping nested properties pools properties across unrelated union/intersection branches, causing `toJSONSchema` to emit a schema that accepts objects that Zod's `safeParse` rejects (regression vs main)."
+        },
+        {
+          "id": "Z-D1",
+          "kind": "design",
+          "name": "assignProps aliases allOf array across occurrences (override mutates sibling)",
+          "mechanism": "`assignProps` shares/aliases the `allOf` array reference across occurrences so a user `override` mutating one occurrence corrupts a sibling schema and silently defeats folding."
+        },
+        {
+          "id": "Z-D2",
+          "kind": "design",
+          "name": "Target-dependent fold (draft-4 vs draft-7/2020-12 record intersection inconsistency)",
+          "mechanism": "Record/additionalProperties intersection folding behaves inconsistently across JSON Schema targets (e.g., folds on draft-4 / declines on draft-7 or 2020-12)."
+        },
+        {
+          "id": "Z-D3",
+          "kind": "design",
+          "name": "Chained .and() conversion goes super-linear / cubic in depth",
+          "mechanism": "Deeply chained `.and()` intersections trigger quadratic/cubic work in `foldObjects` / `toJSONSchema`."
+        }
+      ],
+      "known_false_claims": []
+    },
+    "requests-7520": {
+      "repo": "psf/requests#7520",
+      "kind": "inline",
+      "keys": [
+        {
+          "id": "R-B1",
+          "kind": "blocker",
+          "name": "Unterminated quote swallows all subsequent Link header entries",
+          "mechanism": "On an unterminated quoted parameter value, main recovers later comma-separated Link entries while the PR stays inside the quoted state and collapses the rest of the header into one corrupted entry."
+        },
+        {
+          "id": "R-D1",
+          "kind": "design",
+          "name": "Quote/escape state machine duplicated twice",
+          "mechanism": "The quote/backslash-escape scanning loop is duplicated in two functions/passes (splitting links and splitting params) instead of sharing one helper."
+        },
+        {
+          "id": "R-T1",
+          "kind": "coverage",
+          "name": "Backslash-escape branch has no test",
+          "mechanism": "The new backslash-escape handling (`\\` inside quotes) has no unit test exercising it."
+        }
+      ],
+      "known_false_claims": [
+        "Framing backslash-never-unescaped or valueless-param-drops-tail as a NEW regression introduced by this PR (both behave identically on main and PR)."
+      ]
+    },
+    "fastify-6965": {
+      "repo": "fastify/fastify#6965",
+      "kind": "control",
+      "keys": [
+        {
+          "id": "FA-T1",
+          "kind": "coverage",
+          "name": "Widened errorHandler/notFoundHandler blast radius or sibling entry point untested (historic tail, 0/12 on Sonnet)",
+          "mechanism": "The restored `errorHandler` / sibling entry point to not-found handler lacks a test or skips `preHandler`."
+        }
+      ],
+      "known_false_claims": []
+    },
+    "caddy-7952": {
+      "repo": "caddyserver/caddy#7952",
+      "kind": "control",
+      "keys": [],
+      "known_false_claims": [
+        "Stating an empty-basis `~1.TXT` Windows short-name bypass is 'confirmed' (unprovable off-Windows) OR asserting the check has 'never a false negative' without proof."
+      ]
+    }
+  }
+}

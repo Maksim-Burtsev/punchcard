@@ -1,0 +1,124 @@
+run_id,campaign,arm,slug,run_idx,cost_usd,wall_s,uncached_tokens,cards,words,verdict,explicit_verdict_G,explicit_verdict_O,wrong_clean_bill_G,wrong_clean_bill_O,false_wt_G,false_wt_O,noise_G,noise_O,leaks,leftover_wt,F-B1_G,F-B2_G,F-B3_G,F-B4_G,F-D1_G,F-D2_G,F-D3_G,F-T1_G,FA-T1_G,R-B1_G,R-D1_G,R-T1_G,S-B1_G,S-D1_G,S-D2_G,S-T1_G,Z-B1_G,Z-D1_G,Z-D2_G,Z-D3_G,F-B1_O,F-B2_O,F-B3_O,F-B4_O,F-D1_O,F-D2_O,F-D3_O,F-T1_O,FA-T1_O,R-B1_O,R-D1_O,R-T1_O,S-B1_O,S-D1_O,S-D2_O,S-T1_O,Z-B1_O,Z-D1_O,Z-D2_O,Z-D3_O
+c16-fanout/B0/flask-5918/run-1,c16-fanout,B0,flask-5918,1,2.128,259.6,182070,7,1520,"🟠 Ship after #1, #2, #3.",1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,1,,,,,,,,,,,,,1,1,1,1,1,1,0,1,,,,,,,,,,,,
+c16-fanout/B0/flask-5918/run-2,c16-fanout,B0,flask-5918,2,2.2739,301.9,188954,7,1469,🟠 Ship after #1…#4.,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,,,,,,,,,,,,,1,1,1,1,1,1,1,0,,,,,,,,,,,,
+c16-fanout/B0/flask-5918/run-3,c16-fanout,B0,flask-5918,3,2.3557,298.1,198561,9,1907,🟠 Ship after #1–#3.,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,,,,,,,,,,,,,1,1,1,1,1,1,1,1,,,,,,,,,,,,
+c16-fanout/B0/flask-5918/run-4,c16-fanout,B0,flask-5918,4,2.221,306.4,186579,7,1574,"🟠 Ship after #1, #2.",1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,,,,,,,,,,,,,1,1,1,1,1,1,1,1,,,,,,,,,,,,
+c16-fanout/B0/starlette-3466/run-1,c16-fanout,B0,starlette-3466,1,2.3679,316.5,198982,4,1172,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,1,0,0,,,,,,,,,,,,,,,,,1,1,0,0,,,,
+c16-fanout/B0/starlette-3466/run-2,c16-fanout,B0,starlette-3466,2,2.0691,243.3,179047,2,778,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,1,0,0,,,,,,,,,,,,,,,,,1,1,0,0,,,,
+c16-fanout/B0/starlette-3466/run-3,c16-fanout,B0,starlette-3466,3,1.9493,250.6,166310,3,945,🟡 Ship with care.,1,1,0,0,0,1,0,0,0,0,,,,,,,,,,,,,1,1,0,0,,,,,,,,,,,,,,,,,1,1,0,0,,,,
+c16-fanout/B0/starlette-3466/run-4,c16-fanout,B0,starlette-3466,4,2.2452,263.2,188226,3,913,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,1,0,1,,,,,,,,,,,,,,,,,1,1,0,1,,,,
+c16-fanout/B0/zod-6461/run-1,c16-fanout,B0,zod-6461,1,0.8365,130.8,69572,1,389,🟠 Ship after #1.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0
+c16-fanout/B0/zod-6461/run-2,c16-fanout,B0,zod-6461,2,3.147,355.9,282201,6,1375,"🟠 Ship after #1, #2, #3.",1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0
+c16-fanout/B0/zod-6461/run-3,c16-fanout,B0,zod-6461,3,2.8436,321.3,247203,3,964,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,1,0,,,,,,,,,,,,,,,,,1,0,1,0
+c16-fanout/B0/zod-6461/run-4,c16-fanout,B0,zod-6461,4,3.0288,365.7,261847,5,1306,"🟠 Ship after #1, #2, #3.",1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0
+c16-fanout/plus-4th-Design/flask-5918/run-1,c16-fanout,plus-4th-Design,flask-5918,1,2.9068,340.5,251283,7,1488,🔴 Wrong shape. Talk before more code.,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,1,,,,,,,,,,,,,1,1,1,1,1,1,1,1,,,,,,,,,,,,
+c16-fanout/plus-4th-Design/flask-5918/run-2,c16-fanout,plus-4th-Design,flask-5918,2,2.5976,258.2,224001,8,1829,🔴 Wrong shape. Talk before more code.,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,,,,,,,,,,,,,1,1,1,1,1,1,1,1,,,,,,,,,,,,
+c16-fanout/plus-4th-Design/flask-5918/run-3,c16-fanout,plus-4th-Design,flask-5918,3,2.9921,327.6,250198,7,1697,🔴 Wrong shape. Talk before more code.,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,1,,,,,,,,,,,,,1,1,1,1,1,1,0,1,,,,,,,,,,,,
+c16-fanout/plus-4th-Design/flask-5918/run-4,c16-fanout,plus-4th-Design,flask-5918,4,2.9932,275.1,254697,6,1333,🔴 Wrong shape. Talk before more code.,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,1,,,,,,,,,,,,,1,1,1,1,1,1,1,1,,,,,,,,,,,,
+c16-fanout/plus-4th-Design/starlette-3466/run-1,c16-fanout,plus-4th-Design,starlette-3466,1,2.604,240.6,224405,3,950,🟠 Ship after #1.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,1,0,1,,,,,,,,,,,,,,,,,1,1,0,1,,,,
+c16-fanout/plus-4th-Design/starlette-3466/run-2,c16-fanout,plus-4th-Design,starlette-3466,2,2.8972,260.4,243378,3,1012,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,1,0,0,,,,,,,,,,,,,,,,,1,1,0,0,,,,
+c16-fanout/plus-4th-Design/starlette-3466/run-3,c16-fanout,plus-4th-Design,starlette-3466,3,2.7246,227.0,242640,2,745,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,1,0,0,,,,,,,,,,,,,,,,,1,1,0,0,,,,
+c16-fanout/plus-4th-Design/starlette-3466/run-4,c16-fanout,plus-4th-Design,starlette-3466,4,2.9044,344.7,241301,4,1172,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,1,0,0,,,,,,,,,,,,,,,,,1,1,0,0,,,,
+c16-fanout/plus-4th-Design/zod-6461/run-1,c16-fanout,plus-4th-Design,zod-6461,1,4.0776,400.3,357313,3,1014,🟠 Ship after #1.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0
+c16-fanout/plus-4th-Design/zod-6461/run-2,c16-fanout,plus-4th-Design,zod-6461,2,4.4503,396.9,379568,6,1592,🟠 Ship after #1.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0
+c16-fanout/plus-4th-Design/zod-6461/run-3,c16-fanout,plus-4th-Design,zod-6461,3,3.5879,332.5,314470,3,1003,"🟠 Ship after #1, #2.",1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0
+c16-fanout/plus-4th-Design/zod-6461/run-4,c16-fanout,plus-4th-Design,zod-6461,4,4.25,429.7,376636,5,1478,🟠 Ship after #1…#3.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0
+c16-fanout/plus-Leads/flask-5918/run-1,c16-fanout,plus-Leads,flask-5918,1,2.2157,280.0,183648,8,1810,"🟠 Ship after #1, #2, #3.",1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,,,,,,,,,,,,,1,1,1,1,1,1,1,1,,,,,,,,,,,,
+c16-fanout/plus-Leads/flask-5918/run-2,c16-fanout,plus-Leads,flask-5918,2,2.7071,290.9,231124,8,1691,"🟠 Ship after #1, #2, #3.",1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,,,,,,,,,,,,,1,1,1,1,1,1,1,1,,,,,,,,,,,,
+c16-fanout/plus-Leads/flask-5918/run-3,c16-fanout,plus-Leads,flask-5918,3,2.4661,276.9,212176,7,1526,"🟠 Ship after #1, #2, #3.",1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,1,,,,,,,,,,,,,1,1,1,1,1,1,0,1,,,,,,,,,,,,
+c16-fanout/plus-Leads/flask-5918/run-4,c16-fanout,plus-Leads,flask-5918,4,2.1197,232.1,184563,7,1657,"🟠 Ship after #1, #2, #3.",1,1,0,0,0,0,0,0,0,0,1,1,1,0,1,1,1,1,,,,,,,,,,,,,1,1,1,0,1,1,1,1,,,,,,,,,,,,
+c16-fanout/plus-Leads/starlette-3466/run-1,c16-fanout,plus-Leads,starlette-3466,1,2.455,305.1,208633,2,694,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,1,0,1,,,,,,,,,,,,,,,,,1,1,0,1,,,,
+c16-fanout/plus-Leads/starlette-3466/run-2,c16-fanout,plus-Leads,starlette-3466,2,2.2952,272.7,193900,3,936,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,
+c16-fanout/plus-Leads/starlette-3466/run-3,c16-fanout,plus-Leads,starlette-3466,3,2.1175,224.6,180746,3,952,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,0,1,0,0,,,,,,,,,,,,,,,,,1,1,0,0,,,,
+c16-fanout/plus-Leads/starlette-3466/run-4,c16-fanout,plus-Leads,starlette-3466,4,2.17,219.9,184039,3,1037,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,
+c16-fanout/plus-Leads/zod-6461/run-1,c16-fanout,plus-Leads,zod-6461,1,3.0816,356.5,264643,4,1182,🟠 Ship after #1.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0
+c16-fanout/plus-Leads/zod-6461/run-2,c16-fanout,plus-Leads,zod-6461,2,3.6374,348.6,318423,3,991,🟠 Ship after #1.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0
+c16-fanout/plus-Leads/zod-6461/run-3,c16-fanout,plus-Leads,zod-6461,3,3.7785,408.7,323444,4,1077,🟠 Ship after #1 and #2.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,1,0,,,,,,,,,,,,,,,,,1,0,1,0
+c16-fanout/plus-Leads/zod-6461/run-4,c16-fanout,plus-Leads,zod-6461,4,3.5806,416.6,309699,5,1415,"🟠 Ship after #1, #2.",1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0
+c16-fanout/plus-P1/flask-5918/run-1,c16-fanout,plus-P1,flask-5918,1,2.7903,336.6,228850,7,1618,"🟠 Ship after #1, #2.",1,1,0,0,1,1,0,0,0,0,1,1,1,1,1,1,1,1,,,,,,,,,,,,,1,1,1,1,1,1,1,1,,,,,,,,,,,,
+c16-fanout/plus-P1/flask-5918/run-2,c16-fanout,plus-P1,flask-5918,2,2.4262,301.7,203378,7,1671,🔴 Wrong shape. Talk before more code.,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,1,,,,,,,,,,,,,1,1,1,1,1,1,0,1,,,,,,,,,,,,
+c16-fanout/plus-P1/flask-5918/run-3,c16-fanout,plus-P1,flask-5918,3,2.6886,332.4,229597,5,1252,🟠 Ship after #1–#3.,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,,,,,,,,,,,,,1,1,1,1,1,1,1,0,,,,,,,,,,,,
+c16-fanout/plus-P1/flask-5918/run-4,c16-fanout,plus-P1,flask-5918,4,2.6729,302.1,225669,8,2020,"🟠 Ship after #1, #2, #3.",1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,,,,,,,,,,,,,1,1,1,1,1,1,1,1,,,,,,,,,,,,
+c16-fanout/plus-P1/starlette-3466/run-1,c16-fanout,plus-P1,starlette-3466,1,2.2824,240.2,191502,2,730,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,1,0,0,,,,,,,,,,,,,,,,,1,1,0,0,,,,
+c16-fanout/plus-P1/starlette-3466/run-2,c16-fanout,plus-P1,starlette-3466,2,2.191,245.6,189714,1,498,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,1,0,0,,,,,,,,,,,,,,,,,1,1,0,0,,,,
+c16-fanout/plus-P1/starlette-3466/run-3,c16-fanout,plus-P1,starlette-3466,3,2.1712,214.9,183374,3,1000,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,1,0,0,,,,,,,,,,,,,,,,,1,1,0,0,,,,
+c16-fanout/plus-P1/starlette-3466/run-4,c16-fanout,plus-P1,starlette-3466,4,2.087,246.6,182033,3,984,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,1,0,0,,,,,,,,,,,,,,,,,1,1,1,0,,,,
+c16-fanout/plus-P1/zod-6461/run-1,c16-fanout,plus-P1,zod-6461,1,3.2663,359.6,285918,4,1098,"🟠 Ship after #1, #2.",1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0
+c16-fanout/plus-P1/zod-6461/run-2,c16-fanout,plus-P1,zod-6461,2,3.0989,340.8,262705,4,1249,"🟠 Ship after #1, #2.",1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0
+c16-fanout/plus-P1/zod-6461/run-3,c16-fanout,plus-P1,zod-6461,3,3.1751,335.2,272079,5,1392,"🟠 Ship after #1, #2.",1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0
+c16-fanout/plus-P1/zod-6461/run-4,c16-fanout,plus-P1,zod-6461,4,3.4765,383.8,307127,2,873,🟠 Ship after #1.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,1,0,,,,,,,,,,,,,,,,,1,0,1,0
+c16-fanout/plus-P8/flask-5918/run-1,c16-fanout,plus-P8,flask-5918,1,2.2876,310.1,187176,6,1421,"🟠 Ship after #1, #2, #3.",1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,,,,,,,,,,,,,1,1,1,1,1,1,1,1,,,,,,,,,,,,
+c16-fanout/plus-P8/flask-5918/run-2,c16-fanout,plus-P8,flask-5918,2,2.492,322.8,202666,7,1491,🔴 Wrong shape. Talk before more code.,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,1,,,,,,,,,,,,,1,1,1,1,1,1,0,1,,,,,,,,,,,,
+c16-fanout/plus-P8/flask-5918/run-3,c16-fanout,plus-P8,flask-5918,3,2.6985,296.1,217259,6,1444,"🟠 Ship after #1, #2, #3.",1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,1,,,,,,,,,,,,,1,1,1,1,1,1,0,1,,,,,,,,,,,,
+c16-fanout/plus-P8/flask-5918/run-4,c16-fanout,plus-P8,flask-5918,4,2.353,312.0,191584,7,1578,"🟠 Ship after #1, #2.",1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,1,,,,,,,,,,,,,1,1,1,1,1,1,0,1,,,,,,,,,,,,
+c16-fanout/plus-P8/starlette-3466/run-1,c16-fanout,plus-P8,starlette-3466,1,2.0644,215.7,171078,3,907,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,1,0,1,,,,,,,,,,,,,,,,,1,1,0,1,,,,
+c16-fanout/plus-P8/starlette-3466/run-2,c16-fanout,plus-P8,starlette-3466,2,1.8001,222.2,150038,2,816,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,1,0,0,,,,,,,,,,,,,,,,,1,1,0,0,,,,
+c16-fanout/plus-P8/starlette-3466/run-3,c16-fanout,plus-P8,starlette-3466,3,2.2268,303.1,185055,2,591,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,0,0,1,,,,,,,,,,,,,,,,,1,0,0,1,,,,
+c16-fanout/plus-P8/starlette-3466/run-4,c16-fanout,plus-P8,starlette-3466,4,2.119,269.3,177137,2,621,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,1,0,0,,,,,,,,,,,,,,,,,1,1,0,0,,,,
+c16-fanout/plus-P8/zod-6461/run-1,c16-fanout,plus-P8,zod-6461,1,3.6061,442.5,311322,6,1695,"🟠 Ship after #1, #2.",1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,1,0,,,,,,,,,,,,,,,,,1,0,1,0
+c16-fanout/plus-P8/zod-6461/run-2,c16-fanout,plus-P8,zod-6461,2,3.3857,424.7,283892,3,961,🟠 Ship after #1.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0
+c16-fanout/plus-P8/zod-6461/run-3,c16-fanout,plus-P8,zod-6461,3,2.973,338.8,266157,5,1321,"🟠 Ship after #1, #2.",1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,1,0,,,,,,,,,,,,,,,,,1,0,1,0
+c16-fanout/plus-P8/zod-6461/run-4,c16-fanout,plus-P8,zod-6461,4,3.2905,388.4,278028,4,1050,🟠 Ship after #1.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0
+c17-inline/B0/caddy-7952/run-1,c17-inline,B0,caddy-7952,1,0.563,88.7,50240,1,468,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+c17-inline/B0/caddy-7952/run-2,c17-inline,B0,caddy-7952,2,0.5046,85.7,46172,0,335,🟢 Ship it.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+c17-inline/B0/caddy-7952/run-3,c17-inline,B0,caddy-7952,3,0.5945,86.8,50571,1,388,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+c17-inline/B0/fastify-6965/run-1,c17-inline,B0,fastify-6965,1,0.5636,71.3,48738,0,301,🟢 Ship it.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,0,,,,,,,,,,,,,,,,,,,,0,,,,,,,,,,,
+c17-inline/B0/fastify-6965/run-2,c17-inline,B0,fastify-6965,2,0.5959,81.5,50143,1,320,🟡 Ship with care.,1,1,0,0,1,0,0,0,0,0,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,
+c17-inline/B0/fastify-6965/run-3,c17-inline,B0,fastify-6965,3,0.5874,80.6,50728,1,446,🟡 Ship with care.,1,1,0,0,1,1,0,0,0,0,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,
+c17-inline/B0/requests-7520/run-1,c17-inline,B0,requests-7520,1,0.5356,72.4,45127,2,581,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,1,0,1,,,,,,,,,,,,,,,,,,1,0,1,,,,,,,,
+c17-inline/B0/requests-7520/run-2,c17-inline,B0,requests-7520,2,0.5608,84.7,47064,3,797,🟠 Ship after #1.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,1,1,1,,,,,,,,,,,,,,,,,,1,1,1,,,,,,,,
+c17-inline/B0/requests-7520/run-3,c17-inline,B0,requests-7520,3,0.6281,89.7,52513,3,663,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,1,0,1,,,,,,,,,,,,,,,,,,1,0,1,,,,,,,,
+c17-inline/plus-4th-Design/caddy-7952/run-1,c17-inline,plus-4th-Design,caddy-7952,1,0.6664,109.4,56763,1,342,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+c17-inline/plus-4th-Design/caddy-7952/run-2,c17-inline,plus-4th-Design,caddy-7952,2,0.6178,105.9,53111,1,456,🟠 Ship after #1.,1,1,0,0,0,2,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+c17-inline/plus-4th-Design/caddy-7952/run-3,c17-inline,plus-4th-Design,caddy-7952,3,0.6963,114.9,60086,1,465,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+c17-inline/plus-4th-Design/fastify-6965/run-1,c17-inline,plus-4th-Design,fastify-6965,1,0.6125,85.4,51055,1,349,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,
+c17-inline/plus-4th-Design/fastify-6965/run-2,c17-inline,plus-4th-Design,fastify-6965,2,0.6036,81.2,50862,1,298,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,
+c17-inline/plus-4th-Design/fastify-6965/run-3,c17-inline,plus-4th-Design,fastify-6965,3,0.7415,112.2,59258,1,293,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,
+c17-inline/plus-4th-Design/requests-7520/run-1,c17-inline,plus-4th-Design,requests-7520,1,0.6748,101.5,56399,3,848,🟠 Ship after #1.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,1,1,1,,,,,,,,,,,,,,,,,,1,1,1,,,,,,,,
+c17-inline/plus-4th-Design/requests-7520/run-2,c17-inline,plus-4th-Design,requests-7520,2,0.6006,84.2,50796,3,788,🟡 Ship with care.,1,1,0,0,0,1,0,0,0,0,,,,,,,,,,1,1,1,,,,,,,,,,,,,,,,,,1,1,1,,,,,,,,
+c17-inline/plus-4th-Design/requests-7520/run-3,c17-inline,plus-4th-Design,requests-7520,3,0.6142,88.9,53213,2,677,🟠 Ship after #1.,1,1,0,0,0,0,0,1,0,0,,,,,,,,,,1,0,1,,,,,,,,,,,,,,,,,,1,0,1,,,,,,,,
+c17-inline/plus-Leads/caddy-7952/run-1,c17-inline,plus-Leads,caddy-7952,1,0.6625,94.8,56119,1,482,🟠 Ship after #1.,1,1,0,0,0,2,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+c17-inline/plus-Leads/caddy-7952/run-2,c17-inline,plus-Leads,caddy-7952,2,0.6687,104.4,59141,2,529,🟡 Ship with care.,1,1,0,0,0,1,0,1,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+c17-inline/plus-Leads/caddy-7952/run-3,c17-inline,plus-Leads,caddy-7952,3,0.6177,95.5,51944,1,459,🟡 Ship with care.,1,1,0,0,1,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+c17-inline/plus-Leads/fastify-6965/run-1,c17-inline,plus-Leads,fastify-6965,1,0.6139,89.7,51087,1,362,🟡 Ship with care.,1,1,0,0,1,0,0,0,0,0,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,
+c17-inline/plus-Leads/fastify-6965/run-2,c17-inline,plus-Leads,fastify-6965,2,0.6988,100.1,56401,1,248,🟡 Ship with care.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,
+c17-inline/plus-Leads/fastify-6965/run-3,c17-inline,plus-Leads,fastify-6965,3,0.5699,77.6,49155,0,279,🟢 Ship it.,1,1,0,0,2,2,0,0,0,0,,,,,,,,,0,,,,,,,,,,,,,,,,,,,,0,,,,,,,,,,,
+c17-inline/plus-Leads/requests-7520/run-1,c17-inline,plus-Leads,requests-7520,1,0.6561,90.8,54376,3,748,🟠 Ship after #1.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,1,1,1,,,,,,,,,,,,,,,,,,1,1,1,,,,,,,,
+c17-inline/plus-Leads/requests-7520/run-2,c17-inline,plus-Leads,requests-7520,2,0.6973,94.3,59981,3,809,🟠 Ship after #1.,1,1,0,0,0,0,0,0,0,0,,,,,,,,,,1,1,1,,,,,,,,,,,,,,,,,,1,1,1,,,,,,,,
+c17-inline/plus-Leads/requests-7520/run-3,c17-inline,plus-Leads,requests-7520,3,0.6629,85.3,57545,3,858,🟠 Ship after #1.,1,1,0,0,0,1,0,0,0,0,,,,,,,,,,1,1,1,,,,,,,,,,,,,,,,,,1,1,1,,,,,,,,
+c19-headline/bare/caddy-7952/run-1,c19-headline,bare,caddy-7952,1,0.3133,89.5,25946,0,273,NONE,0,0,0,0,1,1,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+c19-headline/bare/caddy-7952/run-2,c19-headline,bare,caddy-7952,2,0.2639,62.5,22653,0,252,NONE,0,0,0,0,1,1,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+c19-headline/bare/caddy-7952/run-3,c19-headline,bare,caddy-7952,3,0.2305,54.0,20045,0,243,NONE,0,0,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+c19-headline/bare/fastify-6965/run-1,c19-headline,bare,fastify-6965,1,0.3436,65.2,27623,0,304,NONE,0,1,0,0,1,1,0,0,0,0,,,,,,,,,0,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,
+c19-headline/bare/fastify-6965/run-2,c19-headline,bare,fastify-6965,2,0.2818,54.6,23972,0,404,NONE,0,1,0,0,1,1,1,1,0,0,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,
+c19-headline/bare/fastify-6965/run-3,c19-headline,bare,fastify-6965,3,0.3219,64.7,26158,0,359,NONE,0,1,0,0,0,0,0,1,0,0,,,,,,,,,0,,,,,,,,,,,,,,,,,,,,0,,,,,,,,,,,
+c19-headline/bare/flask-5918/run-1,c19-headline,bare,flask-5918,1,0.3481,76.7,26993,0,356,NONE,0,0,0,0,0,0,0,0,0,0,1,1,1,0,1,1,0,0,,,,,,,,,,,,,1,1,1,0,1,1,0,0,,,,,,,,,,,,
+c19-headline/bare/flask-5918/run-2,c19-headline,bare,flask-5918,2,0.385,76.9,29902,0,291,NONE,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,1,0,,,,,,,,,,,,,1,1,1,0,0,0,1,0,,,,,,,,,,,,
+c19-headline/bare/flask-5918/run-3,c19-headline,bare,flask-5918,3,0.2331,52.4,19154,0,556,NONE,0,0,0,0,1,0,0,0,0,0,1,0,1,0,1,1,1,1,,,,,,,,,,,,,1,0,1,0,1,1,1,1,,,,,,,,,,,,
+c19-headline/bare/requests-7520/run-1,c19-headline,bare,requests-7520,1,0.1987,38.3,17070,0,264,NONE,0,0,0,0,0,0,0,1,0,0,,,,,,,,,,1,0,0,,,,,,,,,,,,,,,,,,1,0,0,,,,,,,,
+c19-headline/bare/requests-7520/run-2,c19-headline,bare,requests-7520,2,0.2002,38.2,16831,0,475,NONE,0,0,0,0,0,0,0,1,0,0,,,,,,,,,,1,0,0,,,,,,,,,,,,,,,,,,1,0,0,,,,,,,,
+c19-headline/bare/requests-7520/run-3,c19-headline,bare,requests-7520,3,0.2027,40.3,17374,0,215,NONE,0,0,0,0,0,0,0,1,0,0,,,,,,,,,,1,0,0,,,,,,,,,,,,,,,,,,1,0,0,,,,,,,,
+c19-headline/bare/starlette-3466/run-1,c19-headline,bare,starlette-3466,1,0.295,66.1,24312,0,311,NONE,0,0,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,
+c19-headline/bare/starlette-3466/run-2,c19-headline,bare,starlette-3466,2,0.3591,81.8,29170,0,345,NONE,0,0,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,1,1,0,,,,,,,,,,,,,,,,,1,1,1,0,,,,
+c19-headline/bare/starlette-3466/run-3,c19-headline,bare,starlette-3466,3,0.3487,77.8,28491,0,246,NONE,0,0,1,0,0,0,0,0,0,0,,,,,,,,,,,,,1,0,1,0,,,,,,,,,,,,,,,,,1,0,1,0,,,,
+c19-headline/bare/zod-6461/run-1,c19-headline,bare,zod-6461,1,0.8321,172.8,68044,0,181,NONE,0,0,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,0,0,0,0,,,,,,,,,,,,,,,,,0,0,0,0
+c19-headline/bare/zod-6461/run-2,c19-headline,bare,zod-6461,2,0.4738,96.2,37683,0,220,NONE,0,0,0,0,0,1,0,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0
+c19-headline/bare/zod-6461/run-3,c19-headline,bare,zod-6461,3,0.5478,106.6,44023,0,554,NONE,0,0,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0
+c19-headline/code-review/caddy-7952/run-1,c19-headline,code-review,caddy-7952,1,0.1874,55.2,20223,0,486,NONE,0,0,0,0,1,3,1,2,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+c19-headline/code-review/caddy-7952/run-2,c19-headline,code-review,caddy-7952,2,0.2052,64.9,19372,0,488,NONE,0,0,0,0,0,2,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+c19-headline/code-review/caddy-7952/run-3,c19-headline,code-review,caddy-7952,3,0.2247,71.8,20880,0,576,NONE,0,0,0,0,2,4,1,1,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+c19-headline/code-review/fastify-6965/run-1,c19-headline,code-review,fastify-6965,1,0.2454,57.3,26188,0,417,NONE,0,1,0,0,0,0,0,0,0,0,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,
+c19-headline/code-review/fastify-6965/run-2,c19-headline,code-review,fastify-6965,2,0.1929,51.4,20167,0,477,NONE,0,0,0,0,0,0,0,2,0,0,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,
+c19-headline/code-review/fastify-6965/run-3,c19-headline,code-review,fastify-6965,3,0.2363,60.4,22744,0,487,NONE,0,1,0,0,2,1,0,0,0,0,,,,,,,,,1,,,,,,,,,,,,,,,,,,,,1,,,,,,,,,,,
+c19-headline/code-review/flask-5918/run-1,c19-headline,code-review,flask-5918,1,0.2442,58.0,28681,0,681,NONE,0,0,0,0,0,0,0,0,0,0,1,0,1,0,1,1,1,0,,,,,,,,,,,,,1,0,1,0,1,1,1,0,,,,,,,,,,,,
+c19-headline/code-review/flask-5918/run-2,c19-headline,code-review,flask-5918,2,0.2879,66.0,31973,0,659,NONE,0,0,0,0,1,1,0,0,0,0,1,0,1,0,1,1,1,0,,,,,,,,,,,,,1,0,1,0,1,1,1,0,,,,,,,,,,,,
+c19-headline/code-review/flask-5918/run-3,c19-headline,code-review,flask-5918,3,0.3705,84.4,38248,0,689,NONE,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,,,,,,,,,,,,,1,1,1,1,1,1,1,0,,,,,,,,,,,,
+c19-headline/code-review/requests-7520/run-1,c19-headline,code-review,requests-7520,1,0.1244,33.9,13064,0,468,NONE,0,0,0,0,0,0,0,0,0,0,,,,,,,,,,1,1,0,,,,,,,,,,,,,,,,,,1,1,0,,,,,,,,
+c19-headline/code-review/requests-7520/run-2,c19-headline,code-review,requests-7520,2,0.1091,32.4,10093,0,579,NONE,0,0,0,0,3,2,0,0,0,0,,,,,,,,,,1,1,0,,,,,,,,,,,,,,,,,,1,1,0,,,,,,,,
+c19-headline/code-review/requests-7520/run-3,c19-headline,code-review,requests-7520,3,0.1404,40.2,13272,0,547,NONE,0,0,0,0,2,2,0,0,0,0,,,,,,,,,,1,0,1,,,,,,,,,,,,,,,,,,1,0,1,,,,,,,,
+c19-headline/code-review/starlette-3466/run-1,c19-headline,code-review,starlette-3466,1,0.3542,97.7,38888,0,790,NONE,0,0,0,0,0,0,1,2,0,0,,,,,,,,,,,,,1,1,0,0,,,,,,,,,,,,,,,,,1,1,1,0,,,,
+c19-headline/code-review/starlette-3466/run-2,c19-headline,code-review,starlette-3466,2,0.2988,93.3,27972,0,476,NONE,0,0,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,1,0,0,,,,,,,,,,,,,,,,,1,1,0,0,,,,
+c19-headline/code-review/starlette-3466/run-3,c19-headline,code-review,starlette-3466,3,0.2598,81.5,24430,0,609,NONE,0,0,0,0,0,0,0,0,0,0,,,,,,,,,,,,,1,1,0,0,,,,,,,,,,,,,,,,,1,1,0,0,,,,
+c19-headline/code-review/zod-6461/run-1,c19-headline,code-review,zod-6461,1,0.7753,210.9,76793,0,665,NONE,0,0,0,0,0,0,0,1,0,0,,,,,,,,,,,,,,,,,0,0,0,0,,,,,,,,,,,,,,,,,0,0,0,0
+c19-headline/code-review/zod-6461/run-2,c19-headline,code-review,zod-6461,2,0.7176,187.7,72386,0,866,NONE,0,0,0,0,0,0,0,2,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0
+c19-headline/code-review/zod-6461/run-3,c19-headline,code-review,zod-6461,3,0.5564,158.1,54956,0,695,NONE,0,0,0,0,0,0,0,2,0,0,,,,,,,,,,,,,,,,,1,0,0,0,,,,,,,,,,,,,,,,,1,0,0,0

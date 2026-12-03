@@ -1,0 +1,7 @@
+I found no bugs that return the wrong route. The index keeps first-registered-wins ordering, rebuilds itself when the route list changes, and correctly sends Host routes, custom routes, root mounts and routes with a `{` in the first segment to the group checked on every request. I ran one small script against both commits; I didn't run the test suite.
+
+I reported three minor issues:
+
+1. **Paths ending in a newline no longer match static routes.** Route patterns use `$`, which also matches just before a trailing `\n`. On the base commit, `GET /foo%0A` reached `Route("/foo")`; the new exact-path lookup returns 404. Dynamic routes still accept it: `/users/1%0A` returns 200 on both commits. Rejecting these paths is arguably more correct, but the change is silent and the PR doesn't mention it.
+2. **Some existing subclasses will stop matching.** A `Route` or `Mount` subclass whose `matches()` accepts paths other than its declared `path` (for example, case-insensitive matching) is now skipped. The new docs paragraph sets out the rule, but subclasses written before it will break without any warning.
+3. **Every request still scans the full route list.** The staleness check compares the saved copy with `self.routes` on each request, and twice when the trailing-slash redirect runs. It's fast because it mostly compares object identity in C, but the description's "O(C) in ordinary cases" is not accurate. It also compares by `==` rather than identity, which can mean a deep comparison of mounted routers after the list changes.
