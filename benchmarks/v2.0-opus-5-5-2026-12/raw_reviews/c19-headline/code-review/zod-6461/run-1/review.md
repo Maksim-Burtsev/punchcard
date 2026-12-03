@@ -1,0 +1,23 @@
+The review found 2 important bugs, both reproduced with `tsx`, plus 3 smaller issues: a gap the fold leaves unfixed, a possibly flaky timing test, and broken comment rules in CLAUDE.md.
+
+5 findings (2 🔴 Important, 1 🟣 Pre-existing, 2 🟡 Nit):
+
+1. 🔴 Important `packages/zod/src/v4/core/to-json-schema.ts:496`: Folding an intersection that declares a key such as `constructor`, `toString` or `hasOwnProperty` emits an invalid schema. In `foldObjects`, `other.properties?.[key]` reads the property through the prototype chain, so a member that doesn't declare the key returns `Object.prototype.constructor` or a similar inherited value. That value is added to `parts`, and the `??` fallback to `undeclaredConstraint` is skipped. Fix: read the key only when it is the member's own property, e.g. `Object.prototype.hasOwnProperty.call(other.properties ?? {}, key) ? other.properties[key] : undeclaredConstraint(other)`.
+
+   Failure scenario: `z.toJSONSchema(z.object({ constructor: z.string() }).and(z.object({ b: z.number() })))` returns `properties.constructor = { allOf: [{ type: "string" }, null] }`. The function turns into `null` in JSON, so the output is not valid JSON Schema. `toString` with a strict object does the same. Before this change the output was a valid `allOf` of the two objects.
+
+2. 🔴 Important `packages/zod/src/v4/core/to-json-schema.ts:540`: When an override writes `oneOf` or `anyOf` onto an intersection, the union distribution overwrites it without warning. `foldIntersection` refuses to fold only if the json already has one of the keys in `FOLDABLE_KEYS`, which leaves out `oneOf` and `anyOf`, and then `assignProps(json, { [keyword]: branches })` replaces the override's value. That contradicts the stated rule that a deliberate override wins over the fold. Fix: also refuse to fold when `json` already has any of the `UNION_KEYS`, or check every key the fold writes.
+
+   Failure scenario: An intersection `object({a}) & union([object({v}), object({w})])` with an override that sets `ctx.jsonSchema.anyOf = [{required:['a']},{required:['v']}]` on the `allOf` node. The emitted schema's `anyOf` is replaced by the two distributed branches, so the user's constraint is lost (reproduced).
+
+3. 🟣 Pre-existing `packages/zod/src/v4/core/to-json-schema.ts:482`: The fold refuses any member that is a `$ref` or carries an annotation, so those intersections still produce a schema that accepts nothing. Examples are a member reused with `reused: "ref"`, one with `.describe()`, `.default()` or a meta id, and registry members. Each closed `allOf` branch rejects the other's keys, which is exactly the problem this change sets out to fix. Fix: at least document the limitation. Better: copy annotations through, or resolve local `$defs` refs when they are closed objects, so these cases fold too.
+
+   Failure scenario: With `reused: "ref"`, `z.object({ x: o.and(z.object({ b })), y: o.and(z.object({ c })) })` emits `x: { allOf: [{ $ref: __schema0 /* additionalProperties:false, props a */ }, { props b, additionalProperties:false }] }`. That schema rejects every valid value `{ a, b }`, while Zod parses it fine.
+
+4. 🟡 Nit `packages/zod/src/v4/classic/tests/to-json-schema.test.ts:2997`: The timing assertion compares two separate wall-clock measurements, so it can fail at random. `folded.elapsed < plain.elapsed * 4 + 100` depends on JIT warmup and GC timing: `plain` runs cold and is slow, so a fast `plain` followed by a GC pause during `folded` can break the 100 ms margin on a busy CI machine. Fix: count passes or calls to `foldIntersection` instead of timing them, or keep the absolute 5000 ms budget for both runs.
+
+   Failure scenario: CI under load: `plain` takes about 40 ms and a major GC during `folded` adds about 300 ms, so the test fails even though nothing regressed.
+
+5. 🟡 Nit `packages/zod/src/v4/core/to-json-schema.ts:527`: The new comments and JSDoc break the repo's comment rules. They are several capitalized sentences explaining rationale and history, including the multi-paragraph JSDoc on `foldIntersection` (527), the `FOLDABLE_KEYS` JSDoc (462), the comments at 542 and 663, the `intersections` field JSDoc (144), and the comment in json-schema-processors.ts at 392. Fix: cut each to a short lowercase fragment, or delete it.
+
+   Failure scenario: Breaks /CLAUDE.md: "Keep comments SHORT AND TIGHT — one lowercase sentence fragment, one clause, no trailing period. Never a capitalized full sentence, and never two of them." It also breaks "Keep JSDoc as minimal as possible... write one short sentence describing behavior — not history, rationale, or examples."

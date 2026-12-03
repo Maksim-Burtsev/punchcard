@@ -1,0 +1,19 @@
+The review turned up one important bug: sharing nodes breaks Python's GC traversal. There are also three nits. No CLAUDE.md files govern the changed code.
+
+4 findings (1 🔴 Important, 3 🟡 Nit):
+
+1. 🔴 Important `pydantic-core/src/validators/with_default.rs:152`: A shared node is now reachable from several parents, but it holds only one strong reference to each Python object inside it. The GC traversal still visits it once per parent: `impl PyGcTraverse for Arc<T>` (py_gc.rs:53) recurses without deduplicating, so the same `Py` object is visited N times for 1 reference. The same mistake appears in `validators/nullable.rs:35`, `serializers/type_serializers/with_default.rs:43` and `serializers/type_serializers/nullable.rs:32`. Serializers hit it most often because `str`, `none` and other leaf serializers are static `LazyLock` Arcs, so `Optional[str] = CONST` repeated across fields always shares. Fix: deduplicate traversal of shared Arcs, for example by storing shared nodes once in the builder's `Definitions` and traversing them from there, or by tracking visited pointers. Otherwise, don't share nodes that own GC-tracked Python objects.
+
+   Failure scenario: A model has 3 fields `x: Optional[bool] = Field(default_factory=make_default)` (bool and the nullable wrapper share). The factory function has refcount 1 from the shared `WithDefaultValidator`, plus a module ref, but `SchemaValidator.__traverse__` visits it 3 times. During collection, CPython's `subtract_refs` drives gc_refs below zero. Debug builds abort with 'refcount is too small'. Release builds can treat a live object as unreachable and `tp_clear` it while it is still in use, a use-after-free or corrupted default.
+
+2. 🟡 Nit `pydantic-core/src/definitions.rs:135`: The doc comment says sharing helps `Optional[str] = None`, but on the validator side this almost never happens. The key uses the inner validator's Arc address, and `StrValidator` (like most leaf validators) builds a fresh Arc on every call. Only static leaves (any, bool, complex) or nested shared nodes ever produce equal keys. Fix: correct the comment and the claimed benefit, or add leaf-level interning so the validator optimization actually takes effect.
+
+   Failure scenario: 100 fields of `Optional[str] = None` → each `build_validator` for `str` returns a new Arc → every `nullable` and `default` key differs → 0 cache hits, and the map adds overhead with no savings.
+
+3. 🟡 Nit `pydantic-core/src/validators/with_default.rs:150`: The key's `flags` packs `on_error as u32` into bits 3-4. This depends on `OnError` having exactly three variants in declaration order, and the code has no assert or comment saying so. A fourth variant, or reordering, would silently overlap the `validate_default` bit and make two non-equivalent nodes produce the same key. Fix: map variants explicitly with a match, or put the fields in the key as typed members rather than bit-packing them.
+
+   Failure scenario: Someone adds `OnError::Foo` with discriminant 4 → `4 << 3` sets bit 5, colliding with `validate_default=true` → a node with `on_error=foo, validate_default=false` reuses the cached node with `on_error=raise, validate_default=true`, giving wrong validation behavior.
+
+4. 🟡 Nit `pydantic-core/src/serializers/type_serializers/with_default.rs:35`: The change adds no tests for node sharing, either for sharing working or for non-equivalent nodes staying distinct (different defaults, factories, `on_error`, `validate_default`, `copy_default`), or for GC behavior with shared nodes. Fix: add pydantic-core tests that build schemas with repeated wrapper shapes, check that behavior is identical, and run `gc.collect()` with shared default factories.
+
+   Failure scenario: Key collisions or GC regressions (like the double-visit above) ship without being caught.

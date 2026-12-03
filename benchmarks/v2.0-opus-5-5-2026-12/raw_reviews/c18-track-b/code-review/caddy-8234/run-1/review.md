@@ -1,0 +1,25 @@
+6 findings (4 🔴 Important, 2 🟡 Nit):
+
+1. 🔴 Important `modules/caddytls/connpolicy.go:137`: Every TLS handshake now looks up the certificate twice, and resumed handshakes now do a lookup they never did before. GetConfigForClient calls pol.TLSConfig.GetCertificate(hello) to record the cert, then returns the config, and the stdlib calls GetCertificate again, which records it a second time. Each lookup runs CertMagic's full path: on-demand TLS permission checks and the `ask` endpoint, possible issuance, and handshake_context modules. Errors from the extra call are thrown away. Fix: drop the extra call and record the certificate only inside GetCertificate. For resumption, record the cert another way, for example store the leaf in the session ticket through WrapSession/UnwrapSession, or read it from the cached CertMagic cert without triggering on-demand logic.
+
+   Failure scenario: With on-demand TLS, a new name triggers the ask endpoint and the issuance path twice per handshake. A resumed TLS 1.3 session, which used to skip GetCertificate entirely, can now block on on-demand issuance or rate limits. The handshake context module runs twice, and any side effects it has happen twice.
+
+2. 🔴 Important `modules/caddyhttp/app.go:614`: Wrapping each accepted conn in tlsServerConn hides every interface the underlying conn had beyond net.Conn, because the embedded field is a net.Conn interface. The wrapper is inserted between the pre-TLS listener wrappers and tls.NewListener, so hello.Conn is now a tlsServerConn. The sni_regexp matcher (modules/caddytls/matchers.go:287) type-asserts hello.Conn to `GetContext() context.Context` to get the layer4 context and replacer, and that assertion now always fails. Fix: have the matcher (and any other hello.Conn assertions) walk Unwrap, or forward the optional interfaces from the wrapper, or record the cert without wrapping the conn.
+
+   Failure scenario: A caddy-l4 listener wrapper hands connections to the HTTP server, and a TLS connection policy uses sni_regexp with placeholders. The GetContext assertion on tlsServerConn fails, so the matcher falls back to an empty replacer. Placeholder-based SNI matching then silently stops working, and the wrong policy is picked or the handshake fails.
+
+3. 🔴 Important `modules/caddytls/connpolicy.go:138`: On resumed sessions, the server-cert placeholders show whichever certificate GetCertificate returns now, not the one the session was actually set up with. The resumption path records the result of a fresh lookup. Fix: store the leaf cert (or its fingerprint) in the session state when the ticket is issued and restore it on resumption.
+
+   Failure scenario: The cert renews or the CertSelection policy changes between the original handshake and the resumption. Then {http.request.tls.server.fingerprint} and {http.request.tls.server.subject} report a certificate the client never received on that session. If the extra lookup errors, the placeholders are empty instead.
+
+4. 🔴 Important `modules/caddyhttp/servercert.go:72`: The new server-cert placeholders are always empty for HTTP/3 requests, and for conns wrapped by post-TLS listener wrappers. findServerCertHolder only walks tlsNetConn, Unwrap and NetConn, and the QUIC listener path never installs tlsServerConn. http2StateConn and http2Conn, and third-party wrappers after the `tls` placeholder, don't expose Unwrap or NetConn, so the walk stops early. Fix: also set the server cert for HTTP/3 connections (for example from the quic-go connection or the tls.Config callback), and add Unwrap to http2Conn and http2StateConn. Otherwise, document the limitation.
+
+   Failure scenario: A client connects over h3 and the server has a header like `X-Cert {tls_server_fingerprint}`. The header comes back empty on h3 but is filled on h1 and h2 for the same site, so logs and headers are inconsistent depending on the protocol.
+
+5. 🟡 Nit `modules/caddytls/connpolicy.go:968`: recordServerCert runs x509.ParseCertificate on every handshake whenever tls.Certificate.Leaf is nil. GetCertificate also calls it twice per handshake, so a cert without a Leaf gets parsed twice on the hot handshake path. Fix: parse once and cache the leaf, or set cert.Leaf, or record lazily (store the raw DER and parse when a placeholder is read).
+
+   Failure scenario: A custom certificate source or GetCertificate module returns a tls.Certificate with no Leaf. Each handshake then parses the DER twice, which adds CPU cost under high connection rates even when no server-cert placeholder is used.
+
+6. 🟡 Nit `modules/caddyhttp/replacer.go:666`: getTLSServerCert reads the context value twice with two type assertions, and it accepts two value types that ServerCertCtxKey documents but never says how to choose between. The exported key takes either *x509.Certificate or a func, so a third-party value of any other type is silently ignored. Fix: read the value once and type-switch on it, or settle on one type for the value.
+
+   Failure scenario: A plugin stores a tls.Certificate or *tls.Certificate under ServerCertCtxKey. getTLSServerCert ignores it, and every server placeholder becomes empty with no error.
