@@ -301,23 +301,24 @@ Card rules:
   Table** below matching the chapter principle's `**Sources:**` numbers. Never
   print raw constitution numbers (`per 1.6`, `3.2`), and never invent or
   misattribute a book or author.
-- **Prose budget:** 4–6 plain sentences plus 1–2 verified snippets per card. No
-  filler, no praise padding, no diff summary, and no extra preamble paragraphs
-  between the verdict readout and the table or first card.
+- **Prose budget & no clearance essays:** 4–6 plain sentences plus 1–2 verified
+  snippets per card. On `🟡`, `🟠`, or `🔴` reviews: verdict, readout, optional
+  table, cards — **done**. Never append or prepend "Checked architectural
+  facts", "What fits", or "Cleared" sections defending aspects you did not
+  flag; the verified checklist belongs **only** on `## 🟢 Right shape.`. No
+  filler, no praise padding, no diff summary.
 - **Verify every sentence (zero universal guesses):** Re-open every cited
   `path:line` before rendering. Delete any supporting claim you did not
   directly verify in a file you read:
   - Never write a universal negative ("no consumer reads X", "only one place
     in the repo does Y") unless you grepped the whole repo for the symbol and
     checked every hit — otherwise state only the specific sites you checked.
-  - Never assert "the layer/cache is in the right place" as settled fact in a
-    readout when you did not exhaustively evaluate broader architectural
-    alternatives.
-  - Check compiler and language rules before citing silent failure (e.g., an
-    exhaustive `match`/`switch` with no wildcard catches a new enum variant at
-    compile time, so do not claim silent drift for it).
-  - Never assert runtime/concurrency guarantees ("ensures every process sees
-    X") in an `Alternative` without tracing concurrent interleavings; state
+  - Never assert "this is the right layer/place" or defend unflagged parts of
+    the diff in a `🟡`/`🟠`/`🔴` readout.
+  - Verify compiler, arithmetic, and language rules before citing them (e.g.,
+    exhaustive `match`/`switch` catches new variants at compile time; check bit
+    widths and counts exactly).
+  - Never assert runtime/concurrency guarantees in an `Alternative`; state
     structural invariants instead.
 
 ## Source Lookup Table (cite only from this table)
