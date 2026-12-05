@@ -107,7 +107,7 @@ Every pre-registered stage failed at least one strict gate. Stage 2B gates were 
 | Isolation probe (`1` run) + Real `--plugin-dir` smoke (`2` runs) | 3 | 0 err · 0 scored | $0.81 | — | $0.81 | 0.04% |
 | **Total (`claude -p` benchmark + smoke)** | **134** *(131 bench + 3 probe/smoke; 120 scored)* | **5 quota err** | **$63.38** | **$37.86** | **$101.24** | **~4.4%** |
 
-*\*Stage 2B v1.2 scoring includes `$3.15` from an initial pass before fixing a rubric field-name mismatch; control PR scores were preserved without re-running. All 120 Gemini 4 Neon XHigh scorings cost `$0` Claude quota. A separate pre-release adversarial audit by Claude Opus 5.5 Max cost `$7.04` (not included in benchmark spend above).*
+*\*Stage 2B v1.2 scoring includes `$3.15` from an initial pass before fixing a rubric field-name mismatch; control PR scores were preserved without re-running. All 120 Gemini 4 Neon XHigh scorings cost `$0` Claude quota. A separate two-round pre-release adversarial audit by Claude Opus 5.5 Max cost `$15.32` (not included in benchmark spend above).*
 
 ---
 
@@ -123,6 +123,6 @@ Benchmark runs invoked `SKILL.md` directly without loading the plugin (`run_desi
 | Smoke | Command invoked | Mechanical check | Substantive result | Cost / Wall |
 |---|---|---|---|---:|
 | **Smoke 1 (non-HEAD branch)** | `/punchcard:design <base>..pr-head` *(with working tree detached at `<base>` on `traefik#14430`)* | **PASS** — `commands/design.md` loaded `Skill(punchcard:punchcard-design)`, used `git show` on `pr-head`, `HEAD` stayed at `<base>`, 0 dirty, 0 extra worktrees, 0 subagents, 0 preamble | `## 🟢 Right shape.` with verified `pr-head` line numbers (`file.go:318-326`, `tlsmanager.go:325`, `roundtripper.go:304`) | `$0.35` / `24.7 s` |
-| **Smoke 2 (`--output` File mode)** | `/punchcard:design <base>..HEAD --output smoke2_review.md` *(on `vitest#11440` without PR description)* | **PASS** — loaded `Skill`, wrote `<!-- punchcard design sha=… base=… -->` + `## ` verbatim to requested file, replied only with path + verdict line, 0 dirty, 0 worktrees, 0 subagents, 0 preamble | **Honest catch:** returned `## 🟢 Right shape.` (missed `V11440-D1` when run on a raw local `git diff` with no PR description exposing the Tailwind trade-off) | `$0.40` / `33.5 s` |
+| **Smoke 2 (`--output` File mode)** | `/punchcard:design <base>..HEAD --output smoke2_review.md` *(on `vitest#11440`)* | **PASS** — loaded `Skill`, wrote `<!-- punchcard design sha=… base=… -->` + `## ` verbatim to requested file, replied only with path + verdict line, 0 dirty, 0 worktrees, 0 subagents, 0 preamble | **Miss (`n=1`):** returned `## 🟢 Right shape.` (missed `V11440-D1`; v1.1 also returned `🟢` on 1 of 3 runs that had the PR description) | `$0.40` / `33.5 s` |
 
 A live autonomous fixer loop consuming `/punchcard:design` output has not yet been benchmarked end-to-end.

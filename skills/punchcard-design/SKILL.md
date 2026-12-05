@@ -2,7 +2,7 @@
 name: punchcard-design
 description: "Dedicated read-only architectural and software-design review of a diff, branch, or PR/MR grounded in thirty classic software engineering books: owning layer, symptom-vs-fault placement, module depth, indirection rent, single source of truth, measured complexity, and clean change shape. Strictly read-only — no builds, no test runs, no runtime proofs (that belongs to /punchcard). Use ONLY when the user invokes /punchcard:design, explicitly asks for a read-only design-only or architecture-only review without running code, or runs a pre-review design gate."
 license: MIT
-compatibility: "Needs git and a shell; gh/glab only when opening a remote PR/MR URL. Requires the sibling constitution directory `../punchcard/constitution/` next to this skill directory (installed automatically by the plugin and `npx skills add Maksim-Burtsev/punchcard`). Strictly read-only: no worktrees, no builds, no test execution, no subagents."
+compatibility: "Needs git and a shell; gh/glab only when opening a remote PR/MR URL. Requires the sibling constitution directory `../punchcard/constitution/` next to this skill directory (installed automatically by the plugin and by `npx skills add Maksim-Burtsev/punchcard` when all skills are installed). Strictly read-only: no worktrees, no builds, no test execution, no subagents."
 ---
 
 # Punchcard — the design review

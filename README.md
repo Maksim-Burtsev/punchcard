@@ -516,12 +516,14 @@ What did not pass and stays on the record:
   false weight `> 0.21` on Opus; `🟠 Reshape` on merged control `uv#23528`
   in `2/3` v1.2 and `3/3` v1.3 runs — 0 false claims, 12/12 scorer judgments
   `defensible`, stricter than the maintainers' merge decision).
-- **Real entry-point smoke & open limits:** two real `--plugin-dir` smoke
-  runs verified `commands/design.md`, non-HEAD branch reads via `git show`,
-  and `--output` File mode cleanly (`0` dirty, `0` worktrees, `0` subagents),
-  while showing that local `git diff` without a PR description can miss a
-  symptom-vs-fault catch (`vitest#11440` returned `🟢`). Live autonomous
-  fixer loops have not yet been benchmarked
+- **Real entry-point smoke & open limits:** `🟢` or `🟡` does not mean a
+  design is cleared — on the four rejected Stage 2B PRs, `3/12` v1.2 runs
+  (all `marimo`) and `4/12` v1.3 runs (including `tokio#8630` run-3) returned
+  `🟢` or `🟡`. Two real `--plugin-dir` smoke runs verified `commands/design.md`,
+  non-HEAD branch reads via `git show`, and `--output` File mode cleanly
+  (`0` dirty, `0` worktrees, `0` subagents), with one miss (`n=1`,
+  `vitest#11440` returned `🟢`). Live autonomous fixer loops have not yet
+  been benchmarked
   ([full report + raw data](benchmarks/design-opus-5-5-2026-12.md)).
 
 <details>
