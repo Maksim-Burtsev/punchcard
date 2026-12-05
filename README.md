@@ -11,8 +11,8 @@
 </p>
 
 <p align="center">Architecture-level code review <strong>for any coding agent</strong>.<br>
-Three independent searches, one verdict, every blocker demonstrated by running the code.<br><br>
-<strong>Measured against Claude Code's <code>/code-review</code> on Opus 5.5, scored blind by two models: on regression PRs, every blocker (27/27 against 16/21), a sixth to an eighth of the false-claim weight and a verdict every run. On design PRs that maintainers rejected, <code>/code-review</code> found slightly more, at about twice the false-claim weight. It costs more than <code>/code-review</code>. <a href="benchmarks/v2.0-opus-5-5-2026-12.md">The numbers.</a></strong></p>
+Three independent regression passes with executed proofs, plus a dedicated read-only design review grounded in thirty classic books.<br><br>
+<strong>Measured against Claude Code's <code>/code-review</code> on Opus 5.5, scored blind by two models: on regression PRs, <code>/punchcard</code> caught every blocker (27/27 against 16/21) at a sixth to an eighth of the false-claim weight; on brand-new held-out architecture PRs, <code>/punchcard:design</code> beat <code>/code-review</code> 11.0/21 against 7.5/21 (5.5/6 against 0/6 on pure architectural rejections) with 14× less noise and zero fake blockers in 131 runs. <a href="benchmarks/v2.0-opus-5-5-2026-12.md">v2.0 numbers</a> · <a href="benchmarks/design-v1.3-opus-5-5-2026-12.md">Design review numbers</a>.</strong></p>
 
 ---
 
@@ -23,11 +23,10 @@ change. Back comes the same review every time — one verdict, a summary
 table, one card per finding, every claim shown on the code — inside
 whatever coding agent you already work in.
 
-What he is measured to be good at: finding the regression and proving it by
-running `main` and the change side by side. He raises structural and design
-problems too, at a slightly lower rate than `/code-review` — and on the
-deepest design objections maintainers raise, neither finds much
-([Measured](#measured)).
+Two jobs, two commands: **`/punchcard`** proves regressions by running `main`
+and the change side by side, and **`/punchcard:design`** audits architectural
+shape read-only across five constitution lenses before the code ever reaches
+the regression pass ([Measured](#measured)).
 
 ## Install
 
@@ -35,12 +34,12 @@ deepest design objections maintainers raise, neither finds much
 npx skills add Maksim-Burtsev/punchcard
 ```
 
-Any agent: this installs both skills, the review and the brief, into every
-harness it finds on the machine. Everything below installs the same skills
-by hand.
+Any agent: this installs all three skills — the review, the design review,
+and the brief — into every harness it finds on the machine. Everything below
+installs the same skills by hand.
 
 <details>
-<summary><strong>Claude Code</strong> — as a plugin, with <code>/punchcard</code>, <code>/punchcard:pr</code>, <code>/punchcard:verify</code> and <code>/punchcard:brief</code></summary>
+<summary><strong>Claude Code</strong> — as a plugin, with <code>/punchcard</code>, <code>/punchcard:design</code>, <code>/punchcard:pr</code>, <code>/punchcard:verify</code> and <code>/punchcard:brief</code></summary>
 
 ```
 /plugin marketplace add Maksim-Burtsev/punchcard
@@ -81,7 +80,7 @@ npx skills add Maksim-Burtsev/punchcard -a codex     # or cursor, copilot, …
 Or drop them in by hand — each skill is one self-contained directory:
 
 ```
-cp -r skills/punchcard skills/punchcard-brief .agents/skills/
+cp -r skills/punchcard skills/punchcard-design skills/punchcard-brief .agents/skills/
 ```
 
 Invoke it as `$punchcard <target>` in Codex, `/punchcard <target>`
@@ -281,6 +280,8 @@ order.status = "paid"
 /punchcard                  # review working tree, or current branch vs default
 /punchcard main..feature    # review a range
 /punchcard <MR/PR url>      # review a PR/MR, render in the conversation
+/punchcard:design <url|branch>  # read-only architectural review grounded in the 30 books
+/punchcard:design --output design-review.md  # file mode for autonomous pipelines
 /punchcard:pr <url|number>  # review a PR/MR and post the review into it
 /punchcard --output review.md   # write the review to a file, repro probes next to it
 /punchcard:verify <url|branch>  # after the fixes: were they fixed, did they break anything
@@ -313,6 +314,21 @@ hidden line stored with the review, so the next round can run in another
 session or another agent. Every verify ends on one of three lines:
 `Next: merge.`, `Next: fix #N, then verify (1 of 2 left).`, or
 `Next: stop — hand to a human.`
+
+**Design review.** `/punchcard:design` is the architectural pass that runs
+*before* `/punchcard`'s regression check — strictly read-only (no worktrees,
+no builds, no test runs, no subagents). It audits the PR description's
+premises and trade-offs across five constitution lenses (owning layer, module
+depth and indirection rent, single authoritative home and house patterns,
+measured complexity and resource bounds, change shape), reads 1–3 matched
+chapters of `constitution/` in full, and filters every candidate through a
+five-point design gate. Each surviving card folds its code proof inside
+`<details><summary>Evidence</summary>`, names the underlying principle and
+its classic book/author from `CORPUS.md`, and gives a 1–2 sentence
+`Alternative`. Its verdicts (`🟢 Right shape.`, `🟡 Right shape, notes`,
+`🟠 Reshape before merge.`, `🔴 Wrong shape. Talk before more code.`) let an
+autonomous pipeline halt on bad architecture before burning time on runtime
+fixes. Median cost on Opus 5.5 medium: ~$0.50 in ~62 s.
 
 <details>
 <summary><strong>The brief</strong> — an orientation before the review, still being road-tested</summary>
@@ -368,15 +384,16 @@ review is rendered in the reply, with the reason.
 
 ## Measured
 
-Nothing on this page is a vibe: five benchmark reports, more than 450 cold
+Nothing on this page is a vibe: six benchmark reports, more than 580 cold
 runs on real pull requests. Every review is matched by mechanism against a
 list of defects fixed before the runs, and the claims a number rests on are
-re-executed against the code — the reviewer's own included. In v2.0 the
-matching was blind and done twice, by Gemini 4 Neon XHigh and Claude Opus
-5.5 Max, and their agreement is published next to the numbers.
+re-executed against the code — the reviewer's own included. In v2.0 and v2.1
+the matching was blind and done twice, by Gemini 4 Neon XHigh and Claude Opus
+5.5, and their agreement is published next to the numbers.
 
 | Report | What it shows | Headline number |
 |---|---|---|
+| [`/punchcard:design` v1.3 on Opus 5.5](benchmarks/design-v1.3-opus-5-5-2026-12.md) | 131 cold `claude -p` runs across Track B dev, unseen Track A, and 6 brand-new Aug–Dec 2026 held-out PRs (Stage 2B, zero repo overlap) against `/code-review`, plus live `merl` PRs | **11.0/21 (52.4%)** vs **7.5/21 (35.7%)** on Stage 2B (**5.5/6 vs 0/6** on pure architectural rejections), 0 fake `🔴` in 131 runs, 14× less noise, `$0.50` / `62 s` |
 | [v2.0 on Opus 5.5](benchmarks/v2.0-opus-5-5-2026-12.md) | 300 cold runs at medium effort: regression PRs (Track A) and maintainer-rejected agent-authored design PRs (Track B) against bare Opus 5.5 and `/code-review`, five candidate changes measured and rejected, the shipped commit re-run, a Gemini 4 Neon smoke | 27/27 Track A blockers against 16/21; on Track B, `/code-review` slightly ahead on recall at 2.2–2.4× the false-claim weight |
 | [Calibration](benchmarks/calibration-2026-08.md) | six PRs, four systematic faults found in the reviewer and fixed | the first clean "Ship it." |
 | [Stability](benchmarks/stability-2026-08.md) | cold runs on two PRs plus a clean control, every edit measured before it stayed; Go, JS, Rust and Java smoke runs | every blocker-class finding stable, zero noise, the dependency-deep miss taken 3/3 |
@@ -457,6 +474,42 @@ All three ended where they should: `🟠 Ship after #1.` with one round left;
 at the 2/2 cap, `🔴 Wrong shape. Stop patching c in the preview.` and
 `Next: stop — hand to a human.`; and `✅ Verified. Ship.` $1.36–$1.78 a run.
 
+### `/punchcard:design`, in short
+
+Every attempt to bolt design search into `/punchcard`'s regression pipeline
+lost its v2.0 benchmark (below). Moving architecture review into a separate
+read-only skill reversed that on both architectural tracks — including
+**Stage 2B**, six brand-new Aug–Dec 2026 PRs (4 rejected, 2 merged controls)
+curated independently with zero repository overlap with Track A or B:
+
+| Stage 2B Held-Out (18 cold runs / arm) | `/punchcard:design` v1.3 | `/code-review` |
+|---|---:|---:|
+| Architectural design keys (consensus) | **11.0 / 21 (52.4%)** | 7.5 / 21 (35.7%) |
+| Keys hit in ≥2/3 runs | **4 / 7** | 2 / 7 |
+| Pure architectural rejections (`pytest`, `tailscale`) | **5.5 / 6** | 0 / 6 |
+| False-claim weight per run (Opus / Gemini) | **0.22 / 0.17** | 0.22 / 0.22 |
+| Fake `🔴` / fake blockers | **0 / 0** | 0 / 0 |
+| Noise sections (Opus / Gemini) | **3 / 0** | 23 / 19 |
+| Explicit verdict | **18 / 18** | 0 / 18 |
+| Median cost / wall time | $0.50 / **62.4 s** | **$0.33** / 76.7 s |
+
+On Track B dev (8 agent PRs, 24 runs), earlier v1.0/v1.1 builds scored
+`14.5/30` and `13.5/30` against `11.5/30` for `/code-review` and `9.0/30`
+for `/punchcard` v2.0. On unseen Track A (v1.2, 18 runs), scorer agreement
+was 100% (κ = 1.000) with `0.22/0.22` false-claim weight (3×–4× cleaner
+than `/code-review`) and 0 noise in 51 s. Across all 131 cold runs: **0 fake
+`🔴`**, 0 worktrees, 0 subagents, and 34/34 v1.3 cards with collapsed
+`<details>` evidence and canonical book citations.
+
+Caveats on the record: on merged control `astral-sh/uv#23528`, v1.3 still
+emitted `🟠 Reshape` (3/3 — 0 false claims, 12/12 scorer judgments rated
+`defensible` on real cross-crate duplication, stricter than the maintainers'
+merge decision); Stage 2B v1.3 used Opus 5.5 High + Gemini 4 Neon XHigh
+rather than Opus Max (on the unchanged Gemini scorer alone, v1.3 rose from
+`9/21` to `10/21` against `6/21` for `/code-review`, with 0 noise); and a
+live autonomous fixer consuming `/punchcard:design` output has not yet been
+benchmarked end-to-end ([full report](benchmarks/design-v1.3-opus-5-5-2026-12.md)).
+
 <details>
 <summary><strong>Built, measured, rejected</strong> — the features that didn't survive their own numbers</summary>
 
@@ -523,10 +576,13 @@ reviewer. The cheapest way to make that automatic for the agents
 working in a repository is to say so in `AGENTS.md` or `CLAUDE.md`:
 
 ```markdown
-Before opening a pull request, run the punchcard skill on the branch with `--output punchcard-review.md`.
-Fix every blocker it reports; the probes in `punchcard-review-probes/` are the proofs to re-run.
-Then run punchcard verify with `--review punchcard-review.md` and do what its last `Next:` line says.
-Two verify rounds at most: on `Next: stop — hand to a human.`, stop and say so.
+Before opening a pull request:
+1. Run `/punchcard:design` on the branch with `--output design-review.md`.
+   On `🔴 Wrong shape.`, stop and hand to a human; on `🟠 Reshape`, do one reshape pass.
+2. Run `/punchcard` on the branch with `--output punchcard-review.md`.
+   Fix every blocker it reports; the probes in `punchcard-review-probes/` are the proofs to re-run.
+3. Run `/punchcard:verify` with `--review punchcard-review.md` and do what its last `Next:` line says.
+   Two verify rounds at most: on `Next: stop — hand to a human.`, stop and say so.
 ```
 
 The review file carries its round in a hidden first line, so the loop
@@ -538,14 +594,18 @@ same file.
 A bug hunter and Punchcard look for different defects. Claude Code's
 `/code-review`, the one the benchmarks measure against, hunts runtime bugs
 and returns a flat list — sometimes with the blocker, sometimes without it,
-never with a decision. Punchcard judges the shape of the change and always
-renders one. Measured from both sides on the same PRs, each catches things
-the other doesn't. The deepest catch of the August Sonnet campaign — [a
-merged fix whose emitted schema accepts exactly what its own parser
-rejects](assets/zod-catch.md) — was Punchcard's alone; on v2.0's rejected
-design PRs, `/code-review` found more of what the maintainers objected to,
-and neither found the deepest of it. So run both, whatever your harness
-calls its bug reviewer.
+never with a decision. Punchcard splits the job cleanly: `/punchcard:design`
+checks whether the change has the right architectural shape before code
+hardens, and `/punchcard` proves regressions by running both trees — always
+with one verdict. Measured from both sides on the same PRs, each catches
+things the other doesn't. The deepest catch of the August Sonnet campaign —
+[a merged fix whose emitted schema accepts exactly what its own parser
+rejects](assets/zod-catch.md) — was Punchcard's alone; on Stage 2B's pure
+architectural rejections, `/punchcard:design` scored 5.5/6 where
+`/code-review` scored 0/6, while `/code-review` still caught more API
+contract bugs on `tokio#8630` (6/6 against 3.5/6, which belongs to
+`/punchcard`'s execution pass). So run both, whatever your harness calls its
+bug reviewer.
 
 ## Contributing
 

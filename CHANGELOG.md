@@ -1,5 +1,51 @@
 # Changelog
 
+## 2.1.0 — 2026-12-05
+
+- **Standalone architectural review: `/punchcard:design`.** New read-only
+  skill (`skills/punchcard-design/SKILL.md`) and command
+  (`commands/design.md`), registered in `plugin.json` alongside `punchcard`
+  and `punchcard-brief`. Separates architectural judgment from `/punchcard`'s
+  regression/execution pipeline: audits the PR description's premises and
+  trade-offs across five constitution-grounded lenses (owning layer, module
+  depth & indirection rent, single authoritative home & house patterns,
+  measured complexity & resource bounds, change shape), reads 1–3 matched
+  chapters of `skills/punchcard/constitution/` in full, applies a five-point
+  design gate, and renders compact GitHub-ready cards with folded
+  `<details><summary>Evidence</summary>`, canonical principle + classic book
+  citations (`CORPUS.md`, zero raw constitution numbers), and a short
+  `Alternative` direction. Strictly read-only: no worktrees, no builds, no
+  tests, no subagents. Designed to run before `/punchcard` in autonomous
+  pipelines (`🔴 Wrong shape.` halts immediately for a human; `🟠 Reshape`
+  allows one bounded reshape pass).
+- **Measured across 131 cold `claude -p` runs on Opus 5.5 medium**
+  (`benchmarks/design-v1.3-opus-5-5-2026-12.md`), including 6 brand-new
+  held-out PRs from Aug–Dec 2026 (Stage 2B, curated independently with zero
+  repo overlap with Track A/B):
+  - **Stage 2B held-out (v1.3 vs `/code-review`):** **`11.0 / 21` (52.4%)**
+    against `7.5 / 21` (35.7%) for `/code-review` (+16.7 pp; inter-scorer
+    agreement 90.5%, κ = 0.811; 4/7 keys hit ≥2/3 against 2/7). On the two
+    pure architectural rejections (`pytest#14881`, `tailscale#22359`),
+    **5.5/6 against 0/6**. False-claim weight `0.22 / 0.17` against
+    `0.22 / 0.22`; noise `3 / 0` against `23 / 19`; explicit verdict in 18/18
+    runs against 0/18; median `$0.50` and `62.4 s` against `$0.33` and
+    `76.7 s` (and half `/punchcard` v2.0's `$0.93` / `131.5 s`).
+  - **Track B dev (v1.0/v1.1) & unseen Track A (v1.2):** `14.5 / 30` (v1.0)
+    and `13.5 / 30` (v1.1) on Track B against `11.5 / 30` for `/code-review`
+    and `9.0 / 30` for `/punchcard` v2.0; on unseen Track A, 100% scorer
+    agreement (κ = 1.000), `0.22 / 0.22` false-claim weight (3×–4× cleaner
+    than `/code-review`), 0 noise, `$0.43` / `51.0 s`.
+  - **Discipline & caveats on the record:** **0 fake `🔴`** across all 131
+    runs; 34/34 v1.3 cards with collapsed Evidence and canonical book
+    citations; 0 worktrees, 0 dirty files, 0 subagents. Caveats: merged
+    control `uv#23528` still gets `🟠 Reshape` (3/3 — 0 false claims, 12/12
+    scorer judgments rated `defensible` on real cross-crate duplication);
+    Stage 2B v1.3 used Opus 5.5 High (`$0.75`) + Gemini 4 Neon XHigh rather
+    than Opus Max (on the unchanged Gemini scorer alone, v1.3 rose from
+    `9/21` to `10/21` vs `6/21` for `/code-review` with 0 noise); live
+    autonomous fixer loops consuming `/punchcard:design` have not yet been
+    benchmarked end-to-end.
+
 ## 2.0.0 — 2026-12-03
 
 - **Verify, bounded.** `/punchcard:verify` is the look after the fixes,

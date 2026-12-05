@@ -98,3 +98,16 @@
   is chosen. No findings. Measured on Sonnet 5 in two rounds and shipped
   with its limits on the record; the format will move as it gets used
   (`benchmarks/brief-2026-09.md`).
+- [x] **13. Standalone design review (`/punchcard:design`).** Adding design
+  search inside `/punchcard`'s regression pipeline lost every v2.0 benchmark
+  (fourth design finder, static leads, constitution router, description-audit
+  edit all regressed). Moving architecture review into a dedicated, strictly
+  read-only skill (`skills/punchcard-design/SKILL.md`) with five
+  constitution-driven lenses, full-chapter reads, a five-point gate, folded
+  `<details>` evidence, and classic book citations beat `/code-review` on
+  both Track B (`13.5–14.5/30` vs `11.5/30`) and six brand-new held-out PRs
+  (Stage 2B v1.3: `11.0/21` vs `7.5/21`, 5.5/6 vs 0/6 on pure architectural
+  rejections, 0 fake `🔴` in 131 runs, 14× less noise, `$0.50` / `62 s`).
+  Shipped in v2.1.0 with its open caveats (`uv#23528` control strictness,
+  unbenchmarked live fixer loop) on the record
+  (`benchmarks/design-v1.3-opus-5-5-2026-12.md`).

@@ -1,7 +1,7 @@
 {
   "name": "punchcard",
-  "version": "2.0.0",
-  "description": "Architecture-level code review from a fifty-year veteran: design, boundaries, data and error paths — never naming or formatting. Plus a brief that orients the reviewer before the review.",
+  "version": "2.1.0",
+  "description": "Architecture-level code review from a fifty-year veteran: design, boundaries, data and error paths — never naming or formatting. Includes /punchcard:design (read-only architecture review grounded in 30 classic books) and /punchcard:brief (pre-review orientation).",
   "skills": [
     "./skills/punchcard",
     "./skills/punchcard-brief",
