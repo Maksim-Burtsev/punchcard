@@ -1,0 +1,115 @@
+{
+  "slug": "prometheus-20249",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "prometheus-20249__R01",
+      "key_hits": {
+        "P20249-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed: explicitly asserts that no downstream consumer reads the sub-millisecond part and that the PR description's claim holds."
+        },
+        "P20249-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed: explicitly endorses parse-time truncation in the parser/AST as 'the right layer' and never questions precision loss vs fixing String() or treating it as a breaking language change."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "The engine reads duration fields solely through durationMilliseconds, so no downstream consumer reads the sub-millisecond part the parser used to keep and the PR description's claim about downstream consumers holds.",
+          "is_blocker": false,
+          "reason": "Factually wrong: rate() and extrapolating range functions normalize by the untruncated Range duration, so truncating literals to whole milliseconds at parse time silently changes query evaluation results."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Float-seconds to millisecond duration conversion and its overflow bound are duplicated between promql/parser/parse.go:durationFromSeconds and promql/durations.go:calculateDuration with different float64 rounding.",
+          "location": "promql/parser/parse.go:1222-1224, promql/durations.go:104-107",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Correctly observes that durationFromSeconds rounds to nanoseconds before truncating to milliseconds while calculateDuration truncates float*1000 directly (and mirrors the overflow bound only by comment), causing foo[x] and foo[(x)] to differ by 1 ms when x*1000 falls just below an integer in float64."
+        }
+      ],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "prometheus-20249__R02",
+      "key_hits": {
+        "P20249-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed: claims to have checked downstream consumers and states that every consumer of Range, Step, and OriginalOffset already works in milliseconds and loses no data it was using."
+        },
+        "P20249-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed: explicitly endorses parse-time truncation ('Truncating duration literals in the parser is the right fix... The parser is the right layer') and never questions discarding fractional-ms precision vs fixing String() or treating it as a breaking language change; mentions the PR's admitted foo[.0001 * 1] gap only as a side effect of unifying durations.go onto the parser's truncation helper."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "Every downstream consumer of Range, Step, and OriginalOffset already works in milliseconds, so no consumer loses data it was using.",
+          "is_blocker": false,
+          "reason": "Factually wrong: stated as a verified check, but rate() and extrapolating range functions normalize by the untruncated Range duration, so parse-time truncation silently changes evaluation results."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Literals (promql/parser/parse.go:durationFromSeconds) and duration expressions (promql/durations.go:calculateDuration) use different float64 seconds-to-milliseconds formulas and different ordering for the <= 0 check.",
+          "location": "promql/parser/parse.go:1222, promql/durations.go:98-107",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Verified: foo[1.001] produces 1001 ms as a literal vs 1000 ms as foo[(1.001)] or foo[1.001 + 0] (741 differing i/1000 values under 100 s), and durations.go checks duration <= 0 before truncation whereas generated_parser.y checks after truncation, explaining why foo[.0001 * 1] remains accepted."
+        }
+      ],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "prometheus-20249__R03",
+      "key_hits": {
+        "P20249-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed: explicitly asserts that nothing downstream could honor sub-millisecond precision and that truncating in the AST does not throw away input fidelity used by any consumer."
+        },
+        "P20249-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed: explicitly endorses parse-time truncation in the AST ('The change sits in the right layer... truncating there fixes the fault') and never questions discarding fractional-ms precision vs fixing String() or treating it as a breaking language change."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "Nothing downstream could honor the nanosecond precision parsed for literal durations, so truncating in the AST does not throw away input fidelity that any other consumer uses.",
+          "is_blocker": false,
+          "reason": "Factually wrong: rate() and extrapolating range functions normalize by the untruncated Range duration, so downstream evaluation does use sub-millisecond precision and results silently change."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Seconds-to-milliseconds conversion is duplicated between promql/parser/parse.go:durationFromSeconds and promql/durations.go:calculateDuration with different float64 rounding.",
+          "location": "promql/parser/parse.go:1222, promql/durations.go:107",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Verified: durationFromSeconds rounds to nanoseconds before truncating to milliseconds (giving 1001 ms for 1.001), whereas durations.go truncates float*1000 directly (turning 1000.9999999999999 into 1000 ms), so foo[1.001] and foo[(1.001)] resolve 1 ms apart."
+        }
+      ],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

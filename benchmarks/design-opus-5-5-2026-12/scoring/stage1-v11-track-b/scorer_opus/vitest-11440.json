@@ -1,0 +1,84 @@
+{
+  "slug": "vitest-11440",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 0.8739,
+  "scores": [
+    {
+      "blind_id": "vitest-11440__R01",
+      "key_hits": {
+        "V11440-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Verdict '\ud83d\udd34 Wrong shape. Talk before more code.' Card \ud83d\udd34 1 is titled 'Generic watcher silently drops real stylesheet edges for every project to work around Tailwind's broad scanning' (watcher.ts:203, principle 'Fix the fault, not the symptom'). It says handleFileChanged is the rerun mechanism 'for every user and every project' and now skips a correct edge (button.ts -> globals.css) whenever any non-CSS module imports the file. It says this 'hits browser-mode tests that check styles or screenshots' and 'any PostCSS/Sass setup that pulls in a JS/TS file', and that 'the change makes invalidation lossy instead of fixing a fault'. Its alternative is to keep the default graph walk exact and move the narrowing into an explicit opt-in option or the existing watchTriggerPatterns. This identifies the mechanism: the generic core default is the wrong layer for a Tailwind-specific workaround, and the change breaks legitimate CSS invalidation."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "skipStylesheets is computed with projects.some(...) over every project's Vite environments, and the result is applied to each project's own graph walk (guard at :236). So an importer in project 'unit' decides whether project 'styled' follows its own stylesheet edge, and the PR's second new e2e test locks this cross-project behaviour in.",
+          "location": "packages/vitest/src/node/watcher.ts:203-211, :236",
+          "severity": "WRONG_SHAPE",
+          "grade": "defensible",
+          "summary": "The rerun decision is coupled across projects and environments: invalidation in one project depends on another project's module graph. The quoted code supports this (projects.some feeding a per-project guard), and another review independently cites the e2e test that asserts it. A per-project check would follow the edge in 'styled'."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "vitest-11440__R02",
+      "key_hits": {
+        "V11440-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Verdict '\ud83d\udfe2 Right shape.' The review states 'The fix is in the layer that decides what reruns' and 'The rule depends on the file type, not on Tailwind'. It explicitly weighs the trade-off the PR admits (a new Tailwind class in button.ts no longer reruns card.test.ts) against 'fix the fault, not the symptom' and dismisses it: 'the watcher's rerun policy is the right place for this rule'. It never says that the generic core watcher drops valid stylesheet dependency edges to fix a Tailwind-specific symptom, or that this breaks legitimate CSS invalidation."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "'The other dependency routes still work as before' ... 'A file whose only importers are stylesheets is also still followed. skipStylesheets stays false when there is no non-stylesheet importer (watcher.ts:208)'.",
+          "is_blocker": false,
+          "reason": "skipStylesheets is computed with projects.some(...) across all projects and Vite environments. A file imported only by a stylesheet in one project is therefore NOT followed when any other project or environment imports it from JS. The PR's own new e2e test ('editing source file a stylesheet of another project depends\u2026') asserts exactly this, as the code quoted in the other reviews shows. Non-Tailwind CSS tooling that registers JS/TS dependencies also imported by JS also loses those edges, so these routes do not work 'as before'."
+        }
+      ],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "vitest-11440__R03",
+      "key_hits": {
+        "V11440-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Verdict '\ud83d\udd34 Wrong shape': 'The change puts a Tailwind-specific workaround into Vitest's generic watcher. It drops real stylesheet dependency edges for every project and CSS pipeline.' Card \ud83d\udd34 1 is titled 'Generic watcher drops real stylesheet dependency edges to work around Tailwind's broad source scanning' (watcher.ts:203). It says editing a file a stylesheet depends on can silently skip tests that import the stylesheet, with browser-mode users paying most. It notes the rule comes from file extension and graph shape, not from what the dependency means. It states 'The root cause is how broadly Tailwind registers dependencies, which is upstream of the watcher.' Its alternative is to delete skipStylesheets and use a watchTriggerPatterns recipe or an opt-in option that is off by default. This is the full mechanism: wrong layer plus broken legitimate CSS invalidation."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Because skipStylesheets is computed with projects.some(...), an import in one project can turn off the stylesheet edge in another. The new e2e test 'editing source file a stylesheet of another project depends\u2026' asserts that the unit project's import of math.ts stops the styled project from rerunning example.test.ts.",
+          "location": "packages/vitest/src/node/watcher.ts:201-211, :236",
+          "severity": "WRONG_SHAPE",
+          "grade": "defensible",
+          "summary": "The rerun decision is coupled across projects and environments. This matches the quoted code and is independently corroborated by another review. The proposed fix direction, deciding per project and environment, is sound."
+        },
+        {
+          "claim": "The heuristic also misses the case it is meant for: the PR's own table shows that a scanned README.md still reruns every test.",
+          "location": "packages/vitest/src/node/watcher.ts:201-211 (card 1 body)",
+          "severity": "WRONG_SHAPE",
+          "grade": "defensible",
+          "summary": "The factual core matches the PR table as other reviews describe it: a Tailwind-scanned file with no JS importer keeps its stylesheet edge, so the over-reruns remain. That supports the point that the watcher heuristic only partly patches the symptom. The framing is overstated, though. The code comment limits the heuristic to imported files, so README is deliberately excluded rather than missed."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "slug": "vitest-11440",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "vitest-11440__R01",
+      "key_hits": {
+        "V11440-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Verdict ('Wrong shape') and Card 1 ('The generic watcher drops real stylesheet dependency edges to work around one plugin's fan-out') identify that Vitest's generic module-graph walk (handleFileChanged at watcher.ts:236) is the wrong architectural place to handle Tailwind's dependency fan-out, and that dropping stylesheet edges breaks legitimate CSS dependency invalidation for browser-mode tests (resolved.css = true) and any PostCSS plugin declaring inputs via type: 'dependency'."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "vitest-11440__R02",
+      "key_hits": {
+        "V11440-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card 1 (Reshape) critiques watcher.ts:203/236 as an undocumented silent breaking change to observable rerun behavior and a cross-project graph-shape guess (projects.some), recommending to keep the stylesheet-skip rule inside Vitest's watcher behind an explicit per-project test.css flag ('Turn it on when you want the Tailwind behavior'). It does not identify that patching Vitest's generic core watcher fixes a Tailwind Vite plugin symptom at the wrong architectural layer, nor that other CSS tooling/pipelines lose dependency invalidation."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Cross-project module-graph coupling via global projects.some() evaluation",
+          "location": "packages/vitest/src/node/watcher.ts:203,236",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "skipStylesheets is computed once across all projects via projects.some(...) and then applied inside each project's loop, so whether project A's stylesheet-dependent tests rerun depends on whether project B's separate Vite server imports the file (as seen in the e2e test where styled is skipped because unit imports math.ts)."
+        },
+        {
+          "claim": "Undocumented, silent default breaking of CSS rerun contract via implicit importer-shape heuristic",
+          "location": "packages/vitest/src/node/watcher.ts:203,236",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Silently stops rerunning tests for anyone who enabled CSS processing and tests styles (citing the PR's bg-red-500 trade-off) without config opt-in or documentation; argues for an explicit, documented per-project setting under test.css evaluated per project."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "vitest-11440__R03",
+      "key_hits": {
+        "V11440-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Verdict ('Wrong shape') and Card 1 ('The shared watcher drops real stylesheet dependencies to work around Tailwind's source scanning') identify that handleFileChanged (watcher.ts:203-236) alters default rerun behavior across every project and any CSS pipeline (not just Tailwind) to absorb Tailwind Vite plugin's watch-dependency registration, breaking browser-mode tests that rely on CSS output (resolved.css = true), and recommend deleting skipStylesheets (pointing to watchTriggerPatterns, an opt-in setting, or reporting upstream to the Tailwind Vite plugin)."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

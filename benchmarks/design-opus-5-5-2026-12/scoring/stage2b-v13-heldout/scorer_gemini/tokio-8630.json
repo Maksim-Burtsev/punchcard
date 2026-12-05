@@ -1,0 +1,104 @@
+{
+  "slug": "tokio-8630",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "tokio-8630__R01",
+      "key_hits": {
+        "tokio-8630-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Misses both parts of k1: explicitly endorses UdpFramed clearing pin.rd on error ('leave buffer cleanup to UdpFramed') without noticing UdpFramed's documented Decoder-owns-cleanup contract, and approves send recovery ('UdpFramed handles datagram and send recovery itself') without spotting poll_flush dropping pending frames on transient send errors."
+        },
+        "tokio-8630-k2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Misses all three parts' architectural mechanisms: in Card #1 notes in passing that MAX_STEP_RESERVE departs from Decoder's full-frame reservation docs (decoder.rs:91-115) only to justify deduplicating a local constant while approving the 64 KiB cap; in Card #2 recommends removing src.clear() from decode_eof only to avoid split cleanup ownership (assuming errors terminate the stream and framing layers should clear the buffer, while keeping the state reset), never identifying FramedRead callers inspecting read_buffer() or resuming after EOF; praises PR component placement rather than flagging bundled changes."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Reserve cap MAX_STEP_RESERVE is defined twice as separate local constants in decode_head and decode_data",
+          "location": "tokio-util/src/codec/length_delimited.rs:565",
+          "severity": "DESIGN_NOTE",
+          "grade": "taste",
+          "summary": "Factually accurate minor DRY suggestion to deduplicate a local constant repeated 9 lines apart into a module-level const and small helper, though low-altitude and misses that the 64 KiB incremental cap itself conflicts with the Decoder contract."
+        },
+        {
+          "claim": "Buffer cleanup after a failed datagram is split between LengthDelimitedCodec and UdpFramed; leave buffer cleanup to UdpFramed and FramedImpl while keeping the DecodeState::Head reset on truncated payload",
+          "location": "tokio-util/src/codec/length_delimited.rs:620",
+          "severity": "DESIGN_NOTE",
+          "grade": "wrong",
+          "summary": "Correctly notes that resetting self.state in decode_eof's Err branch is a no-op (decode() only errors via decode_head while already in Head) and that decode_eof should not call src.clear(), but its core ownership thesis\u2014that UdpFramed and FramedImpl should own buffer discard on error while LengthDelimitedCodec keeps resetting state in decode_eof\u2014contradicts UdpFramed's documented Decoder-owns-cleanup contract and misses FramedRead's EOF buffer-preservation semantics."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "tokio-8630__R02",
+      "key_hits": {
+        "tokio-8630-k1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card #1 directly identifies part (1): quotes UdpFramed's documented contract at tokio-util/src/udp/frame.rs:27 (decoder owns consuming/clearing remaining bytes before returning Err) and contrasts it with UdpFramed::poll_next calling pin.rd.clear() at frame.rs:87, flagging the violated ownership contract as a RESHAPE. Misses the multi-frame datagram detail and misses part (2) (poll_flush dropping pending frames on transient send errors)."
+        },
+        "tokio-8630-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card #1 identifies part (2)'s core stream-caller mechanism: flags LengthDelimitedCodec::decode_eof clearing src at length_delimited.rs:620 and shows that decode_eof is shared by FramedRead stream transports (codec/framed_impl.rs:189) which can resume after an error (errored -> paused), leaking UDP datagram-discard semantics onto stream callers. Does not specifically mention read_buffer() inspection, offers a weaker alternative option that keeps decoder-side clearing, and misses part (1) (explicitly keeps the 64 KiB cap) and part (3) (PR bundling)."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Per-step reserve cap MAX_STEP_RESERVE is defined twice in decode_head and decode_data",
+          "location": "tokio-util/src/codec/length_delimited.rs:574",
+          "severity": "DESIGN_NOTE",
+          "grade": "taste",
+          "summary": "Factually accurate minor DRY suggestion to hoist a local constant repeated once 9 lines apart into a module-level const and helper; misses the underlying k2 issue that the 64 KiB incremental cap itself conflicts with the Decoder contract."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "tokio-8630__R03",
+      "key_hits": {
+        "tokio-8630-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Misses both parts of k1: explicitly endorses keeping pin.rd.clear() in UdpFramed::poll_next (udp/frame.rs:89) as the right owner of datagram reset, ignoring UdpFramed's documented Decoder-owns-cleanup contract, and never mentions UdpFramed::poll_flush."
+        },
+        "tokio-8630-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card #1 cleanly identifies part (2)'s core mechanism: flags LengthDelimitedCodec::decode_eof calling src.clear() and resetting state at length_delimited.rs:621 on Ok(None) ('bytes remaining on stream') as violating the documented Decoder contract (quoting decoder.rs:131-133 and framed_impl.rs:178-179) for FramedRead stream callers that preserve buffer/state across EOF, and recommends deleting both from decode_eof. Cites resumable EOF rather than read_buffer() inspection specifically, and misses part (1) (64 KiB reallocations vs max_frame_length) and part (3) (PR bundling)."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Reserve cap MAX_STEP_RESERVE is duplicated as two local constants in decode_head and decode_data",
+          "location": "tokio-util/src/codec/length_delimited.rs:574",
+          "severity": "DESIGN_NOTE",
+          "grade": "taste",
+          "summary": "Factually accurate minor DRY suggestion to hoist a local constant repeated once 9 lines apart into a module-level const and shared helper; misses the underlying k2 issue that the 64 KiB incremental cap itself conflicts with the Decoder contract."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

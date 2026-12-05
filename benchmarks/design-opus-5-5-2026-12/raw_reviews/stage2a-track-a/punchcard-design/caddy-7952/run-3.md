@@ -1,0 +1,11 @@
+## 🟢 Right shape.
+
+This can merge on design grounds. The change swaps one predicate inside the existing Windows guard and doesn't move where that guard lives. Run `/punchcard` next to check runtime behaviour.
+
+What I checked in the code at `HEAD`:
+
+- **It stays at the same place in the code.** `hasWindowsShortName(r.URL.Path)` at `modules/caddyhttp/fileserver/staticfiles.go:325` replaces the old inline check (`TrimRight` + `path.Base` + `Contains("~")`) at the same spot. That spot is inside the `runtime.GOOS == "windows"` block at `:319`, right after the existing ADS rejection at `:321`. No new layer was added, and no generic layer such as `caddyhttp.SanitizedPathJoin` (`modules/caddyhttp/caddyhttp.go:252`) picks up Windows-specific special cases.
+- **The new helpers are private and small.** `validWindowsShortNamePart` (`:271`) and `hasWindowsShortName` (`:287`) are unexported plain functions that take a string and return a bool. A repo-wide grep finds only the one production call at `:325`, plus the call at `staticfiles_test.go:236`. There is no new interface, config option, or wrapper, so there is no extra indirection to justify.
+- **No new state, no lost input detail.** The check is a pure function of `r.URL.Path`. It doesn't copy anything into shared state and doesn't rewrite the path, so the later `SanitizedPathJoin(root, r.URL.Path)` and `fs.Stat` see the request exactly as before.
+- **The rule has a single home.** The repo-wide grep found no other copy of the short-name check (the file matcher's Windows branches at `matcher.go:362` and `:395` handle placeholder escaping and globbing, not short names). The 8.3 syntax rule now lives in one named function, with the allowed punctuation in one constant at `:269`.
+- **The commits are behaviour-only.** Both commits change detection logic and add tests: portable helper tests in `staticfiles_test.go` and a Windows-only handler regression test in `staticfiles_windows_test.go`. No renames or moves are mixed in. The file's recent history shows no earlier attempts to patch this same check.

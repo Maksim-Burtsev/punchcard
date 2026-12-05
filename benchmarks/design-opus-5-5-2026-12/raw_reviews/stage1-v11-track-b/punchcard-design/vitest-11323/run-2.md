@@ -1,0 +1,16 @@
+## 🟢 Right shape.
+
+The design is sound and can go to `/punchcard` for the runtime and race checks.
+
+I followed all five steps of the skill and stayed read-only. Three possible problems came up, and none survived the gate:
+
+- **A second atomic-write helper.** The repo already has `atomicWriteFile` at `packages/vitest/src/node/cache/fsModuleCache.ts:393`, which writes a temp file and renames it over the target. That rename overwrites whatever is there, and the PR description explains why that's wrong here: the process that loses the race would keep a token the file no longer holds. The two look alike but must behave differently, so this isn't duplicated knowledge.
+- **Ignoring the house "one winner" pattern.** The coverage lock at `packages/vitest/src/node/coverage.ts:1012` uses `writeFile(..., { flag: 'wx' })` and treats `EEXIST` as "someone else won". Used on the token file, that would show the empty file during the write, which is the bug this PR fixes. Writing a temp file and then hard-linking it into place is the version of that pattern that only ever shows a complete file. The PR description explains why it avoids rename, though not why it avoids `wx`; the reason above covers that gap.
+- **Three ways to write the token file.** The function can publish via `linkSync` (`apiToken.ts:53`), fall back to `renameSync` (`apiToken.ts:58`), or overwrite directly with `writeFileSync` (`apiToken.ts:66`). Whether those fallbacks behave correctly is a runtime question, which belongs to `/punchcard`. As a design question, this is a small, cold internal function and easy to change later, so it doesn't earn a card.
+
+What I checked in the code:
+
+1. **The fix sits in the module that owns the problem.** `packages/vitest/src/node/config/apiToken.ts` is where the token is created and read. Its callers still go through the same `resolveApiToken(root)` with the same return type, and neither needed changes: `packages/vitest/src/node/config/resolveConfig.ts:1180` and `packages/ui/vite.config.ts:100`. The callers that read `tokenCreated` still get the same meaning (`resolveConfig.ts:1182–1189`, `testConfig.ts:179`).
+2. **The token file stays the single source of truth.** No new module-level state was added. Both the first read and the read after a lost race use the same `readPublishedToken` (`apiToken.ts:29`), so "empty means no token" lives in one place. The process that loses the race returns what's actually on disk instead of its own copy.
+3. **No unneeded abstraction.** The only new helper, `readPublishedToken`, is a small private function used at two sites in the same module. The only new public surface is exporting `resolveTokenFromPath` (`apiToken.ts:37`). The new test file imports it, and `resolveApiToken` still calls it internally in the same way, now inside the same module.
+4. **The change is one clean unit.** It's a single commit (`8fa6e39`) touching one source file and one new test file. No refactoring is mixed in with the behaviour change, and the file's recent history (`a029e76`, `77aac87`) doesn't show the same spot being patched repeatedly.

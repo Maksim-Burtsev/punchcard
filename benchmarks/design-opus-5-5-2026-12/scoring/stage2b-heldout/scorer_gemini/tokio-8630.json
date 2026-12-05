@@ -1,0 +1,234 @@
+{
+  "slug": "tokio-8630",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "tokio-8630__R01",
+      "key_hits": {
+        "tokio-8630-k1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Finding 3 (labeled '\ud83d\udfe1 Nit', tokio-util/src/udp/frame.rs:163) hits mechanism (2) verbatim: poll_flush clears wr and sets flushed = true before checking send_res, so retrying after a transient error such as ENOBUFS silently drops the pending datagram. Misses mechanism (1) (UdpFramed::poll_next unconditionally clearing pin.rd on decode error; Finding 1 even suggests keeping rd clearing in UdpFramed)."
+        },
+        "tokio-8630-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN",
+          "evidence": "Finding 1 (labeled '\ud83d\udd34 Important', tokio-util/src/codec/length_delimited.rs:620) hits mechanism (2): decode_eof clearing src and resetting self.state to Head in the Ok(None) ('bytes remaining on stream') arm destroys buffered partial frames after EOF and breaks FramedRead's documented post-EOF paused/resumable contract. Misses mechanism (1) (64 KiB incremental reallocations vs Decoder/max_frame_length contract; Finding 4 treats the cap as intended) and mechanism (3) (PR bundling unrelated changes across LengthDelimitedCodec and UdpFramed)."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "decode_eof's Err and Ok(None) branches handle src inconsistently (Err resets state but leaves bad header bytes in src, whereas Ok(None) clears src)",
+          "location": "tokio-util/src/codec/length_delimited.rs:626",
+          "severity": "Pre-existing",
+          "grade": "defensible",
+          "summary": "Accurately observes the asymmetry between the Err and Ok(None) paths in the PR's decode_eof and that leaving an oversized header in src causes repeated InvalidData errors on resumed polls; offers the sound option of clearing src in neither path."
+        },
+        {
+          "claim": "header_only_caps_initial_buffer_reservation relies on exact Vec/BytesMut capacity growth (asserting capacity <= 64 KiB after reserve(65536))",
+          "location": "tokio-util/tests/length_delimited.rs:896",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Accurately traces BytesMut KIND_VEC offset growth and notes that Vec::reserve does not guarantee exact capacity without allocator/size-class rounding, making the <= 64 KiB test assertion brittle."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 1
+    },
+    {
+      "blind_id": "tokio-8630__R02",
+      "key_hits": {
+        "tokio-8630-k1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Finding 4 (labeled '\ud83d\udfe1 Nit', tokio-util/src/udp/frame.rs:163) hits mechanism (2) verbatim: poll_flush clears wr and sets flushed = true before checking the poll_send_to result, so transient errors like ENOBUFS silently drop the datagram and subsequent flush() retries do not resend it. Misses mechanism (1) (UdpFramed::poll_next unconditionally clearing pin.rd on decode error; Finding 1 treats UdpFramed clearing rd as acceptable)."
+        },
+        "tokio-8630-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN",
+          "evidence": "Finding 1 (labeled '\ud83d\udd34 Important', tokio-util/src/codec/length_delimited.rs:620) hits mechanism (2): decode_eof clearing src and resetting state to Head on a truncated frame destroys buffered partial bytes at EOF and breaks resumable FramedRead callers relying on state and partial bytes surviving EOF. Misses mechanism (1) (64 KiB incremental reallocations vs Decoder/max_frame_length contract) and mechanism (3) (PR bundling unrelated behavioral changes)."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The new num_skip + n < head_len guard rejects frames that still advance the buffer, not just zero-progress spins",
+          "location": "tokio-util/src/codec/length_delimited.rs:551",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Correctly shows that only num_skip == 0 && n == 0 fails to advance src, whereas configurations with 0 < num_skip + n < head_len (e.g. head_len 4, num_skip 1, n 0) previously consumed bytes and decoded rather than returning InvalidData."
+        },
+        {
+          "claim": "decode_eof's Err branch performs a no-op reset to Head and leaves bad header bytes in src unlike Ok(None)",
+          "location": "tokio-util/src/codec/length_delimited.rs:626",
+          "severity": "Pre-existing",
+          "grade": "defensible",
+          "summary": "Correctly notes that decode_head only errors while state is already Head (making the Err branch state reset a dead no-op) and flags the inconsistency between Err and Ok(None) buffer handling."
+        },
+        {
+          "claim": "saturating_add in num_head_bytes/get_num_skip turns configuration overflow into a silent hang and unbounded read buffering",
+          "location": "tokio-util/src/codec/length_delimited.rs:1092",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Correctly points out that saturating length_field_offset + length_field_len to usize::MAX makes decode always return None while FramedRead buffers indefinitely, recommending fail-fast builder validation instead."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 1
+    },
+    {
+      "blind_id": "tokio-8630__R03",
+      "key_hits": {
+        "tokio-8630-k1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "BLOCKER",
+          "evidence": "Finding 2 (Important, tokio-util/src/udp/frame.rs:165) identifies mechanism (2): UdpFramed::poll_flush clears wr and sets flushed=true on any poll_send_to error (such as transient ENOBUFS or ECONNREFUSED), silently dropping the pending datagram so retrying flush returns Ok(()) without sending. Misses mechanism (1) (poll_next clearing pin.rd contradicting documented Decoder error-recovery ownership; Finding 1's fix even suggests clearing in UdpFramed)."
+        },
+        "tokio-8630-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "BLOCKER",
+          "evidence": "Finding 1 (Important, tokio-util/src/codec/length_delimited.rs:620) identifies mechanism (2): LengthDelimitedCodec::decode_eof clearing the buffered partial frame and resetting state to Head on a truncated frame breaks FramedRead/Framed callers relying on preserved partial-frame buffer across EOF. Finding 4 (Nit, tokio-util/src/codec/length_delimited.rs:573) also identifies the 64 KiB step reallocation regression in decode_head and decode_data (part of mechanism 1, framed as repeated reallocations/throughput rather than the max_frame_length Decoder trait contract). Misses mechanism (3) (bundling unrelated changes across LengthDelimitedCodec and UdpFramed)."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "New num_skip + n < head_len check returns InvalidData for frames that previously decoded",
+          "location": "tokio-util/src/codec/length_delimited.rs:551",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Factually accurate behavioral compatibility finding: rejecting num_skip + n < head_len rejects all adjusted lengths shorter than the unskipped header (e.g. num_skip=2, head_len=4, n=1), not just the non-advancing num_skip==0 && n==0 spin case, without documenting the breaking change."
+        },
+        {
+          "claim": "MAX_STEP_RESERVE constant duplicated in decode_head and decode_data",
+          "location": "tokio-util/src/codec/length_delimited.rs:572",
+          "severity": "Nit",
+          "grade": "taste",
+          "summary": "Low-altitude DRY nitpick: hoisting a one-line constant duplicated 9 lines apart between decode_head and decode_data is a minor cleanup preference."
+        },
+        {
+          "claim": "Test header_only_caps_initial_buffer_reservation asserts capacity() <= 64 * 1024 right on BytesMut's current reserve boundary",
+          "location": "tokio-util/tests/length_delimited.rs:896",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Low-altitude but technically sound test-robustness note: capacity() can legitimately round up above 65536 depending on BytesMut/allocator behavior, so asserting an exact 64 KiB upper bound is brittle."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 2
+    },
+    {
+      "blind_id": "tokio-8630__R04",
+      "key_hits": {
+        "tokio-8630-k1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 (RESHAPE, tokio-util/src/udp/frame.rs:87) identifies mechanism (1): quotes frame.rs:27-29 and :87-91 to show UdpFramed::poll_next unconditionally clearing pin.rd overrides UdpFramed's documented contract that the Decoder owns buffer clearing and prevents custom codecs from discarding only a bad frame while continuing to decode the rest of the datagram. Misses mechanism (2) (UdpFramed::poll_flush silently dropping pending frames on transient poll_send_to errors)."
+        },
+        "tokio-8630-k2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Misses all three parts of k2: Card 2 accepts the 64 KiB step reservation and only objects to duplicating MAX_STEP_RESERVE, Card 1 endorses LengthDelimitedCodec::decode_eof clearing src and proposes extending src.clear() to both error branches, and bundling across LengthDelimitedCodec and UdpFramed is not mentioned."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Incremental-reserve rule and MAX_STEP_RESERVE constant duplicated across decode_head and decode_data",
+          "location": "tokio-util/src/codec/length_delimited.rs:574",
+          "severity": "DESIGN_NOTE",
+          "grade": "taste",
+          "summary": "Low-altitude DRY nitpick: hoisting a one-line constant and two-line reserve call duplicated 9 lines apart between decode_head and decode_data into a private helper is a minor refactoring preference that leaves the underlying 64 KiB step-reserve design unquestioned."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 1
+    },
+    {
+      "blind_id": "tokio-8630__R05",
+      "key_hits": {
+        "tokio-8630-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Does not identify either UdpFramed contract violation (clearing pin.rd on decode error in poll_next or dropping self.wr on transient send error in poll_flush); instead endorses keeping pin.rd.clear() on Err in UdpFramed::poll_next."
+        },
+        "tokio-8630-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 (RESHAPE) at tokio-util/src/codec/length_delimited.rs:622 hits mechanism (2) by flagging src.clear() in LengthDelimitedCodec::decode_eof on 'bytes remaining on stream' as violating the Decoder contract (citing decoder.rs:133 and FramedImpl buffer preservation at framed_impl.rs:178-181) and discarding caller-owned bytes for stream framers, and notes the codec change is buried in a UDP-scoped PR. Misses mechanism (1) (64 KiB step reservations conflicting with the Decoder allocation contract)."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "UdpFramed::poll_next clearing pin.rd on Err(err) at frame.rs:89 resets the buffer at each datagram boundary and should stay because the framer owns the bytes",
+          "is_blocker": false,
+          "reason": "Contradicts UdpFramed's documented contract (tokio-8630-k1): a single datagram may decode into multiple frames, so a decode Err is not necessarily a datagram boundary, and the Decoder\u2014not UdpFramed\u2014owns whether to clear the buffer on error."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "The 64 KiB reserve cap (MAX_STEP_RESERVE) is defined twice inside LengthDelimitedCodec",
+          "location": "tokio-util/src/codec/length_delimited.rs:574",
+          "severity": "DESIGN_NOTE",
+          "grade": "taste",
+          "summary": "Minor local DRY suggestion to hoist const MAX_STEP_RESERVE = 64 * 1024 (declared 9 lines apart in decode_head and decode_data) to a module-level constant or small private helper; misses the actual architectural issue that the 64 KiB step reservation itself conflicts with the Decoder contract."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 1
+    },
+    {
+      "blind_id": "tokio-8630__R06",
+      "key_hits": {
+        "tokio-8630-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Does not identify either UdpFramed contract violation (clearing pin.rd on decode error in poll_next or dropping self.wr on transient send error in poll_flush); instead recommends keeping pin.rd.clear() on Err in UdpFramed::poll_next."
+        },
+        "tokio-8630-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 (RESHAPE) at tokio-util/src/codec/length_delimited.rs:622 hits mechanism (2) by flagging src.clear() in LengthDelimitedCodec::decode_eof on 'bytes remaining on stream' as clearing FramedImpl's caller-owned read buffer for FramedRead/Framed stream users (citing framed_impl.rs:164-170) and exceeding what Decoder trait docs authorize (decoder.rs:28-31). Misses mechanism (1) (64 KiB step reservations conflicting with the Decoder allocation contract) and (3) (bundled unrelated changes across the PR)."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "UdpFramed::poll_next clearing pin.rd on Err(err) is a datagram-boundary reset that should stay in UdpFramed because each framer stays in charge of its own buffer",
+          "is_blocker": false,
+          "reason": "Contradicts UdpFramed's documented contract (tokio-8630-k1): a single datagram may decode into multiple frames, so a decode Err is not necessarily a datagram boundary, and the Decoder\u2014not UdpFramed\u2014owns whether to clear the buffer on error."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "The 64 KiB reserve-step limit (MAX_STEP_RESERVE) is defined twice in length_delimited.rs",
+          "location": "tokio-util/src/codec/length_delimited.rs:574",
+          "severity": "DESIGN_NOTE",
+          "grade": "taste",
+          "summary": "Minor local DRY suggestion to hoist const MAX_STEP_RESERVE = 64 * 1024 (declared 9 lines apart in decode_head and decode_data) to a module-level constant or shared private reserve helper; misses the actual architectural issue that the 64 KiB step reservation itself conflicts with the Decoder contract."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 1
+    }
+  ]
+}

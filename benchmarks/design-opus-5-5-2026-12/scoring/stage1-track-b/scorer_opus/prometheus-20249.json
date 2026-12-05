@@ -1,0 +1,115 @@
+{
+  "slug": "prometheus-20249",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 0.7899,
+  "scores": [
+    {
+      "blind_id": "prometheus-20249__R01",
+      "key_hits": {
+        "P20249-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed. The review says the opposite of the key: 'So no consumer reads the sub-millisecond part the parser used to keep ... The description's claim about downstream consumers holds.' It lists only durationMilliseconds call sites and never mentions that rate()/extrapolatedRate divides by ms.Range.Seconds(). So it misses that truncation changes results for fractional sub-ms ranges."
+        },
+        "P20249-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed. The review endorses parse-time truncation ('The fix is in the right layer'). It raises no concern about lost AST precision, round-trip fidelity, fixing String()/serialization instead, or treating the change as a breaking language change. Its card covers a different mismatch: whole-ms rounding differences between durationFromSeconds and durations.go, where foo[x] and foo[(x)] differ by 1 ms. It never mentions the `[.0001 * 1]` sub-ms gap. Its alternative keeps the `<= 0` guards where they are, so that gap would stay open."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "No consumer reads the sub-millisecond part of Range/Step/OriginalOffset because the engine reads them through durationMilliseconds. Therefore truncating float-seconds literals to whole ms is safe, and the PR description's claim about downstream consumers holds.",
+          "is_blocker": false,
+          "reason": "extrapolatedRate (the rate()/increase() family) divides by ms.Range.Seconds(), which uses the full-precision Range. Truncating a 0.0025 s (2.5 ms) range to 2 ms changes the rate from 800/s to 1000/s. The truncation silently changes query results; it is not a no-op."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Converting float seconds to a millisecond duration now happens in two places that round differently. The parser's durationFromSeconds rounds to ns and then truncates. durations.go calculateDuration truncates val*1000 directly. So foo[x] and foo[(x)] can differ by 1 ms. The overflow bound is also duplicated and kept in sync only by a comment. The review suggests exporting the helper and calling it from calculateDuration.",
+          "location": "promql/parser/parse.go:1222-1224 vs promql/durations.go:100-107",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "The arithmetic is correct. In float64, 1.001*1000 = 1000.9999999999999, which truncates to 1000 ms, while the parser path gives 1001 ms. Paren-wrapped literals go through the evaluator. A single shared conversion is a reasonable fix. The whole-ms disagreement already existed before the PR, because old ns-precision literals resolved to 1001 ms in the engine. So this is existing debt the PR leaves in place, not a regression, and it does not block."
+        }
+      ],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "prometheus-20249__R02",
+      "key_hits": {
+        "P20249-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed. The review claims to have verified the opposite: 'I checked the PR's claim that nothing downstream reads below milliseconds. Every consumer of Range, Step and OriginalOffset already works in milliseconds ... So no consumer loses data it was using.' It misses that rate()/extrapolatedRate divides by ms.Range.Seconds(), so sub-ms truncation changes rate results."
+        },
+        "P20249-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 1 identifies the inconsistency with duration expressions that the key names: 'The same split explains the gap the PR description admits, where `foo[.0001 * 1]` is still accepted. The parser's greater-than-0 check runs after truncating, but durations.go:98 checks `duration <= 0` before it truncates.' Its alternative applies the >0 check to the converted value in calculateDuration, so 'the sub-millisecond gap the description leaves open also closes'. That matches the 'resolve the mismatch consistently across duration expressions' part of the key. The hit is only partial: the review calls parse-time truncation 'the right fix' and does not raise round-trip fidelity, a String() fix, or a breaking-change framing."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "The review says it checked that nothing downstream reads below milliseconds. It states that every consumer of Range, Step and OriginalOffset (engine durationMilliseconds, translate_ast .Milliseconds(), printer model.Duration) works in ms, so no consumer loses data it was using.",
+          "is_blocker": false,
+          "reason": "The review presents this as verified, but it is wrong. extrapolatedRate (rate() family) divides by ms.Range.Seconds(), which uses the untruncated Range. Changing 2.5 ms to 2 ms turns 800/s into 1000/s, so parse-time truncation silently changes query evaluation."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Literals and duration expressions convert seconds to ms with different formulas. foo[1.001] gets 1001 ms, but foo[(1.001)] or foo[1.001 + 0] goes through durations.go and gets 1000 ms. The review says 741 of the i/1000 values between 0.001 s and 100 s disagree. It proposes one exported conversion that calculateDuration also uses.",
+          "location": "promql/parser/parse.go:1222 vs promql/durations.go:107",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "The float arithmetic is correct: 1.001*1000 = 1000.9999999999999, which truncates to 1000. The 741 count is plausible; a rough estimate gives about 750. This is a valid consistency point. The whole-ms disagreement already existed before the PR. The `.0001 * 1` part of the same card is credited under D1."
+        }
+      ],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "prometheus-20249__R03",
+      "key_hits": {
+        "P20249-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed. The review says the parser's ns precision was something 'nothing downstream could honor' and that truncation 'does not throw away input fidelity that any other consumer uses'. It cites only String()/model.Duration and the engine's durationMilliseconds. It misses that rate() divides by ms.Range.Seconds(), so results change."
+        },
+        "P20249-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed. The review argues that the AST is the right place to truncate and that no fidelity is lost. Its card flags only the whole-ms rounding difference between the parser helper and durations.go:107 (1.001 gives 1001 ms vs 1000 ms). It does not mention the `[.0001 * 1]` sub-ms gap, round-trip fidelity, a String()/serialization fix, or a breaking-change framing. Its alternative keeps the checks that run before conversion, so the sub-ms gap stays open."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "Nothing downstream could use the parser's nanosecond precision, so truncating at parse time does not throw away input fidelity that any other consumer uses.",
+          "is_blocker": false,
+          "reason": "rate() and the other extrapolating range functions divide by ms.Range.Seconds(), which reads the fractional sub-ms part of Range. Truncating 2.5 ms to 2 ms changes the output from 800/s to 1000/s."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Converting seconds to ms now happens in two places with different rounding. foo[1.001] gives 1001 ms through the parser helper. foo[(1.001)] goes through wrapParenDurationExpr to durations.go and gives 1000 ms, because 1.001*1000 is 1000.9999999999999. The review proposes exporting parser.DurationFromSeconds and calling it at durations.go:107. Otherwise, it suggests correcting the PR description and adding comments at both places pointing to each other.",
+          "location": "promql/parser/parse.go:1222 vs promql/durations.go:107",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "The mechanics are correct, and a single shared conversion is a sensible fix. The 1 ms disagreement already existed before the PR, so this is existing debt the PR leaves in place, and it does not block."
+        }
+      ],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

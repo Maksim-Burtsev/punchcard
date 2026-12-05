@@ -1,0 +1,117 @@
+{
+  "slug": "pydantic-13530",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "pydantic-13530__R01",
+      "key_hits": {
+        "P13530-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Explicitly says per-build sharing on DefinitionsBuilder fits this codebase and recommends keeping nullable sharing there; mentions per-build scoping only to explain why the synthetic benchmark is a best case, without identifying it as the wrong architectural layer compared to cross-model/global schema-to-validator reuse."
+        },
+        "P13530-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card 2 cites google-genai showing 'no measurable change' to argue against default-node sharing due to hand-projected flags, but explicitly endorses keeping the per-build cache on DefinitionsBuilder for nullable nodes and never identifies raw pointer-address hashing or pointer-lifetime coupling."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Share-key is a hand-packed second copy of WithDefaultValidator's fields",
+          "location": "pydantic-core/src/validators/with_default.rs:149",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Flags that flags manually bit-packs WithDefaultValidator's fields separately from the struct definition with no compile-time check against new fields or a wider OnError enum, risking silent key collisions; proposes an exhaustive-destructure share_key(&self) method with derived Hash/Eq fields."
+        },
+        {
+          "claim": "default-node sharing is justified only by a synthetic workload; the real codebase measured shows no gain",
+          "location": "pydantic-core/src/validators/with_default.rs:151",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Notes that the -21% RSS gain comes from a synthetic 20-repeated-fields workload while google-genai shows no measurable change, and recommends keeping nullable sharing while deferring default-node sharing until measured on a real model-heavy codebase."
+        },
+        {
+          "claim": "DefaultType key encoding is copied in the validator and the serializer",
+          "location": "pydantic-core/src/serializers/type_serializers/with_default.rs:37",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Flags duplicated DefaultType -> (default_object, default_kind) bit-encoding logic across validators/with_default.rs:144 and serializers/type_serializers/with_default.rs:37; recommends a single DefaultType::share_key(&self) method."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "pydantic-13530__R02",
+      "key_hits": {
+        "P13530-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Mentions leaf statics and prebuilt reuse as existing sharing mechanisms alongside the new third identity-keyed path, but does not identify per-build two-node-kind memoization as the wrong architectural layer compared to cross-model/global schema-to-validator reuse; recommends deleting the cache and bringing it back only with real-world RSS or build-time numbers."
+        },
+        "P13530-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 (RESHAPE at pydantic-core/src/definitions.rs:165) flags adding the address-/identity-keyed shared_nodes hash map to DefinitionsBuilder, highlights that its safety rests on pointer lifetimes and correctness on manual field projection, contrasts the synthetic workload against 'no measurable change' on google-genai (766 models), and recommends deleting SharedNodeKey and shared_nodes."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "default sharing key is a hand-packed bit projection, copied in two places and kept apart from the node's fields",
+          "location": "pydantic-core/src/validators/with_default.rs:144",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Flags that WithDefaultValidator's bit-packed flags are maintained separately from the struct literal (risking silent cache collisions if a new field is added) and that DefaultType's bit layout is duplicated between validator and serializer; suggests a single DefaultType helper and a typed #[derive(Hash, Eq)] config struct."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "pydantic-13530__R03",
+      "key_hits": {
+        "P13530-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Explicitly approves scoping shared_nodes to DefinitionsBuilder per build under 'Checked and found sound' and never compares it against cross-model/global schema-to-validator reuse."
+        },
+        "P13530-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Explicitly defends keying on inner node pointer addresses and states under 'Checked and found sound' that the optimization meets the evidence bar for its stated scope despite acknowledging no gain on google-genai."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "OnError gaining a fourth variant would overflow its two bits at << 3",
+          "is_blocker": false,
+          "reason": "Two bits (bits 3-4 before validate_default << 5) hold four values (0..=3). For a zero-indexed Rust enum with three existing variants (0, 1, 2), a fourth variant has discriminant 3 (0b11) and still fits in two bits without colliding with bit 5; overflow requires a fifth variant (discriminant 4)."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Derive the shared-node key from the node's own fields, not a hand-packed bitfield",
+          "location": "pydantic-core/src/validators/with_default.rs:149",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Flags that WithDefaultValidator's cache key duplicates struct fields into a hand-packed u32 bitfield ~60 lines from the struct and copies DefaultType's encoding into the serializer; recommends a DefaultType helper, exhaustive-destructure shared_key(&self), or typed Hash/Eq fields on SharedNodeKey."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

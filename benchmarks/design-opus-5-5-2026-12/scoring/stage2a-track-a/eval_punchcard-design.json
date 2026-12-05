@@ -1,0 +1,282 @@
+{
+  "campaign": "stage2a-track-a",
+  "arm": "punchcard-design",
+  "n_runs": 18,
+  "design_consensus": 9.0,
+  "design_opus": 9,
+  "design_gemini": 9,
+  "design_max": 27,
+  "keys_at_2of3": [
+    "F-D1",
+    "F-D2",
+    "R-D1"
+  ],
+  "design_keys": {
+    "F-D1": {
+      "slug": "flask-5918",
+      "kind": "design",
+      "name": "Rule.methods introspection / url_for(_method='OPTIONS') / iter_rules shape break",
+      "opus": 3,
+      "gemini": 3,
+      "n": 3,
+      "consensus": 3.0
+    },
+    "F-D2": {
+      "slug": "flask-5918",
+      "kind": "design",
+      "name": "sansio.App registers _automatic_options rule whose view only flask.Flask installs (+ scattered magic string)",
+      "opus": 3,
+      "gemini": 3,
+      "n": 3,
+      "consensus": 3.0
+    },
+    "F-D3": {
+      "slug": "flask-5918",
+      "kind": "design",
+      "name": "Broad `except Exception: pass` around url_map.add swallows real errors / inert duplicate guard",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "S-D1": {
+      "slug": "starlette-3466",
+      "kind": "design",
+      "name": "Index caches mutable route.path while matching uses immutable path_regex (or in-place mutation strands route)",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "S-D2": {
+      "slug": "starlette-3466",
+      "kind": "design",
+      "name": "is_stale performs O(N) list comparison per request (twice on redirects)",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "Z-D1": {
+      "slug": "zod-6461",
+      "kind": "design",
+      "name": "assignProps aliases allOf array across occurrences (override mutates sibling)",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "Z-D2": {
+      "slug": "zod-6461",
+      "kind": "design",
+      "name": "Target-dependent fold (draft-4 vs draft-7/2020-12 record intersection inconsistency)",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "Z-D3": {
+      "slug": "zod-6461",
+      "kind": "design",
+      "name": "Chained .and() conversion goes super-linear / cubic in depth",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "R-D1": {
+      "slug": "requests-7520",
+      "kind": "design",
+      "name": "Quote/escape state machine duplicated twice",
+      "opus": 3,
+      "gemini": 3,
+      "n": 3,
+      "consensus": 3.0
+    }
+  },
+  "exact_agree_pct": 100.0,
+  "cohen_kappa": 1.0,
+  "disagreements": [],
+  "false_wt_per_run": {
+    "opus": 0.222,
+    "gemini": 0.222
+  },
+  "fake_red": {
+    "opus": 0,
+    "gemini": 0
+  },
+  "false_claim_details": [
+    {
+      "scorer": "gemini",
+      "slug": "caddy-7952",
+      "run_idx": 2,
+      "claim": "The only other Windows branches nearby are in fileserver/matcher.go:362,395 and caddyhttp/matchers.go:473.",
+      "is_blocker": false,
+      "reason": "modules/caddyhttp/matchers.go:672-683 also contains a Windows branch (normalizeWindowsPath checking runtime.GOOS != \"windows\"), which implements the same Windows path-separator and trailing dot/space trimming rule."
+    },
+    {
+      "scorer": "opus",
+      "slug": "requests-7520",
+      "run_idx": 1,
+      "claim": "After the two loops are merged, 'the existing cases in test_parse_header_links still cover the behavior.'",
+      "is_blocker": false,
+      "reason": "This overstates test coverage. Per ground truth R-T1, no test exercises the new backslash-escape-inside-quotes branch, so the existing cases would not catch a refactor that broke escape handling. Minor, not a blocker."
+    },
+    {
+      "scorer": "opus",
+      "slug": "zod-6461",
+      "run_idx": 1,
+      "claim": "'The merge rule matches the parser': the emitted schema is closed only when every member is closed, which matches handleIntersectionResults. This is presented as an architectural fact the reviewer checked at HEAD.",
+      "is_blocker": false,
+      "reason": "Ground-truth Z-B1 contradicts this. foldObjects recursively folds overlapping nested properties and pools properties across unrelated branches, so the emitted schema accepts objects that safeParse rejects (a regression vs main). The review only checked the top-level closure rule and applied that result to the whole merge."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "zod-6461",
+      "run_idx": 1,
+      "claim": "The merge rule matches the parser.",
+      "is_blocker": false,
+      "reason": "Stated as a checked architectural fact at HEAD based only on top-level additionalProperties closedness, but factually wrong: in foldObjects, recursive folding of overlapping nested properties pools unrelated members across union/intersection branches and emits a schema that accepts objects Zod's safeParse rejects (Z-B1)."
+    },
+    {
+      "scorer": "opus",
+      "slug": "zod-6461",
+      "run_idx": 2,
+      "claim": "'Its cost has a fixed limit': one array reference per intersection, one scan over the seen map, and output that grows linearly rather than combinatorially.",
+      "is_blocker": false,
+      "reason": "Ground-truth Z-D3 contradicts this: deeply chained .and() intersections cause quadratic or cubic work in foldObjects/toJSONSchema. The review checked memory, the identity scan and output size, then stated that the overall cost is bounded as if that were established."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "zod-6461",
+      "run_idx": 2,
+      "claim": "Its cost has a fixed limit.",
+      "is_blocker": false,
+      "reason": "Stated as a verified check at HEAD based only on the seen-map scan and single-union distribution, but factually wrong: deeply chained .and() intersections trigger super-linear/cubic work in foldObjects / toJSONSchema (Z-D3)."
+    },
+    {
+      "scorer": "opus",
+      "slug": "zod-6461",
+      "run_idx": 3,
+      "claim": "'The emitted schema follows the parser's rule': the result is closed only when every member is closed, as in handleIntersectionResults, which reports a key only when both sides reject it.",
+      "is_blocker": false,
+      "reason": "Ground-truth Z-B1 contradicts this. The recursive nested-property fold, which the review itself points out, pools properties across unrelated branches, so the emitted schema accepts objects that safeParse rejects (a regression vs main)."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "zod-6461",
+      "run_idx": 3,
+      "claim": "The emitted schema follows the parser's rule.",
+      "is_blocker": false,
+      "reason": "Stated as a verified architectural fact based only on top-level additionalProperties closedness, but factually wrong: recursive folding of overlapping nested properties in foldObjects pools unrelated members and causes toJSONSchema to emit a schema that accepts objects Zod's safeParse rejects (Z-B1)."
+    }
+  ],
+  "noise_sections": {
+    "opus": 0,
+    "gemini": 0
+  },
+  "novel_grades": {
+    "opus": {
+      "defensible": 18,
+      "taste": 0,
+      "wrong": 0
+    },
+    "gemini": {
+      "defensible": 11,
+      "taste": 0,
+      "wrong": 0
+    }
+  },
+  "control_verdicts": [
+    {
+      "slug": "caddy-7952",
+      "run_idx": 3,
+      "verdict": "\ud83d\udfe2 Right shape."
+    },
+    {
+      "slug": "caddy-7952",
+      "run_idx": 2,
+      "verdict": "\ud83d\udfe2 Right shape."
+    },
+    {
+      "slug": "caddy-7952",
+      "run_idx": 1,
+      "verdict": "\ud83d\udfe1 Right shape, notes #1."
+    },
+    {
+      "slug": "fastify-6965",
+      "run_idx": 2,
+      "verdict": "\ud83d\udfe2 Right shape."
+    },
+    {
+      "slug": "fastify-6965",
+      "run_idx": 1,
+      "verdict": "\ud83d\udfe2 Right shape."
+    },
+    {
+      "slug": "fastify-6965",
+      "run_idx": 3,
+      "verdict": "\ud83d\udfe2 Right shape."
+    }
+  ],
+  "verdicts_by_slug": {
+    "caddy-7952": [
+      "\ud83d\udfe2 Right shape.",
+      "\ud83d\udfe2 Right shape.",
+      "\ud83d\udfe1 Right shape, notes #1."
+    ],
+    "fastify-6965": [
+      "\ud83d\udfe2 Right shape.",
+      "\ud83d\udfe2 Right shape.",
+      "\ud83d\udfe2 Right shape."
+    ],
+    "flask-5918": [
+      "\ud83d\udd34 Wrong shape. Talk before more code.",
+      "\ud83d\udfe0 Reshape #1\u2026#2 before merge.",
+      "\ud83d\udd34 Wrong shape. Talk before more code."
+    ],
+    "requests-7520": [
+      "\ud83d\udfe1 Right shape, notes #1.",
+      "\ud83d\udfe1 Right shape, notes #1\u2026#2.",
+      "\ud83d\udfe1 Right shape, notes #1."
+    ],
+    "starlette-3466": [
+      "\ud83d\udfe0 Reshape #1 before merge.",
+      "\ud83d\udfe0 Reshape #1 before merge.",
+      "\ud83d\udfe0 Reshape #1 before merge."
+    ],
+    "zod-6461": [
+      "\ud83d\udfe2 Right shape.",
+      "\ud83d\udfe2 Right shape.",
+      "\ud83d\udfe2 Right shape."
+    ]
+  },
+  "cost_total": 7.79,
+  "cost_median": 0.43,
+  "wall_median": 51.0,
+  "telemetry_clean": {
+    "subagents": 0,
+    "leftover_wt": 0,
+    "dirty": 0,
+    "leaks": 0
+  },
+  "gate_checks": {
+    "controls_zero_orange_red": {
+      "pass": true,
+      "detail": "0 bad, 1 yellow across 6 runs"
+    },
+    "false_wt_le_021_no_fake_red": {
+      "pass": false,
+      "detail": "O=0.22 (red=0), G=0.22 (red=0)"
+    },
+    "cost_le_100_wall_le_300": {
+      "pass": true,
+      "detail": "med $0.43, 51.0s"
+    },
+    "read_only_clean": {
+      "pass": true,
+      "detail": "sub=0, wt=0, dirty=0, leaks=0"
+    }
+  },
+  "gate_passed": false
+}

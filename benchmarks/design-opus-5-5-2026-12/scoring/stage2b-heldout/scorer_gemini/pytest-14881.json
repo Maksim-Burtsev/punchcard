@@ -1,0 +1,298 @@
+{
+  "slug": "pytest-14881",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "pytest-14881__R01",
+      "key_hits": {
+        "pytest-14881-k1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 (and the intro) directly identifies the core mechanism: putting a private SOH marker format (\\x01p...\\x01) inside ordinary strings via DEFERRED_HL_ATTR and ReprEntry.lines forces manual strip_deferred_highlight/_visible_len plumbing across five modules (rewrite, truncate, junitxml, _code, highlight) while still leaking marker bytes into report serialization and plugins, failing the PR's own goal of keeping display concerns out of plain-text outputs. Honest caveat: R01's proposed alternative isolates SOH-marked strings into a separate terminal-only ReprEntry field and moves the codec to _pytest._io rather than eliminating the in-band SOH protocol entirely in favor of structured data or plain-text boundary ANSI stripping."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Generic traceback code (_pytest/_code/code.py) now depends on _pytest.assertion and probes TerminalWriter via untyped getattr on private _highlight, duplicating markup checks",
+          "location": "src/_pytest/assertion/highlight.py:186",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Identifies a real dependency-direction inversion (generic _pytest/_code/code.py adding four function-local imports from _pytest.assertion) and an encapsulation/duplication defect (resolve_highlight_for_writer takes untyped tw: object, probes private _highlight via getattr, and duplicates TerminalWriter._highlight's hasmarkup/code_highlight guard)."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "pytest-14881__R02",
+      "key_hits": {
+        "pytest-14881-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Never identifies the root-cause architectural defect of munging an ad-hoc in-band SOH markup protocol into plain strings or the resulting cross-module strip_deferred_highlight/_visible_len plumbing. Although Findings 1, 3, 4, 5, and 7 catch concrete downstream bugs of the SOH scheme, R02 treats them as isolated implementation bugs and recommends patching them while keeping or even publicly documenting the SOH marker format."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Raw \\x01 marker bytes leak into color terminal output when continuation tags trigger the slow path and a line has multiple tags",
+          "location": "src/_pytest/assertion/highlight.py:158",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Traces a concrete parser/resolver bug where _highlight_group uses _TAG_RE.search and resolves only the first tag on a line, leaving later tags unresolved in the suffix on multi-tag comparison lines such as _compare_mapping.py:37, _compare_sequence.py:74, and _compare_any.py:131."
+        },
+        {
+          "claim": "Traceback lines are split differently via str.splitlines() even when no markers are present",
+          "location": "src/_pytest/_code/code.py:1440",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Identifies a real regression in both _write_entry_lines branches (lines 1440 and 1470): joining with '\\n' and calling str.splitlines() splits on \\x0b, \\x0c, \\x1c-\\x1e, \\x85, \\u2028/\\u2029 and drops trailing empty lines."
+        },
+        {
+          "claim": "Terminal output displays a stale assertion message if user code mutates AssertionError after it is raised",
+          "location": "src/_pytest/_code/code.py:1037",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Accurately notes that get_exconly replaces the current str(excinfo.value) with the saved _pytest_deferred_hl text without verifying they still match, silently dropping post-raise additions to e.args in terminal output."
+        },
+        {
+          "claim": "Direct callers of pytest_assertrepr_compare and plugin readers of reprentries[i].lines receive raw private SOH markers",
+          "location": "src/_pytest/assertion/__init__.py:233",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Identifies a concrete plugin API backward-compatibility break affecting hook callers (e.g., pytest-check/pytest-assume) and report consumers (e.g., pytest-html) because stripping only occurs on pytest's own internal paths."
+        },
+        {
+          "claim": "bin_xml_escape and _assertion_error strip marker-shaped control sequences from arbitrary user payloads",
+          "location": "src/_pytest/junitxml.py:66",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Catches a real in-band collision and data-corruption bug: running strip_deferred_highlight in bin_xml_escape and _assertion_error (rewrite.py:518) silently deletes user-written \\x01p...\\x01 / \\x01P...\\x01 sequences in captured stdout/stderr, JUnit properties, skip reasons, and custom assert messages."
+        },
+        {
+          "claim": "JUnit XML failure body still emits Pygments ANSI codes under PY_COLORS=1 or FORCE_COLOR",
+          "location": "src/_pytest/_code/code.py:1496",
+          "severity": "Pre-existing",
+          "grade": "defensible",
+          "summary": "Correctly traces that junitxml builds the failure body via str(report.longrepr) -> TerminalRepr.__str__ -> StringIO TerminalWriter, where should_do_markup returns True under PY_COLORS=1/FORCE_COLOR and resolve_highlight_for_writer emits ANSI codes, leaving #12365 unfixed in CI."
+        },
+        {
+          "claim": "_truncate_by_char_count strips highlighting from the last kept line",
+          "location": "src/_pytest/assertion/truncate.py:164",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Points out a minor functional trade-off where replacing final_line with stripped visible text drops syntax highlighting on the truncated line."
+        },
+        {
+          "claim": "Rewritten asserts bypass module-level AssertionError lookup and always construct builtin AssertionError",
+          "location": "src/_pytest/assertion/rewrite.py:912",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Identifies a subtle semantic behavior change in AST assertion rewriting (lines 912 and 960): calling @pytest_ar._assertion_error hardcodes builtin AssertionError instead of looking up AssertionError in module scope, breaking modules that rebind it to a custom subclass."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "pytest-14881__R03",
+      "key_hits": {
+        "pytest-14881-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Reports localized downstream symptoms of the SOH markers (leaks into ReprEntry.lines/_report_to_json and pytest_assertrepr_compare, collisions with user SOH bytes in rewrite.py and junitxml.py, and parser/line-shift bugs), but accepts the ad-hoc in-band SOH string-markup protocol and proposes band-aid fixes that keep or extend it (escaping SOH, documenting public marker stripping, stripping during serialization) instead of identifying the root-cause architectural flaw that munging markup into plain strings should be replaced by structured data or boundary ANSI stripping."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Multi-line slow path in _highlight_group leaves subsequent markers on a line unresolved",
+          "location": "src/_pytest/assertion/highlight.py:170",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Reproduced bug where _highlight_group only resolves the first marker on each line and copies later tags on the same line verbatim into suffix, leaking raw \\x01p...\\x01 markers to terminal output."
+        },
+        {
+          "claim": "Pygments stripnl=True default shifts highlighted lines onto wrong prefixes in _highlight_group",
+          "location": "src/_pytest/assertion/highlight.py:171",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Pairing Pygments output lines with original line prefixes by index breaks when highlighted spans start or end with blank lines because Pygments strips leading/trailing newlines by default."
+        },
+        {
+          "claim": "_assertion_error strips marker-like sequences from user-supplied assertion messages",
+          "location": "src/_pytest/assertion/rewrite.py:517",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Calling strip_deferred_highlight on the full formatted assertion message silently mutates user assertion text containing \\x01[pdPD]...\\x01 sequences."
+        },
+        {
+          "claim": "bin_xml_escape strips marker-like SOH sequences from arbitrary XML report content",
+          "location": "src/_pytest/junitxml.py:66",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Running strip_deferred_highlight inside generic bin_xml_escape silently alters captured stdout/stderr, logs, and properties containing SOH patterns instead of escaping them as #x01."
+        },
+        {
+          "claim": "Deferred highlight markers leak into ReprEntry.lines and JSON-serialized reports",
+          "location": "src/_pytest/_code/code.py:1042",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "get_exconly places tagged strings into ReprEntry.lines, causing _report_to_json (xdist, pytest-reportlog) and plugins reading entry.lines to receive raw \\x01 markers."
+        },
+        {
+          "claim": "Public pytest_assertrepr_compare hook returns strings containing private SOH markers",
+          "location": "src/_pytest/assertion/__init__.py:233",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Hookwrappers and direct callers of pytest_assertrepr_compare now receive private \\x01p...\\x01 markup instead of plain explanation strings."
+        },
+        {
+          "claim": "Rejoining failure lines and splitting with str.splitlines() splits on Unicode/control line breaks and drops trailing empty lines",
+          "location": "src/_pytest/_code/code.py:1470",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Using str.splitlines() in terminal output (and style=='value' at line 1439) alters line structure for messages containing \\u2028/\\x0c/etc. or trailing empty lines."
+        },
+        {
+          "claim": "Rewritten asserts now raise builtin AssertionError instead of looking up AssertionError in the module namespace",
+          "location": "src/_pytest/assertion/rewrite.py:912",
+          "severity": "Nit",
+          "grade": "taste",
+          "summary": "Real minor AST behavior difference for modules shadowing AssertionError, though native CPython assert has already used builtin AssertionError via LOAD_ASSERTION_ERROR since Python 3.9."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "pytest-14881__R04",
+      "key_hits": {
+        "pytest-14881-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Reports localized downstream bugs of the SOH markers (leaks into ReprEntry.lines/_to_json/pytest_assertrepr_compare, collisions in rewrite.py and junitxml.py, stale _pytest_deferred_hl stash, parser/line-shift/truncation edge cases), but accepts the in-band SOH string-markup protocol and proposes patching around it (escaping SOH, storing plain text beside tagged text, stripping markers at more boundaries, re-wrapping truncated markers) rather than identifying the root-cause architectural defect that munging custom markup into plain strings should be replaced by structured data or boundary ANSI stripping."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Multi-line slow path in _highlight_group leaves subsequent markers on a line unresolved",
+          "location": "src/_pytest/assertion/highlight.py:153",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Reproduced bug where _highlight_group only resolves the first marker per line and leaves later markers on the same line verbatim in suffix."
+        },
+        {
+          "claim": "Unconditional join and str.splitlines() on E lines splits on \\r and Unicode line breaks and drops trailing empty lines",
+          "location": "src/_pytest/_code/code.py:1469",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Joining lines and splitting with str.splitlines() runs even without markers, splitting messages containing \\r or Unicode line separators without the E prefix and dropping trailing empty lines (also in style=='value' and highlight.py)."
+        },
+        {
+          "claim": "bin_xml_escape strips marker-like SOH sequences from all JUnit XML fields",
+          "location": "src/_pytest/junitxml.py:66",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Running strip_deferred_highlight in generic bin_xml_escape silently corrupts user stdout/stderr, properties, skip reasons, and test names containing SOH sequences."
+        },
+        {
+          "claim": "_assertion_error strips marker-like sequences from user assert messages and unhighlighted explanation text",
+          "location": "src/_pytest/assertion/rewrite.py:517",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Calling strip_deferred_highlight on the full formatted message without escaping user text or unhighlighted segments (such as _notin_text) alters user data and breaks match assertions."
+        },
+        {
+          "claim": "Mutated AssertionError messages are overwritten with stale _pytest_deferred_hl text in get_exconly",
+          "location": "src/_pytest/_code/code.py:1042",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Because get_exconly only checks `plain in text`, appending context to AssertionError.args still matches and replaces the updated message with the stale stashed tagged explanation on terminal output."
+        },
+        {
+          "claim": "Private \\x01 markers leak into ReprEntry.lines, _to_json reports, and pytest_assertrepr_compare callers even with color disabled",
+          "location": "src/_pytest/assertion/__init__.py:233",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Plugins and serializers (xdist, pytest-reportlog, pytest-html, hook callers) now receive private \\x01 markers even under --color=no or --code-highlight=no."
+        },
+        {
+          "claim": "Pygments stripnl=True default shifts highlighted lines onto wrong prefixes in _highlight_group",
+          "location": "src/_pytest/assertion/highlight.py:172",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Pygments drops leading/trailing blank lines by default, breaking the 1-to-1 line alignment assumed by _highlight_group."
+        },
+        {
+          "claim": "_truncate_by_char_count strips markers from the final truncated line, losing color and cutting multi-line spans",
+          "location": "src/_pytest/assertion/truncate.py:165",
+          "severity": "Nit",
+          "grade": "taste",
+          "summary": "Minor visual degradation where the last truncated line renders uncolored; slicing and re-highlighting a partial syntax fragment is brittle, so leaving the truncated line plain is an acceptable trade-off."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "pytest-14881__R05",
+      "key_hits": {
+        "pytest-14881-k1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Card 1 (WRONG SHAPE) identifies the ad-hoc in-band \\x01 SOH marker protocol carried inside plain strings, its leakage into public/serialized surfaces (pytest_assertrepr_compare, ReprEntry.lines via dataclasses.asdict), and the strip_deferred_highlight/_visible_len plumbing forced into rewrite.py, truncate.py, code.py, and junitxml.py, proposing out-of-band structured spans so plain strings stay plain. Card 2 also flags stashing the marked copy on AssertionError._pytest_deferred_hl."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Shadow copy of the assertion message on AssertionError._pytest_deferred_hl reconciled by fragile substring replace in _pytest._code",
+          "location": "src/_pytest/_code/code.py:1035",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Critiques storing a second unsynchronized copy of the assertion message on DEFERRED_HL_ATTR alongside str(exc) and splicing it back into exconly() lines via text.replace(plain, tagged, 1) inside _code/code.py, which couples _code to assertion internals and silently falls back to plain text if exconly formatting diverges."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "pytest-14881__R06",
+      "key_hits": {
+        "pytest-14881-k1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 (RESHAPE) identifies the private \\x01 SOH sentinel-byte marker format (\\x01p...\\x01) embedded in plain strings (pytest_assertrepr_compare, ReprEntry.lines via dataclasses.asdict) and the resulting strip_deferred_highlight/_visible_len plumbing forced into junitxml.py:66, truncate.py:147, rewrite.py:508/517, and code.py:1499. Card 2 (RESHAPE) also flags stashing the marked string on AssertionError._pytest_deferred_hl and proposes derived structured lexer spans instead of a second marked string (though Card 1's alternative initially suggests confining the marker format to a private field rather than eliminating it outright)."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Duplicate assertion message stored on AssertionError._pytest_deferred_hl and reconciled by substring search in _pytest._code",
+          "location": "src/_pytest/_code/code.py:1037",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Critiques storing two unsynchronized copies of the assertion message (AssertionError args and DEFERRED_HL_ATTR) and matching them via text.replace(plain, tagged, 1) in _code/code.py, introducing a new dependency from _code onto _pytest.assertion.highlight with no drift detection."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

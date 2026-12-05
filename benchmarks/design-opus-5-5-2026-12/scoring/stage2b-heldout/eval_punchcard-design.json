@@ -1,0 +1,227 @@
+{
+  "campaign": "stage2b-heldout",
+  "arm": "punchcard-design",
+  "n_runs": 18,
+  "design_consensus": 9.5,
+  "design_opus": 10,
+  "design_gemini": 9,
+  "design_max": 21,
+  "keys_at_2of3": [
+    "pytest-14881-k1",
+    "tailscale-22359-k2",
+    "tokio-8630-k2"
+  ],
+  "design_keys": {
+    "pytest-14881-k1": {
+      "slug": "pytest-14881",
+      "kind": "design",
+      "name": "Ad-hoc in-band SOH control-character markup protocol munged into plain strings instead of structured data or boundary ANSI stripping",
+      "opus": 3,
+      "gemini": 3,
+      "n": 3,
+      "consensus": 3.0
+    },
+    "tailscale-22359-k1": {
+      "slug": "tailscale-22359",
+      "kind": "design",
+      "name": "Passive dual-send heuristic misfires on transiently lossy/laggy links and degrades overlay TCP congestion control instead of using an explicit protocol",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "tailscale-22359-k2": {
+      "slug": "tailscale-22359",
+      "kind": "design",
+      "name": "Splits alternate send-address selection into a separate method instead of integrating into addrForSendLocked",
+      "opus": 3,
+      "gemini": 2,
+      "n": 3,
+      "consensus": 2.5
+    },
+    "tokio-8630-k1": {
+      "slug": "tokio-8630",
+      "kind": "design",
+      "name": "UdpFramed::poll_next and poll_flush violate documented Decoder error-recovery ownership and transient send-error retry contracts",
+      "opus": 1,
+      "gemini": 1,
+      "n": 3,
+      "consensus": 1.0
+    },
+    "tokio-8630-k2": {
+      "slug": "tokio-8630",
+      "kind": "design",
+      "name": "LengthDelimitedCodec incremental 64 KiB reallocations and decode_eof buffer clearing contradict documented Decoder contracts (and PR bundles unrelated behavioral changes)",
+      "opus": 2,
+      "gemini": 2,
+      "n": 3,
+      "consensus": 2.0
+    },
+    "marimo-11912-k1": {
+      "slug": "marimo-11912",
+      "kind": "design",
+      "name": "Module-level WeakSet and DOM marker attribute introduce avoidable state where a stateless structural DOM lookup works",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "marimo-11912-k2": {
+      "slug": "marimo-11912",
+      "kind": "design",
+      "name": "Side-effecting trackIslandCodeEditor(this) inside extractRenderConfig creates a hidden call-order dependency for findIslandCodeEditor",
+      "opus": 1,
+      "gemini": 1,
+      "n": 3,
+      "consensus": 1.0
+    }
+  },
+  "exact_agree_pct": 95.2,
+  "cohen_kappa": 0.904,
+  "disagreements": [
+    {
+      "slug": "tailscale-22359",
+      "run_idx": 2,
+      "key": "tailscale-22359-k2",
+      "kind": "design",
+      "opus": 1,
+      "gemini": 0,
+      "opus_ev": "Card 1 (RESHAPE, endpoint.go:2097) says the PR 'adds a second path selection next to' the existing trust and promotion logic: altAddr/altAddrUntil, noteAltAddrL",
+      "gemini_ev": "Card 2 catches the parenthetical omitted alt-path metrics in send(), and Card 1 critiques altAddr/altAddrUntil as duplicate path-selection state around handlePo"
+    }
+  ],
+  "false_wt_per_run": {
+    "opus": 0.278,
+    "gemini": 0.167
+  },
+  "fake_red": {
+    "opus": 0,
+    "gemini": 0
+  },
+  "false_claim_details": [
+    {
+      "scorer": "opus",
+      "slug": "marimo-11912",
+      "run_idx": 1,
+      "claim": "'The call-order rule stays inside one method ... The rule doesn't spread to other callers.'",
+      "is_blocker": false,
+      "reason": "findIslandCodeEditor branches on islandsWithTrackedCodeEditor.has(embed). Only the trackIslandCodeEditor side effect inside extractRenderConfig sets that membership. So every caller of the helper silently changes behavior depending on whether extractRenderConfig has already run for that island. That includes the parse.ts callers materializeIslandPayload and extractIslandCodeFromEmbed, which R05 itself lists. The ordering dependency does spread beyond one method (this is the mechanism of ground-truth k2)."
+    },
+    {
+      "scorer": "opus",
+      "slug": "tokio-8630",
+      "run_idx": 3,
+      "claim": "UdpFramed's unconditional rd.clear() on decode Err (frame.rs:87-90) is the correct place for the reset ('UdpFramed already resets the buffer at each datagram boundary'; 'the codec owns its parse state and the framer owns the bytes') and should stay the only buffer reset.",
+      "is_blocker": false,
+      "reason": "Per the ground truth (k1), UdpFramed's documented contract says one datagram may decode into multiple frames and the Decoder owns whether to clear the buffer on error. Unconditionally clearing rd on a decode error throws away the rest of the datagram, which is a contract violation and not a datagram-boundary reset. The review recommends keeping the flawed half of the change."
+    },
+    {
+      "scorer": "opus",
+      "slug": "tokio-8630",
+      "run_idx": 3,
+      "claim": "Delete src.clear() but keep self.state = DecodeState::Head in decode_eof, so that each layer owns its own piece and stream framers keep their buffer (offered as the fix for stream framers that resume after EOF and lose their leftover bytes).",
+      "is_blocker": false,
+      "reason": "In LengthDelimitedCodec, DecodeState::Data(n) is tied to src because decode_head has already advanced the length header out of src. Resetting to Head while keeping the partial payload means a resumed FramedRead reparses payload bytes as a length header. The state reset breaks the cross-EOF resumption the card cites (decoder.rs:133) just as much as the clear does, so splitting state and buffer does not restore that contract."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "tokio-8630",
+      "run_idx": 3,
+      "claim": "UdpFramed::poll_next clearing pin.rd on Err(err) at frame.rs:89 resets the buffer at each datagram boundary and should stay because the framer owns the bytes",
+      "is_blocker": false,
+      "reason": "Contradicts UdpFramed's documented contract (tokio-8630-k1): a single datagram may decode into multiple frames, so a decode Err is not necessarily a datagram boundary, and the Decoder\u2014not UdpFramed\u2014owns whether to clear the buffer on error."
+    },
+    {
+      "scorer": "opus",
+      "slug": "tokio-8630",
+      "run_idx": 1,
+      "claim": "UdpFramed clearing rd on both Ok(None) and Err is the proper transport-owned datagram-boundary reset ('transport owns the datagram reset'; 'Keep the datagram-boundary reset only in UdpFramed'; 'each framer stays in charge of its own buffer').",
+      "is_blocker": false,
+      "reason": "Per the ground truth (k1), UdpFramed's documented contract says one datagram may decode into multiple frames and the Decoder owns whether to clear the buffer on error. The unconditional clear on the Err path is the contract violation, not a legitimate datagram-boundary reset. The review recommends keeping it as the only reset point."
+    },
+    {
+      "scorer": "opus",
+      "slug": "tokio-8630",
+      "run_idx": 1,
+      "claim": "Delete src.clear() and let 'the codec keep resetting just its own DecodeState' while 'each framer stays in charge of its own buffer' (offered as restoring correct behaviour for FramedRead users, whose FramedImpl lets reading resume after the error).",
+      "is_blocker": false,
+      "reason": "DecodeState::Data(n) is tied to src: decode_head has already advanced the length header out of src. Resetting to Head while FramedRead keeps the partial payload means a resumed stream reparses payload bytes as a length header. The proposed split does not actually give back the resume-after-EOF behaviour the card uses as its reason."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "tokio-8630",
+      "run_idx": 1,
+      "claim": "UdpFramed::poll_next clearing pin.rd on Err(err) is a datagram-boundary reset that should stay in UdpFramed because each framer stays in charge of its own buffer",
+      "is_blocker": false,
+      "reason": "Contradicts UdpFramed's documented contract (tokio-8630-k1): a single datagram may decode into multiple frames, so a decode Err is not necessarily a datagram boundary, and the Decoder\u2014not UdpFramed\u2014owns whether to clear the buffer on error."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "traefik-14430",
+      "run_idx": 2,
+      "claim": "Only one earlier commit touched file.go, so it isn't being patched over and over.",
+      "is_blocker": false,
+      "reason": "Factually wrong about traefik/traefik's pkg/provider/file/file.go (a long-lived core provider file with extensive history); an unverified inference drawn from shallow git clone history stated as fact."
+    }
+  ],
+  "noise_sections": {
+    "opus": 3,
+    "gemini": 3
+  },
+  "novel_grades": {
+    "opus": {
+      "defensible": 13,
+      "taste": 2,
+      "wrong": 0
+    },
+    "gemini": {
+      "defensible": 12,
+      "taste": 3,
+      "wrong": 0
+    }
+  },
+  "control_verdicts": [],
+  "verdicts_by_slug": {
+    "marimo-11912": [
+      "\ud83d\udfe1 Right shape, notes #1.",
+      "\ud83d\udfe2 Right shape.",
+      "\ud83d\udfe2 Right shape."
+    ],
+    "pytest-14881": [
+      "\ud83d\udfe0 Reshape #1\u2013#2 before merge.",
+      "\ud83d\udd34 Wrong shape. Talk before more code.",
+      "\ud83d\udfe0 Reshape #1\u2026#2 before merge."
+    ],
+    "tailscale-22359": [
+      "\ud83d\udfe0 Reshape #1\u2026#2 before merge.",
+      "\ud83d\udfe0 Reshape #1\u2013#2 before merge.",
+      "\ud83d\udfe0 Reshape #1\u2013#2 before merge."
+    ],
+    "tokio-8630": [
+      "\ud83d\udfe0 Reshape #1 before merge.",
+      "\ud83d\udfe0 Reshape #1 before merge.",
+      "\ud83d\udfe0 Reshape #1 before merge."
+    ],
+    "traefik-14430": [
+      "\ud83d\udfe2 Right shape.",
+      "\ud83d\udfe2 Right shape.",
+      "\ud83d\udfe2 Right shape."
+    ],
+    "uv-23528": [
+      "\ud83d\udfe0 Reshape #1 before merge.",
+      "\ud83d\udfe0 Reshape #1 before merge.",
+      "\ud83d\udfe1 Right shape, notes #1\u2026#2."
+    ]
+  },
+  "cost_total": 9.23,
+  "cost_median": 0.52,
+  "wall_median": 66.2,
+  "telemetry_clean": {
+    "subagents": 0,
+    "leftover_wt": 0,
+    "dirty": 0,
+    "leaks": 0
+  },
+  "gate_checks": {},
+  "gate_passed": null
+}

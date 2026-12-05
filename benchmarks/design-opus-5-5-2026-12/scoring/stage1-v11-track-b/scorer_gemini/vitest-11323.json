@@ -1,0 +1,50 @@
+{
+  "slug": "vitest-11323",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "vitest-11323__R01",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "vitest-11323__R02",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The publish step has three ways to write the token file, and two of them overwrite it",
+          "location": "packages/vitest/src/node/config/apiToken.ts:58",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Accurately observes that resolveTokenFromPath has three write paths (linkSync, catch-all renameSync, and non-atomic in-place writeFileSync on EEXIST plus empty read) where two overwrite and empty-file recovery happens implicitly via non-atomic writeFileSync. Appropriately scoped as a non-blocking note and acknowledges keeping renameSync with a comment if filesystems without hard links need it; caveat: its proposed rmSync-then-linkSync recovery still has a TOCTOU race if two processes concurrently observe an empty file."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "vitest-11323__R03",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Two fallback write paths bypass the link-based single-winner publish",
+          "location": "packages/vitest/src/node/config/apiToken.ts:58",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Accurately observes that catch-all renameSync and the EEXIST plus empty-read writeFileSync fallback bypass linkSync's single-winner guarantee and that writeFileSync reintroduces an in-place non-atomic write. Appropriately scoped as a non-blocking note; caveats on its proposed alternative: unconditionally removing renameSync risks breaking token persistence on filesystems without hard-link support (even with resolveApiToken's fallback loop), and removing an empty file before linking again still has a TOCTOU race under concurrent empty-file recovery."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

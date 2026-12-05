@@ -1,0 +1,160 @@
+{
+  "slug": "caddy-8234",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 1.3413,
+  "scores": [
+    {
+      "blind_id": "caddy-8234__R01",
+      "key_hits": {
+        "C8234-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "No mention of HTTP/3, QUIC, or http3.Server.ConnContext anywhere. Card 2 discusses the conn wrapper and unwrap walk only for the TCP listener chain. It never notes that H3 requests get no recorder or ServerCertCtxKey wiring, which leaves the new server-cert placeholders empty on H3."
+        },
+        "C8234-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Card 1 says getConfigForClient 're-runs certificate selection to guess what a resumed session presented'. It adds: 'On a resumed session, the copy it stores is what selection would return now, not the certificate the session was actually established with ... nothing can detect when it has drifted from what crypto/tls really presented.' It also flags the second writer in buildStandardTLSConfig's GetCertificate (:333-337). The alternative uses the real record: ConnectionState.LocalCertificate on full handshakes, the session ticket (WrapSession/UnwrapSession, SessionState.Extra) on resumed ones, or leave the field empty rather than guess."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The shared caddytls policy dispatcher now runs certificate selection a second time on every handshake just to feed an HTTP placeholder. Two places in one handshake (getConfigForClient and buildStandardTLSConfig's GetCertificate) record the same fact.",
+          "location": "modules/caddytls/connpolicy.go:137-141, 333-337",
+          "severity": "WRONG_SHAPE",
+          "grade": "defensible",
+          "summary": "The redundant selection and the HTTP concern inside the generic TLS layer are both real. 'Every handshake' is loose: on TLS 1.3 PSK resumption crypto/tls does not call GetCertificate, so the PR's call is the only selection in that handshake."
+        },
+        {
+          "claim": "Writer and reader are tied only by a duck-typed method name: caddytls's private serverCertificateRecorder and caddyhttp's serverCertHolder both rely on SetServerCertificate. Each package also has its own conn-unwrap walk, and the two already differ (only caddyhttp follows tlsNetConn()). A rename or a new conn wrapper silently breaks recording. Suggested fix: one exported interface and one unwrap helper in caddytls (caddyhttp already imports it), or remove the wrapper entirely through the card 1 reshape.",
+          "location": "modules/caddytls/connpolicy.go:955; modules/caddyhttp/servercert.go:29,70",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "A real cross-package contract with no compile-time assertion, and it fails silently with empty placeholders. Consumer-side interfaces are idiomatic Go. The walks also differ partly by necessity: caddytls starts from hello.Conn below TLS, while caddyhttp starts from the HTTP-level conn above it. The fragility argument still holds."
+        },
+        {
+          "claim": "The exported ServerCertCtxKey accepts two value shapes, *x509.Certificate or func() *x509.Certificate. Production stores only the func form (app.go:516), and the bare-cert form appears only in replacer_test.go:127. Every getTLSServerCert caller and every future plugin still has to handle both. The sibling tlsConnectionStateFuncCtxKey is unexported and has one type.",
+          "location": "modules/caddyhttp/servercert.go:27",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "A fair API-surface point: an exported key with two shapes, one needed only by a test, locks plugins into a permanent contract. Low impact."
+        },
+        {
+          "claim": "The PR description says the value comes from tls.ConnectionState.LocalCertificate behind a //go:build go1.27 tag. The diff has no build-tagged file and never reads LocalCertificate, so the shipped design is not the one described.",
+          "location": "Card 1 body (modules/caddytls/connpolicy.go:137 context)",
+          "severity": "WRONG_SHAPE",
+          "grade": "defensible",
+          "summary": "The description and the implementation do not match. The other reviews report the same thing, and it can be checked against the PR text and diff."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "caddy-8234__R02",
+      "key_hits": {
+        "C8234-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "No mention of HTTP/3 anywhere. Card 2 notes that the wrapper must sit at one spot in the TCP listener chain (app.go:614) and that a wrapper which hides it leaves the placeholders empty. Its alternative deletes the ConnContext addition at app.go:515. It never says that the http3.Server ConnContext lacks the server-cert wiring, so the H3 gap is missed."
+        },
+        "C8234-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Preamble and card 1: 'This change does not read the certificate Go's TLS stack actually presented. It guesses the certificate by running selection a second time'. Also: 'On a resumed handshake, Go does not present a newly selected certificate, so the value recorded is a prediction of what might be served, not what the client was actually shown.' It points to ConnectionState.LocalCertificate for full handshakes and SessionState.Extra via Wrap/UnwrapSession for resumed ones."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The protocol-neutral ConnectionPolicies.TLSConfig dispatcher gains a side effect added for HTTP's sake. Selection now runs twice on full handshakes, and the extra GetCertificate call drops its error. GetConfigForClient should go back to only choosing a policy.",
+          "location": "modules/caddytls/connpolicy.go:137-141",
+          "severity": "WRONG_SHAPE",
+          "grade": "defensible",
+          "summary": "Accurate and carefully scoped: twice on full handshakes, a prediction on resumed ones. A valid layering and cost point."
+        },
+        {
+          "claim": "The diff keeps a mutex-guarded copy of the certificate on a new tlsServerConn wrapper that has to sit at one exact spot in the listener chain (app.go:614). caddytls and caddyhttp are linked only by the SetServerCertificate method name, declared in two private interfaces that are never checked against each other at compile time. The unwrap walkers also disagree: only servercert.go:70-80 follows tlsNetConn. A rename or a wrapper that hides the method silently empties the placeholders.",
+          "location": "modules/caddyhttp/servercert.go:29-36,70-80; modules/caddytls/connpolicy.go:955,962-987",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "A real concern about duplicated state and coupling, with a silent failure mode. The walker difference is partly structural because the two start on opposite sides of TLS. Deleting the wrapper once the value comes from req.TLS is a coherent simplification."
+        },
+        {
+          "claim": "The exported ServerCertCtxKey is documented to hold either *x509.Certificate or func() *x509.Certificate, so every reader (replacer.go:672-677) and every plugin must handle both. Only replacer_test.go:127 uses the bare-cert form. The house pattern, tlsConnectionStateFuncCtxKey at server.go:2021, is unexported and has one type.",
+          "location": "modules/caddyhttp/servercert.go:27",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "A valid but minor concern about the public API contract."
+        },
+        {
+          "claim": "The description claims a LocalCertificate read behind a //go:build go1.27 tag, but the diff contains neither. A grep for go:build and LocalCertificate under modules/ finds nothing, so the claimed and shipped designs differ.",
+          "location": "Verdict preamble (echoed in the card 1 alternative)",
+          "severity": "UNLABELED",
+          "grade": "defensible",
+          "summary": "Matches the other reviews in substance and can be checked against the PR text and diff."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "caddy-8234__R03",
+      "key_hits": {
+        "C8234-B1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 2 says the wrapper is 'inserted only on the TCP TLS path (modules/caddyhttp/app.go:614)' and that 'Because the wrapper sits only in the TCP listener chain, HTTP/3, which has its own h3.ConnContext (server.go, buildHTTP3Server), would need yet another copy of this plumbing.' The alternative deletes the net/http ConnContext hook at app.go:515-517. This identifies the mechanism: server-cert wiring exists only on the net/http/TCP path and not in the HTTP/3 server's ConnContext. It is framed as a duplication cost, though, not stated as 'placeholders are empty on H3', and it is rated RESHAPE, below blocker. The proposed fix (read from req.TLS 'on every path') would close the gap."
+        },
+        "C8234-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Card 1 says the policy loop 'now calls GetCertificate speculatively', marks it '// second selection, result discarded', and adds 'The second derivation is also a copy of a fact that crypto/tls already records itself.' Card 2 calls the stored cert a 'shadow of the chain crypto/tls already holds'. The alternative keeps 'crypto/tls's own choice' as the single source and binds cert identity to the session ticket for resumed sessions. It says less directly than R01/R02 that the recorded value can be wrong on resumption, but it identifies the predict-instead-of-observe mechanism."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The speculative GetCertificate call added to the shared policy loop makes every matching handshake run the policy's whole GetCertificate twice, including certmagic selection and the configured handshake-context module. Third-party tls.context modules therefore run twice per handshake for an HTTP display feature, and HTTP concerns leak into caddytls handshakes.",
+          "location": "modules/caddytls/connpolicy.go:137-141 (and :333-337)",
+          "severity": "WRONG_SHAPE",
+          "grade": "defensible",
+          "summary": "True for full handshakes and for TLS 1.2, where crypto/tls calls GetCertificate in processClientHello even when resuming. 'Every handshake ... twice' overgeneralizes: on TLS 1.3 PSK resumption crypto/tls skips GetCertificate, so the PR's call is the only one. That is still extra work and still runs the handshake-context modules."
+        },
+        {
+          "claim": "A mutable tlsServerConn wrapper holds a mutex-guarded shadow copy of a certificate that crypto/tls already holds. caddytls writes it and caddyhttp reads it through two private duck-typed interfaces and two different unwrap loops (only the reader knows tlsNetConn), which maintainers must keep in sync by hand. The existing lazy tlsConnectionStateFuncCtxKey path (app.go:508-513) already reaches the real TLS state.",
+          "location": "modules/caddyhttp/servercert.go:35-39,70-86; modules/caddytls/connpolicy.go:955,975-984",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "A valid concern about duplicated state and coupling, with the same caveat that the walker difference is partly structural. This card's HTTP/3 sub-point is scored under C8234-B1."
+        },
+        {
+          "claim": "The exported ServerCertCtxKey has a contract with two types, *x509.Certificate or func() *x509.Certificate. The only production writer stores the func (app.go:516), and only the unit test uses the bare cert. It becomes public API that is hard to remove, unlike the unexported, single-typed tlsConnectionStateFuncCtxKey.",
+          "location": "modules/caddyhttp/servercert.go:27",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "A valid but minor public-API concern."
+        },
+        {
+          "claim": "The description says the change reads tls.ConnectionState.LocalCertificate behind a go1.27 build tag, but the diff has neither. Instead, the second commit wraps TLS connections and re-runs selection in the shared policy layer.",
+          "location": "Verdict preamble",
+          "severity": "UNLABELED",
+          "grade": "defensible",
+          "summary": "The description and implementation do not match. Consistent with the other reviews and can be checked against the PR text."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

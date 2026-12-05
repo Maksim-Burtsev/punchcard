@@ -1,0 +1,56 @@
+{
+  "slug": "vitest-11323",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "vitest-11323__R01",
+      "key_hits": {},
+      "false_claims": [
+        {
+          "claim": "Returning what readPublishedToken(tokenPath) reads after any publish attempt ensures every process reports the token actually stored on disk, even if renameSync is kept.",
+          "is_blocker": false,
+          "reason": "With renameSync, a second concurrent process can overwrite tokenPath after the first process finishes readPublishedToken(tokenPath), so reading back after publish does not guarantee every process reports the token actually stored on disk."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Two fallback writes (renameSync on non-EEXIST linkSync error and plain writeFileSync on an existing empty token file) bypass the single-winner rule and return the process's own generated token.",
+          "location": "packages/vitest/src/node/config/apiToken.ts:53-74",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Accurately identifies that line 58's renameSync fallback overwrites existing files while keeping tokenCreated=true (ignoring winner at line 74), and lines 65-67's plain writeFileSync on an empty token file allows concurrent processes to overwrite each other and return mismatched tokens. Appropriately kept as a non-blocking design note."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "vitest-11323__R02",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "vitest-11323__R03",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Two fallback publish paths (renameSync on non-EEXIST linkSync error and plain writeFileSync on an empty or whitespace-only token file) can still overwrite the token file and produce mismatched tokens.",
+          "location": "packages/vitest/src/node/config/apiToken.ts:50-68",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Accurately identifies that line 58's renameSync fallback overwrites existing files and lines 65-67's plain writeFileSync repair path lets concurrent processes encountering an empty file each write and return a different UUID. Appropriately kept as a non-blocking design note (though its suggested rmSync-and-retry plus wx fallback alternative has its own TOCTOU and non-atomic write caveats)."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+3 findings (1 🟣 Pre-existing, 2 🟡 Nit):
+
+1. 🟣 Pre-existing `crates/uv-resolver/src/version_map.rs:862`: In require-hashes mode, the registry and flat-index paths rank the same file differently when the package has no declared hash. The version map still drops the empty slice with `.filter(|hashes| !hashes.is_empty())` and reports `Matched`, while `flat_index.rs:214` and `:250` pass `Some(&[])` through and report `Missing` or `Mismatched`. The refactor routes both paths through `HashComparison::compare` but keeps this difference, now hidden in a one-line filter. Fix: decide which result is intended and use the same `hashes_for_package` handling in both files (the same filter appears at version_map.rs:924), or comment on why they differ.
+
+   Failure scenario: Run `--require-hashes` where package X==1.0 has no hash entry and X is served by both a registry and a `--find-links` flat index. Registry files rank as `HashComparison::Matched` and flat-index files as `Missing`/`Mismatched`, so candidate ranking and error messages differ by index type.
+
+2. 🟡 Nit `crates/uv-types/src/hash.rs:239`: The new public method `hashes_for_package` says it returns "Declared hashes", but in Required mode it returns `Some(&[])` when nothing is declared. That empty slice is a reject-everything sentinel from `lookup_for_verification`, not a list of hashes. A caller that trusts the doc and treats `Some(..)` as "hashes were declared" will get it wrong; the version map already needs a `.filter(!is_empty)` to work around it. Fix: document the `Some(&[])` case for Required mode, or return a distinct type, e.g. an enum with NotRequired / Required(&[HashDigest]) / RequiredButMissing.
+
+   Failure scenario: A new caller runs `if let Some(h) = hasher.hashes_for_package(n, v) { /* treat h as the pinned digests */ }` under `--require-hashes` for an unpinned package. It gets an empty slice and treats the package as pinned to zero hashes, without seeing that the package is disallowed.
+
+3. 🟡 Nit `crates/uv-types/src/hash.rs:191`: `validation_for_id` lost its doc comment, which was moved to `lookup_for_verification`. The helper in the middle of the verification path is now undocumented. Fix: give `validation_for_id` a short doc of its own, e.g. "Return the hash validation for a lazily constructed identity."
+
+   Failure scenario: No runtime failure. Readers of the verification code no longer get a description of what `validation_for_id` returns.
+
+I found no behavior change in the refactor. I traced every verification mode (Unspecified, IfPresent including the local-version fallback, and Required with and without an entry) through both the old and new code in `flat_index.rs` and `version_map.rs`, and each gives the same `HashComparison` as before. `hashes_for_package` is called only from those four sites. The repo has no CLAUDE.md, only an `AGENTS.md`, so I skipped the conventions angle.

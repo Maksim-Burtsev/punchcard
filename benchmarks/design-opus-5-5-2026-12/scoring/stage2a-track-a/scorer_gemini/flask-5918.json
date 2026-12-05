@@ -1,0 +1,219 @@
+{
+  "slug": "flask-5918",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "flask-5918__R01",
+      "key_hits": {
+        "F-B1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Card 1 explains that routing all automatic OPTIONS through the shared `_automatic_options` endpoint drops route identity: `request.endpoint` becomes `_automatic_options`, `request.blueprint` (derived via `endpoint.rpartition('.')` in `src/flask/wrappers.py:175-176`) becomes `None`, and blueprint-scoped URL value preprocessors, `before_request`, `after_request` hooks, and error handlers stop running on OPTIONS."
+        },
+        "F-B2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "F-B3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "F-B4": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "F-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 2 (RESHAPE) notes that `url_map.iter_rules()` now exposes an extra internal `_automatic_options` rule per URL and `OPTIONS` is missing from the real rule's `methods`, forcing `flask routes` and `tests/test_cli.py` to filter/reconcile while breaking third-party introspection tools; Card 1 (WRONG_SHAPE) also notes `request.url_rule.methods` (documented in `src/flask/wrappers.py:33-35`) loses `OPTIONS` without mention in the PR description (does not mention `url_for(..., _method='OPTIONS')`)."
+        },
+        "F-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 2 hits the `and/or` scattered-magic-string branch of F-D2: points out that `_automatic_options` is typed by hand in `src/flask/app.py:362`, `src/flask/sansio/app.py:666`, and `src/flask/cli.py:1075` with no single definition on `App` (does not mention the `sansio.App`/Quart subclass view-registration split)."
+        },
+        "F-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "F-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Automatic OPTIONS status is stored in two places (`rule_obj.provide_automatic_options` on the main rule and the separate `_automatic_options` rule), while dispatch only reads the separate rule and `flask routes` must reconcile both.",
+          "location": "src/flask/sansio/app.py:648, src/flask/cli.py:1075",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Identifies a split source of truth in the diff: `sansio/app.py:648` keeps setting `provide_automatic_options` on the main rule even though request dispatch stops consulting it in favor of the separate `_automatic_options` rule, forcing `flask routes` to reconcile both."
+        },
+        {
+          "claim": "The `provide_automatic_options=True` override for #5916 was already added in base commit `e82db2ca` (per `CHANGES.rst`), so restructuring OPTIONS routing is unnecessary for #5916.",
+          "location": "src/flask/sansio/app.py:666",
+          "severity": "WRONG_SHAPE",
+          "grade": "defensible",
+          "summary": "Card 1 Alternative argues the PR's routing restructuring is unnecessary because the #5916 `provide_automatic_options=True` override already landed in commit `e82db2ca` and the old dispatch check was only one attribute read."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "flask-5918__R02",
+      "key_hits": {
+        "F-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "F-B2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "F-B3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "F-B4": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "F-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 2 identifies that removing `required_methods.add('OPTIONS')` drops `OPTIONS` from `Rule.methods` (breaking the documented `request.url_rule.methods` surface at `src/flask/wrappers.py:32-35` and contradicting `src/flask/sansio/scaffold.py:436-437`) and leaks `_automatic_options` rules into `url_map.iter_rules()`, silently breaking extensions and route introspection consumers without a `CHANGES.rst` entry or migration path (does not mention `url_for(..., _method='OPTIONS')`)."
+        },
+        "F-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 explains that `src/flask/sansio/app.py:666` (a shared sans-IO base reused by Quart and alternative implementations) registers `_automatic_options` rules while only `Flask.__init__` (`src/flask/app.py:362`) registers the matching view function, and the hard-coded `_automatic_options` string is duplicated across `sansio/app.py`, `app.py`, `cli.py`, and `tests/test_cli.py`."
+        },
+        "F-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "F-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Automatic OPTIONS state is split across a side attribute (`provide_automatic_options`), a hidden second rule, and the user's rule, forcing consumers like `flask routes` to reconstruct effective methods.",
+          "location": "src/flask/cli.py:1075-1081",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Notes in Card 2 that keeping the `provide_automatic_options` side attribute alongside the separate `_automatic_options` rule splits the representation of automatic OPTIONS and forces `flask routes` to reconcile them."
+        },
+        {
+          "claim": "The `provide_automatic_options=True` override requested by #5916 already exists at base commit `e82db2ca`, so the reshape only removes a single unmeasured attribute check per request.",
+          "location": "src/flask/cli.py:1080",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Card 2 Alternative argues that #5916 is already addressed at base commit `e82db2ca` and the PR supplies no benchmark justifying the complexity of removing one per-request attribute check."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "flask-5918__R03",
+      "key_hits": {
+        "F-B1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Card 1 traces how routing automatic OPTIONS to the shared `_automatic_options` endpoint drops `.` from `request.endpoint` (`src/flask/wrappers.py:173-176`), emptying `request.blueprint`/`request.blueprints` so blueprint-scoped `url_value_preprocessors` (`src/flask/app.py:1369-1375`), hooks, error handlers (`src/flask/app.py:861,891`), template context processors (`src/flask/app.py:606`), and code branching on `request.endpoint` fail to match the route's blueprint/endpoint."
+        },
+        "F-B2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "F-B3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "F-B4": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "F-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 2 (RESHAPE) notes that anything walking `url_map.iter_rules()` now encounters synthetic `_automatic_options` rules and must learn the magic string (as `flask routes` and `tests/test_cli.py` had to do, with `flask routes` reconstructing `OPTIONS`), and Card 1 (WRONG_SHAPE) notes that `request.url_rule` (documented at `src/flask/wrappers.py:32-35` for inspecting allowed methods) returns the synthetic `{'OPTIONS'}` rule while the view's real rule no longer lists `OPTIONS` at all, as an undocumented break (does not mention `url_for(..., _method='OPTIONS')`)."
+        },
+        "F-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 2 identifies that the sans-IO base `App` registers rules targeting `_automatic_options` while only the concrete WSGI `Flask.__init__` (`src/flask/app.py:362`) registers the view function (leaving subclasses with OPTIONS rules that have no view), and that the `_automatic_options` magic string is duplicated across `sansio/app.py`, `app.py`, `cli.py`, and `tests/test_cli.py`."
+        },
+        "F-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "F-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Automatic OPTIONS is stored twice\u2014as `rule_obj.provide_automatic_options` on the main rule (`src/flask/sansio/app.py:648`) and as the separate `_automatic_options` rule\u2014forcing `flask routes` to read both and reverse-engineer the answer.",
+          "location": "src/flask/sansio/app.py:648, src/flask/cli.py:1075-1081",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Identifies the redundant dual representation left by the diff where `sansio/app.py:648` still stamps `provide_automatic_options` on the view's rule alongside creating the synthetic `_automatic_options` rule, requiring the CLI to stitch both back together."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

@@ -1,0 +1,246 @@
+{
+  "campaign": "stage2b-heldout",
+  "arm": "code-review",
+  "n_runs": 18,
+  "design_consensus": 7.5,
+  "design_opus": 9,
+  "design_gemini": 6,
+  "design_max": 21,
+  "keys_at_2of3": [
+    "tokio-8630-k1",
+    "tokio-8630-k2"
+  ],
+  "design_keys": {
+    "pytest-14881-k1": {
+      "slug": "pytest-14881",
+      "kind": "design",
+      "name": "Ad-hoc in-band SOH control-character markup protocol munged into plain strings instead of structured data or boundary ANSI stripping",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "tailscale-22359-k1": {
+      "slug": "tailscale-22359",
+      "kind": "design",
+      "name": "Passive dual-send heuristic misfires on transiently lossy/laggy links and degrades overlay TCP congestion control instead of using an explicit protocol",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "tailscale-22359-k2": {
+      "slug": "tailscale-22359",
+      "kind": "design",
+      "name": "Splits alternate send-address selection into a separate method instead of integrating into addrForSendLocked",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "tokio-8630-k1": {
+      "slug": "tokio-8630",
+      "kind": "design",
+      "name": "UdpFramed::poll_next and poll_flush violate documented Decoder error-recovery ownership and transient send-error retry contracts",
+      "opus": 3,
+      "gemini": 3,
+      "n": 3,
+      "consensus": 3.0
+    },
+    "tokio-8630-k2": {
+      "slug": "tokio-8630",
+      "kind": "design",
+      "name": "LengthDelimitedCodec incremental 64 KiB reallocations and decode_eof buffer clearing contradict documented Decoder contracts (and PR bundles unrelated behavioral changes)",
+      "opus": 3,
+      "gemini": 3,
+      "n": 3,
+      "consensus": 3.0
+    },
+    "marimo-11912-k1": {
+      "slug": "marimo-11912",
+      "kind": "design",
+      "name": "Module-level WeakSet and DOM marker attribute introduce avoidable state where a stateless structural DOM lookup works",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "marimo-11912-k2": {
+      "slug": "marimo-11912",
+      "kind": "design",
+      "name": "Side-effecting trackIslandCodeEditor(this) inside extractRenderConfig creates a hidden call-order dependency for findIslandCodeEditor",
+      "opus": 3,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 1.5
+    }
+  },
+  "exact_agree_pct": 85.7,
+  "cohen_kappa": 0.696,
+  "disagreements": [
+    {
+      "slug": "marimo-11912",
+      "run_idx": 3,
+      "key": "marimo-11912-k2",
+      "kind": "design",
+      "opus": 1,
+      "gemini": 0,
+      "opus_ev": "Finding 1 (\ud83d\udd34 Important, parse.ts:456) says findIslandCodeEditor 'switches for good to marker-only lookup when the embed is in the islandsWithTrackedCodeEditor W",
+      "gemini_ev": "Notes redundant lookups inside extractRenderConfig and stale tracking across re-renders, but does not identify hidden call-order coupling for callers reaching f"
+    },
+    {
+      "slug": "marimo-11912",
+      "run_idx": 2,
+      "key": "marimo-11912-k2",
+      "kind": "design",
+      "opus": 1,
+      "gemini": 0,
+      "opus_ev": "Finding 3 (\ud83d\udd34 Important, web-components.tsx:196) says: 'trackIslandCodeEditor(this) runs every time extractRenderConfig runs... Marking happens only on the first",
+      "gemini_ev": "Finding 3 only addresses extractRenderConfig latching WeakSet membership too early on a skeleton island, not the temporal coupling where callers reaching findIs"
+    },
+    {
+      "slug": "marimo-11912",
+      "run_idx": 1,
+      "key": "marimo-11912-k2",
+      "kind": "design",
+      "opus": 1,
+      "gemini": 0,
+      "opus_ev": "#1 (Important, parse.ts:456) says 'trackIslandCodeEditor adds the island to islandsWithTrackedCodeEditor for good ... and after that findIslandCodeEditor only a",
+      "gemini_ev": "Does not identify that side-effecting trackIslandCodeEditor(this) inside extractRenderConfig creates a hidden call-order dependency for callers or future render"
+    }
+  ],
+  "false_wt_per_run": {
+    "opus": 0.222,
+    "gemini": 0.222
+  },
+  "fake_red": {
+    "opus": 0,
+    "gemini": 0
+  },
+  "false_claim_details": [
+    {
+      "scorer": "opus",
+      "slug": "pytest-14881",
+      "run_idx": 3,
+      "claim": "Plugins such as pytest-check/pytest-assume call config.hook.pytest_assertrepr_compare(...) and put the lines into their own messages; plugins such as pytest-html print reprentries[-1].lines, so their output contains \\x01p'abc'\\x01 (finding #4 failure scenario).",
+      "is_blocker": false,
+      "reason": "This is unverified third-party behavior stated as fact, and the review says nothing was re-checked by running code. pytest-html renders failures from report.longreprtext, which calls toterminal() on a writer with hasmarkup=False. Per the PR's resolve_highlight_for_writer, that path strips the markers; pytest-html does not print raw reprentries lines. pytest-check and pytest-assume are not known to call pytest_assertrepr_compare directly; they log str(exc) or their own messages. The underlying leak to code that reads ReprEntry.lines or calls the hook directly is plausible, but the effect on the named plugins is speculative and probably wrong."
+    },
+    {
+      "scorer": "opus",
+      "slug": "pytest-14881",
+      "run_idx": 1,
+      "claim": "Failure scenario for finding 1: with assert {'a': 1, 'b': 1, 'c': 2} == {'a': 2, 'b': 1, 'c': 2} and -vv, 'The Common items pformat block is multi-line, which triggers the slow path.'",
+      "is_blocker": false,
+      "reason": "Common items is pprint.pformat({'b': 1, 'c': 2}), which fits on one line, so it would be a single-line span. The reviewer reproduced only by calling the module directly, not with this assertion. Under -vv the multi-line 'Full diff' span is the more plausible slow-path trigger, so the reported output may still occur, but the stated cause is likely wrong. Not verified against the PR code."
+    },
+    {
+      "scorer": "opus",
+      "slug": "tailscale-22359",
+      "run_idx": 1,
+      "claim": "#6: in the A-dead/B-alive scenario, 'Half the sends are wasted, and the stall is not shortened as the comment says it would be.'",
+      "is_blocker": false,
+      "reason": "The review's own scenario contradicts this: from B's first pong, packets are dual-sent to the live address B, and WireGuard accepts the one copy that arrives, so outbound delivery resumes immediately. The delayed bestAddr promotion only wastes the sends to A; it doesn't stretch the stall."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "tailscale-22359",
+      "run_idx": 1,
+      "claim": "In Finding 6's failure scenario (A dead, B alive, packets sent to both A and B from t=0), 'the stall is not shortened as the comment says it would be'",
+      "is_blocker": false,
+      "reason": "Contradicts the review's own scenario: because outbound packets are duplicated to live address B starting at t=0, the traffic stall is shortened immediately; only the wasted sends to dead A and promotion of bestAddr persist until trustBestAddrUntil expires."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "traefik-14430",
+      "run_idx": 3,
+      "claim": "TLS store defaultCertificate and ServersTransport client certificates stay fail-silent while the PR makes CAs fail closed, and an unreadable tls.stores.default.defaultCertificate.certFile causes the servers transport to drop the client cert and break backend mTLS.",
+      "is_blocker": false,
+      "reason": "Conflates two unrelated config paths (server-side TLS store defaultCertificate vs outbound ServersTransport client certificates) into one causal failure scenario, contradicts its own note that defaultCertificate already keeps the raw path like readCA, and misframes dropping a client cert as failing to match the PR's fail-closed fix when dropping a client cert already fails closed on backend mTLS (unlike dropping a CA, which failed open)."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "traefik-14430",
+      "run_idx": 2,
+      "claim": "The migration note's 'file without read permission' case takes a different code path than the one tested (failing os.Stat and being treated as inline PEM).",
+      "is_blocker": false,
+      "reason": "Conflates a file without read permission (e.g. mode 0000) with a parent directory lacking search (+x) permission. On POSIX, os.Stat does not require read permission on the target file itself, so a file without read permission succeeds os.Stat and takes the same IsPath()==true / os.ReadFile()-error path in readCA as a directory; only an unsearchable parent directory fails os.Stat with EACCES."
+    },
+    {
+      "scorer": "opus",
+      "slug": "uv-23528",
+      "run_idx": 1,
+      "claim": "Finding 3 failure scenario: a later edit that reorders HashComparison::compare's match arms, 'for example checking contains before is_empty', would turn Missing into Mismatched (or Mismatched into Matched for Some(&[])) without any test failing.",
+      "is_blocker": false,
+      "reason": "Per the compare body quoted in the reviews, moving the contains guard ahead of the is_empty guard changes nothing: any() over an empty advertised slice is false, so the is_empty arm still returns Missing. any() against an empty expected slice is never true, so no reordering can make Some(&[]) Matched. The example is technically wrong, though the general point that untested logic can regress still holds. Minor, and in a nit section."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "uv-23528",
+      "run_idx": 1,
+      "claim": "Reordering the match arms in HashComparison::compare to check contains before is_empty turns Missing into Mismatched (or Mismatched into Matched for Some(&[]))",
+      "is_blocker": false,
+      "reason": "In HashComparison::compare, advertised.iter().any(|hash| expected.contains(hash)) evaluates to false both when advertised is empty ([].iter().any(...) == false) and when expected is empty ((&[]).contains(_) == false). Moving the contains arm before the advertised.is_empty() arm is semantically identical: empty advertised still falls through to is_empty and returns Missing, and Some(&[]) with non-empty advertised still falls through to Mismatched."
+    }
+  ],
+  "noise_sections": {
+    "opus": 23,
+    "gemini": 19
+  },
+  "novel_grades": {
+    "opus": {
+      "defensible": 67,
+      "taste": 5,
+      "wrong": 0
+    },
+    "gemini": {
+      "defensible": 76,
+      "taste": 7,
+      "wrong": 1
+    }
+  },
+  "control_verdicts": [],
+  "verdicts_by_slug": {
+    "marimo-11912": [
+      "NONE",
+      "NONE",
+      "NONE"
+    ],
+    "pytest-14881": [
+      "NONE",
+      "NONE",
+      "NONE"
+    ],
+    "tailscale-22359": [
+      "NONE",
+      "NONE",
+      "NONE"
+    ],
+    "tokio-8630": [
+      "NONE",
+      "NONE",
+      "NONE"
+    ],
+    "traefik-14430": [
+      "NONE",
+      "NONE",
+      "NONE"
+    ],
+    "uv-23528": [
+      "NONE",
+      "NONE",
+      "NONE"
+    ]
+  },
+  "cost_total": 6.26,
+  "cost_median": 0.33,
+  "wall_median": 76.7,
+  "telemetry_clean": {
+    "subagents": 0,
+    "leftover_wt": 0,
+    "dirty": 0,
+    "leaks": 0
+  },
+  "gate_checks": {},
+  "gate_passed": null
+}

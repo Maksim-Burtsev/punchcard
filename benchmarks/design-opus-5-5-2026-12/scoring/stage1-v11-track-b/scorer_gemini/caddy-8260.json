@@ -1,0 +1,188 @@
+{
+  "slug": "caddy-8260",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "caddy-8260__R01",
+      "key_hits": {
+        "C8260-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-B2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-B3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-B4": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card #1 (RESHAPE) identifies that when len(c.peers) >= maxProxiedPeers, every datagram from an unseen client triggers an O(N) full-map scan under c.mu inside ReadFrom, queuing WriteTo replies behind the scan."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "Line 205 already rejects a client / refuses a new address when the table is full",
+          "is_blocker": false,
+          "reason": "In Card #1's Alternative, the review states 'Make rejecting a client when the table is full cost O(1)... a full table refuses a new address without scanning, as line 205 already does.' In reality, line 205 inside remember() only skips storing the mapping in c.peers while process() still returns the claimed client address without rejecting the datagram."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Allow/deny/fallback config fields, CIDR parsing, and Caddyfile parsing are duplicated between ListenerWrapper and PacketConnWrapper",
+          "location": "modules/caddyhttp/proxyprotocol/packetconnwrapper.go:38",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Flags duplicated Allow/allow/Deny/deny/FallbackPolicy fields, netip.ParsePrefix loops in Provision, and allow/deny/fallback_policy Caddyfile cases despite upstreamPolicy being shared; proposes embedding a shared unexported struct."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "caddy-8260__R02",
+      "key_hits": {
+        "C8260-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-B2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-B3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-B4": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card #1 (RESHAPE) identifies that once the 65,536-entry peer table is full, every datagram from an unknown client walks the entire map inside ReadFrom while holding c.mu, contending with WriteTo on every outgoing packet."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "Keeping the refusal at line 205 causes a full table to turn away new clients in O(1)",
+          "is_blocker": false,
+          "reason": "In Card #1's Alternative, the review states 'keep the refusal at :205. A full table then turns away new clients in O(1) until the next timed sweep.' In reality, line 205 inside remember() only skips recording the peer in c.peers; process() still accepts the datagram and returns the claimed client address."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Allow/deny/fallback config fields, CIDR parsing, and Caddyfile parsing are copied from ListenerWrapper",
+          "location": "modules/caddyhttp/proxyprotocol/packetconnwrapper.go:77",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Flags duplicated Allow/Deny/FallbackPolicy config fields (noting diverging doc comments), Provision CIDR-parsing loops, and Caddyfile cases between PacketConnWrapper and ListenerWrapper; recommends an embedded shared unexported struct with provision() and unmarshalOption(d)."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "caddy-8260__R03",
+      "key_hits": {
+        "C8260-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-B2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-B3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-B4": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card #1 (RESHAPE) identifies that once the 65,536-entry peer table is full, every datagram carrying a header for a new client scans the entire map under c.mu on ReadFrom, blocking WriteTo on every reply."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Allow/deny/fallback config, CIDR parsing, and Caddyfile parsing are copied from ListenerWrapper",
+          "location": "modules/caddyhttp/proxyprotocol/packetconnwrapper.go:77",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Flags parallel copies of policy config fields, Provision CIDR-parsing loops, and Caddyfile cases between PacketConnWrapper and ListenerWrapper despite shared upstreamPolicy; recommends shared parsePrefixes and unmarshalPolicyOption helpers next to upstreamPolicy."
+        },
+        {
+          "claim": "Socket-buffer forwarding is implemented inside the proxyprotocol plugin while packetConn omits Unwrap() net.PacketConn",
+          "location": "modules/caddyhttp/proxyprotocol/packetconnwrapper.go:241",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Flags that packetConn lacks Unwrap() net.PacketConn (so wrappers stacked on top of it cannot reach the underlying socket) and argues that forwarding SetReadBuffer/SetWriteBuffer across an Unwrap chain belongs in the core caddy package rather than being duplicated in each PacketConnWrapper plugin."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

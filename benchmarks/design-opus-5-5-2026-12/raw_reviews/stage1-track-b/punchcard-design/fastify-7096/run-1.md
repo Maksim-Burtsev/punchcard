@@ -1,0 +1,11 @@
+## 🟢 Right shape.
+
+You can merge this as it is from a design standpoint. Next, run `/punchcard` to check runtime behaviour.
+
+- [x] **Matching is still done in the right place.** Fastify doesn't build its own matcher. It calls the router library's own `compile()` once, in the `preReady` hook (`fastify.js:386-389`). That's the same hook that already turns on `router.closeRoutes()` at shutdown (`fastify.js:393`), so the new lifecycle step goes where similar steps already live.
+- [x] **The default is set in one place.** The `false` default is defined once in `build/build-validation.js:43`. The schema reads it from there (`build/build-validation.js:106`), and so does `buildRouterOptions` (`lib/route.js:685`). The option is left out of the top-level `routerKeys` fallback on purpose (`lib/route.js:684`), so the new knob doesn't get a deprecated top-level alias.
+- [x] **The request path reads the live router, not a copy.** `routing` now calls `router.lookup` on each request (`lib/route.js:115`) instead of keeping a bound copy that `compile()` would leave out of date. The 404 router already worked this way: `fourOhFour.router.lookup(req, res)` is called per request (`fastify.js:648`), and its `defaultRoute` is swapped in place by `arrange404` (`lib/four-oh-four.js:49`). So compiling it doesn't break the existing per-instance swap.
+- [x] **The new code is small and earns its place.** The only added abstraction is the one-line `compileRoutes` method on the routing facade (`lib/route.js:116`). It sits alongside the facade's other methods (`closeRoutes`, `printRoutes`), and nothing else was added: no new wrapper, cache or state.
+- [x] **The speed-up claim is measured.** The option is off by default. The description includes a whole-request HTTP benchmark on a 60-route app (+2.7%) next to the lookup-only numbers, and the caching work itself lives in the router library, not in Fastify. That's enough evidence for an opt-in public option.
+
+Caveat: `node_modules` isn't installed in this checkout, so I couldn't read find-my-way 9.10's code. Two claims are taken from the PR description: that `compile()` replaces `lookup` on the router instance, and that it recompiles lazily when routes are added later. I didn't check them.

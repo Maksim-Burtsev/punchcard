@@ -1,0 +1,116 @@
+{
+  "slug": "pydantic-13530",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 1.0782,
+  "scores": [
+    {
+      "blind_id": "pydantic-13530__R01",
+      "key_hits": {
+        "P13530-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card 1 says the cache 'is dropped at the end of each build, so it only shares nodes inside a single model' and contrasts it with process-wide leaf statics. It then concludes 'Wrappers cannot use that route', and its alternative requires 'one Arc node per build, and nothing kept beyond finish()'. The review uses the per-build scope only to explain why real-world gain is missing (that is D2). It never argues that a per-build cache for two node kinds sits at the wrong layer, and it never points to cross-model or general schema->validator reuse (PrebuiltValidator or a global cache)."
+        },
+        "P13530-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 (definitions.rs:165) says 'Every schema build now carries a second lookup table, keyed by object address' and quotes shared_nodes: AHashMap<SharedNodeKey, T> added to DefinitionsBuilder. It says every builder that opts in must keep its key in sync 'forever'. It notes the gain appears only in the synthetic 2000x20 Optional[str] = None case, while google-genai reports 'no measurable change'. Its alternative is to measure a real workload and 'If no such workload shows a gain, drop the mechanism', or at least drop the serializer half."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The share key is a hand-packed u32 bit field that copies WithDefaultValidator's behavior fields. It sits beside the struct instead of being derived from it, and the DefaultType -> (object, kind) encoding is repeated verbatim in the serializer. If someone adds a field that changes behavior and forgets the matching bit, different fields will silently share one validator.",
+          "location": "pydantic-core/src/validators/with_default.rs:149 (also serializers/type_serializers/with_default.rs:37-41)",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "The identity cache's key can drift out of step with the struct. Nothing ties the key to the struct, so neither the compiler nor someone reviewing the struct will catch a missing field. This is a real maintainability and correctness risk. The proposed fix is sound: a typed derive(Hash, Eq) params struct stored on the node, plus one DefaultType identity method. The 'written twice' point is weaker, because the two copies key separate validator and serializer caches."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "pydantic-13530__R02",
+      "key_hits": {
+        "P13530-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The verdict states the opposite: 'The cache is in the right place: it lives on the builder, only lasts for one build, and has no global state.' Card 2 stays a note 'because the cache only lives for one build and is cheap to delete'. The review makes no wrong-layer argument and never mentions cross-model or general schema->validator reuse."
+        },
+        "P13530-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 2 (definitions.rs:165) says the only measured gain is synthetic (-21% RSS on 2000 models x 20 Optional[str] = None fields), while google-genai shows 'no measurable change'. It says the new shared_nodes map is 'keyed by Arc address' and that 'The cost is identity coupling: correctness depends on the reasoning about address reuse, and the payoff depends on which leaf builders happen to return singletons'. It asks for a second real workload and says to drop the serializer half if that also shows nothing."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "The cache is in the right place: it lives on the builder, only lasts for one build, and has no global state.",
+          "is_blocker": false,
+          "reason": "This is an unhedged design verdict that directly contradicts pre-registered key P13530-D1, which holds that per-build, pointer-keyed memoization of two node kinds is the wrong layer compared with cross-model or general schema->validator reuse. The descriptive parts (lives on the builder, lasts one build, no global state) are accurate. The 'right place' conclusion is the wrong part, and the verdict states it as settled fact."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "The sharing key is a hand-copied, bit-packed list of WithDefaultValidator's fields that is not tied to the struct. A field added later and left out of the key still compiles, and one field's validation silently picks up another field's settings. The DefaultType encoding is duplicated in the serializer.",
+          "location": "pydantic-core/src/validators/with_default.rs:149",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Same key-drift risk as above. It proposes a share_key(&self) that destructures every field, so a new field is a compile error until someone decides whether it belongs in the key. It also proposes typed key fields instead of shifted bits, and one DefaultType::share_key() used by both the validator and the serializer. The concern is sound. Saying the two copies 'have to stay in sync' overstates it, because they key separate caches."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "pydantic-13530__R03",
+      "key_hits": {
+        "P13530-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The verdict says 'Keep the build-scoped sharing', and card 1's alternative keeps 'Sharing within a build ... as they are'. The review never says that per-build caching of two node kinds is the wrong layer compared with cross-model or general schema->validator reuse."
+        },
+        "P13530-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Partial only. Card 1 notes that google-genai shows 'no measurable change' and that the 21% saving is synthetic, so 'a recurring maintenance hazard is being taken on' for a narrow gain. But the hazard it weighs is drift in the bit-flag key, not the raw pointer-address map or the Arc/PyObject lifetime coupling added to DefinitionsBuilder. It explicitly keeps the address identity keys ('key on (inner ptr, default ptr, params)', and the 'cache holds strong refs' rule for address keys stays as is) and keeps the sharing. So it never flags the address-keyed caching itself as unwarranted."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "If the enum gains a variant, or takes_data moves to another bit, one copy changes and the other keeps encoding the old layout without any error.",
+          "is_blocker": false,
+          "reason": "Wrong for the new-variant case. Both quoted matches on DefaultType are exhaustive with no wildcard arm, so adding a variant is a compile error in both copies. The bit-layout case is literally true but does no harm across copies: the validator and serializer encodings key separate DefinitionsBuilder caches and are never compared with each other. The silent-divergence risk the card describes is overstated."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Correctness depends on the bit-packed flags listing every field that changes how a WithDefaultValidator behaves. A new field left out of the key still compiles, and nodes that behave differently then share one instance.",
+          "location": "pydantic-core/src/validators/with_default.rs:149",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Key-drift risk on the main schema-build path. It proposes either a derive(PartialEq, Eq, Hash) params struct stored in the node or a share_key(&self) that destructures every field. A legitimate design concern."
+        },
+        {
+          "claim": "The DefaultType -> (object, kind bits) encoding is copied verbatim into the serializer, so the two copies can silently diverge.",
+          "location": "pydantic-core/src/serializers/type_serializers/with_default.rs:37",
+          "severity": "DESIGN_NOTE",
+          "grade": "taste",
+          "summary": "Real but minor duplication of a 4-line match. The copies key independent validator and serializer caches, so a divergence cannot cause wrong sharing, and exhaustive matching catches new enum variants. This is a preference for extracting a method, not a design defect."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 1
+    }
+  ]
+}

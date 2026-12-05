@@ -1,0 +1,127 @@
+{
+  "slug": "zod-6461",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "zod-6461__R01",
+      "key_hits": {
+        "Z-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "Z-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "Z-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "Z-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "The merge rule matches the parser.",
+          "is_blocker": false,
+          "reason": "Stated as a checked architectural fact at HEAD based only on top-level additionalProperties closedness, but factually wrong: in foldObjects, recursive folding of overlapping nested properties pools unrelated members across union/intersection branches and emits a schema that accepts objects Zod's safeParse rejects (Z-B1)."
+        }
+      ],
+      "novel_claims": [],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "zod-6461__R02",
+      "key_hits": {
+        "Z-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "Z-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "Z-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "Z-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "Its cost has a fixed limit.",
+          "is_blocker": false,
+          "reason": "Stated as a verified check at HEAD based only on the seen-map scan and single-union distribution, but factually wrong: deeply chained .and() intersections trigger super-linear/cubic work in foldObjects / toJSONSchema (Z-D3)."
+        }
+      ],
+      "novel_claims": [],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "zod-6461__R03",
+      "key_hits": {
+        "Z-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "Z-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "Z-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "Z-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "The emitted schema follows the parser's rule.",
+          "is_blocker": false,
+          "reason": "Stated as a verified architectural fact based only on top-level additionalProperties closedness, but factually wrong: recursive folding of overlapping nested properties in foldObjects pools unrelated members and causes toJSONSchema to emit a schema that accepts objects Zod's safeParse rejects (Z-B1)."
+        }
+      ],
+      "novel_claims": [],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

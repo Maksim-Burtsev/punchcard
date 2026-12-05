@@ -1,0 +1,71 @@
+{
+  "slug": "vitest-11440",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "vitest-11440__R01",
+      "key_hits": {
+        "V11440-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Card 1 (packages/vitest/src/node/watcher.ts:203,236) identifies that handleFileChanged in Vitest's generic watcher silently drops valid stylesheet dependency edges for every user/project to work around Tailwind's broad scanning, making invalidation lossy instead of fixing the fault and breaking tests that read stylesheet output, browser-mode style/screenshot tests, and PostCSS/Sass setups that pull in JS/TS files."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Cross-project leakage in skipStylesheets via projects.some(...) lets an importer in one project suppress stylesheet dependency traversal in another independent project.",
+          "location": "packages/vitest/src/node/watcher.ts:203-211",
+          "severity": "WRONG_SHAPE",
+          "grade": "defensible",
+          "summary": "Points out that computing skipStylesheets across all projects via projects.some(...) causes a JS importer in project 'unit' to suppress following a stylesheet dependency edge in project 'styled' (which the PR's second e2e test locks in), arguing any such decision should be scoped per project using only that project's own moduleGraph."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "vitest-11440__R02",
+      "key_hits": {
+        "V11440-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Gives a 'Right shape' verdict and argues the opposite of V11440-D1: claims the watcher's rerun policy is the right layer for this rule, frames the isCSSRequest predicate as file-type-based rather than a Tailwind workaround, and explicitly dismisses the lost stylesheet invalidation trade-off as not a finding."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "vitest-11440__R03",
+      "key_hits": {
+        "V11440-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Card 1 (packages/vitest/src/node/watcher.ts:201-211,236) identifies that the change puts a Tailwind-specific workaround into Vitest's generic watcher and discards valid stylesheet dependency edges for every project and CSS pipeline based on file extension/graph shape, breaking the documented watch contract and silently skipping affected tests (especially in browser mode where resolved.css = true renders real CSS)."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Cross-project coupling in skipStylesheets via projects.some(...) allows an import in one project to disable stylesheet edge invalidation in another project.",
+          "location": "packages/vitest/src/node/watcher.ts:203-211",
+          "severity": "WRONG_SHAPE",
+          "grade": "defensible",
+          "summary": "Highlights that computing skipStylesheets with projects.some(...) across all projects and environments means the 'unit' project importing math.ts prevents the 'styled' project from rerunning example.test.ts, arguing any opt-in behavior must be decided per project and environment."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

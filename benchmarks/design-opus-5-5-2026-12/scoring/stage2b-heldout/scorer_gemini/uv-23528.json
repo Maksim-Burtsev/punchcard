@@ -1,0 +1,150 @@
+{
+  "slug": "uv-23528",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "uv-23528__R01",
+      "key_hits": {},
+      "false_claims": [
+        {
+          "claim": "Reordering the match arms in HashComparison::compare to check contains before is_empty turns Missing into Mismatched (or Mismatched into Matched for Some(&[]))",
+          "is_blocker": false,
+          "reason": "In HashComparison::compare, advertised.iter().any(|hash| expected.contains(hash)) evaluates to false both when advertised is empty ([].iter().any(...) == false) and when expected is empty ((&[]).contains(_) == false). Moving the contains arm before the advertised.is_empty() arm is semantically identical: empty advertised still falls through to is_empty and returns Missing, and Some(&[]) with non-empty advertised still falls through to Mismatched."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Pre-existing inconsistency in Required mode where unpinned packages rank as Matched from registries (version_map.rs filters empty slices) vs Missing/Mismatched from flat indexes (flat_index.rs passes Some(&[]) through)",
+          "location": "crates/uv-resolver/src/version_map.rs:862",
+          "severity": "Pre-existing",
+          "grade": "defensible",
+          "summary": "Accurately notes that version_map.rs filters empty slices while flat_index.rs does not, preserving a pre-existing source-dependent ranking split across two now-parallel HashComparison::compare call sites."
+        },
+        {
+          "claim": "Public hashes_for_package doc says 'Declared hashes' but returns Some(&[]) as a required-but-undeclared sentinel in Required mode, requiring callers to know and decode the sentinel or replace it with an explicit enum",
+          "location": "crates/uv-types/src/hash.rs:239",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Legitimate API contract concern: overloading Option<&[HashDigest]> with Some(&[]) as a reject-all sentinel is undocumented on hashes_for_package and already forces caller-side filtering in version_map.rs."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 2
+    },
+    {
+      "blind_id": "uv-23528__R02",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Resolver ranking (HashComparison::compare) re-implements the registry Any hash-matching rule outside ArchiveHashPolicy::matches via a new public raw-slice hashes_for_package API",
+          "location": "crates/uv-resolver/src/prioritized_distribution.rs:420",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Sound architectural critique: duplicating the Any matching check across uv-resolver and uv-distribution-types and adding a public raw-slice API splits a security-relevant rule, though escalating to RESHAPE before merge is strict for a behavior-preserving refactor."
+        },
+        {
+          "claim": "hashes_for_package leaks the Some(&[]) required-but-undeclared sentinel across the public API so call sites decode it in two different ways",
+          "location": "crates/uv-types/src/hash.rs:240",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Well-grounded interface design critique showing that Some(&[]) crosses the public HashStrategy API and forces version_map.rs to reinterpret it via .filter(!is_empty) while flat_index.rs passes it through."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "uv-23528__R03",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "HashComparison::compare copies the Any hash-matching rule into uv-resolver and introduces public HashStrategy::hashes_for_package (leaving callers to filter empty slices) instead of taking ArchiveHashPolicy and calling ArchiveHashPolicy::matches",
+          "location": "crates/uv-resolver/src/prioritized_distribution.rs:424",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Solid single-source-of-truth design argument covering both the duplicated Any matching logic and the raw-slice hashes_for_package API with caller-side .filter(!is_empty), though RESHAPE before merge is strict on a clean refactor."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "uv-23528__R04",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Pre-existing inconsistency in Required mode where version_map.rs drops Some(&[]) with .filter(!is_empty) to report Matched while flat_index.rs passes Some(&[]) through to report Missing/Mismatched",
+          "location": "crates/uv-resolver/src/version_map.rs:862",
+          "severity": "Pre-existing",
+          "grade": "defensible",
+          "summary": "Accurately identifies the preserved source-dependent divergence between version_map.rs and flat_index.rs when no hashes are declared under --require-hashes, and appropriately marks it pre-existing."
+        },
+        {
+          "claim": "Public hashes_for_package doc says 'Declared hashes' while returning a Some(&[]) reject-everything sentinel in Required mode; should document the sentinel or return a 3-variant enum",
+          "location": "crates/uv-types/src/hash.rs:239",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Valid public API design concern about overloading Option<&[HashDigest]> with an undocumented empty-slice sentinel that version_map.rs must work around with .filter(!is_empty)."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 1
+    },
+    {
+      "blind_id": "uv-23528__R05",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Registry hash matching (Any rule and NameVersion->Any decision) now lives in both ArchiveHashPolicy::matches and HashComparison::compare",
+          "location": "crates/uv-resolver/src/prioritized_distribution.rs:424",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Well-grounded, accurately calibrated design note identifying the duplicated Any matching rule and proposing either passing ArchiveHashPolicy or delegating via ArchiveHashPolicy::Any(expected).matches(advertised)."
+        },
+        {
+          "claim": "HashStrategy::hashes_for_package exposes the Some(&[]) required-but-undeclared sentinel across the public API, which version_map.rs filters out while flat_index.rs passes through",
+          "location": "crates/uv-types/src/hash.rs:207",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Clear interface design critique accurately acknowledging the pre-existing split and suggesting a small 3-variant enum plus explicit handling for the version_map.rs exception."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "uv-23528__R06",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Registry ranking (version_map.rs) and flat-index ranking (flat_index.rs) handle an empty expected hash list (Some(&[])) inconsistently before calling HashComparison::compare",
+          "location": "crates/uv-resolver/src/version_map.rs:865,927; flat_index.rs:214,250",
+          "severity": "Pre-existing",
+          "grade": "defensible",
+          "summary": "Identifies a concrete cross-caller contract asymmetry made visible by the refactor: version_map.rs strips Some(&[]) to None via .filter(|hashes| !hashes.is_empty()) so HashComparison::compare returns Matched, whereas flat_index.rs passes Some(&[]) unfiltered and gets Missing/Mismatched. Appropriately marked as pre-existing rather than a regression, with a proportionate fix (unify behavior or document the reason)."
+        },
+        {
+          "claim": "Newly extracted shared helper HashComparison::compare lacks unit tests pinning its implicit empty-expected-slice non-match invariant",
+          "location": "crates/uv-resolver/src/prioritized_distribution.rs:420",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Points out that HashComparison::compare relies implicitly on Iterator::any over an empty slice returning false to preserve the previous explicit !required.is_empty() check for Some(&[]), and recommends targeted unit tests across its five branches to prevent a silent ranking regression under --require-hashes."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 0
+    }
+  ]
+}

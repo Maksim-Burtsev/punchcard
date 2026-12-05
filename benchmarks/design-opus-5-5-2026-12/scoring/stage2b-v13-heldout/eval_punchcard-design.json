@@ -1,0 +1,230 @@
+{
+  "campaign": "stage2b-v13-heldout",
+  "arm": "punchcard-design",
+  "n_runs": 18,
+  "design_consensus": 11.0,
+  "design_opus": 12,
+  "design_gemini": 10,
+  "design_max": 21,
+  "keys_at_2of3": [
+    "marimo-11912-k2",
+    "pytest-14881-k1",
+    "tailscale-22359-k2",
+    "tokio-8630-k2"
+  ],
+  "design_keys": {
+    "pytest-14881-k1": {
+      "slug": "pytest-14881",
+      "kind": "design",
+      "name": "Ad-hoc in-band SOH control-character markup protocol munged into plain strings instead of structured data or boundary ANSI stripping",
+      "opus": 3,
+      "gemini": 3,
+      "n": 3,
+      "consensus": 3.0
+    },
+    "tailscale-22359-k1": {
+      "slug": "tailscale-22359",
+      "kind": "design",
+      "name": "Passive dual-send heuristic misfires on transiently lossy/laggy links and degrades overlay TCP congestion control instead of using an explicit protocol",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "tailscale-22359-k2": {
+      "slug": "tailscale-22359",
+      "kind": "design",
+      "name": "Splits alternate send-address selection into a separate method instead of integrating into addrForSendLocked",
+      "opus": 3,
+      "gemini": 2,
+      "n": 3,
+      "consensus": 2.5
+    },
+    "tokio-8630-k1": {
+      "slug": "tokio-8630",
+      "kind": "design",
+      "name": "UdpFramed::poll_next and poll_flush violate documented Decoder error-recovery ownership and transient send-error retry contracts",
+      "opus": 1,
+      "gemini": 1,
+      "n": 3,
+      "consensus": 1.0
+    },
+    "tokio-8630-k2": {
+      "slug": "tokio-8630",
+      "kind": "design",
+      "name": "LengthDelimitedCodec incremental 64 KiB reallocations and decode_eof buffer clearing contradict documented Decoder contracts (and PR bundles unrelated behavioral changes)",
+      "opus": 3,
+      "gemini": 2,
+      "n": 3,
+      "consensus": 2.5
+    },
+    "marimo-11912-k1": {
+      "slug": "marimo-11912",
+      "kind": "design",
+      "name": "Module-level WeakSet and DOM marker attribute introduce avoidable state where a stateless structural DOM lookup works",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "marimo-11912-k2": {
+      "slug": "marimo-11912",
+      "kind": "design",
+      "name": "Side-effecting trackIslandCodeEditor(this) inside extractRenderConfig creates a hidden call-order dependency for findIslandCodeEditor",
+      "opus": 2,
+      "gemini": 2,
+      "n": 3,
+      "consensus": 2.0
+    }
+  },
+  "exact_agree_pct": 90.5,
+  "cohen_kappa": 0.811,
+  "disagreements": [
+    {
+      "slug": "tailscale-22359",
+      "run_idx": 2,
+      "key": "tailscale-22359-k2",
+      "kind": "design",
+      "opus": 1,
+      "gemini": 0,
+      "opus_ev": "Card 2 says the extra send skips the outbound IPv4/IPv6 metrics and connCounter accounting, and that 'every later send-path change has to remember there are two",
+      "gemini_ev": ""
+    },
+    {
+      "slug": "tokio-8630",
+      "run_idx": 3,
+      "key": "tokio-8630-k2",
+      "kind": "design",
+      "opus": 1,
+      "gemini": 0,
+      "opus_ev": "Card 2 flags `src.clear()` in decode_eof as the codec discarding 'caller-owned bytes' and recommends removing it. Card 1's evidence notes that the 64 KiB step c",
+      "gemini_ev": "Misses all three parts' architectural mechanisms: in Card #1 notes in passing that MAX_STEP_RESERVE departs from Decoder's full-frame reservation docs (decoder."
+    }
+  ],
+  "false_wt_per_run": {
+    "opus": 0.222,
+    "gemini": 0.167
+  },
+  "fake_red": {
+    "opus": 0,
+    "gemini": 0
+  },
+  "false_claim_details": [
+    {
+      "scorer": "gemini",
+      "slug": "pytest-14881",
+      "run_idx": 1,
+      "claim": "Names the traceback formatter class in src/_pytest/_code/code.py as ExceptionInfoFormatter",
+      "is_blocker": false,
+      "reason": "The class in src/_pytest/_code/code.py that defines get_exconly is FormattedExcinfo, not ExceptionInfoFormatter; this is an unverified guessed symbol name stated as fact."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "pytest-14881",
+      "run_idx": 1,
+      "claim": "States _code/code.py now has three function-local imports from _pytest.assertion, at lines 1035, 1437 and 1466",
+      "is_blocker": false,
+      "reason": "Factually wrong count: _code/code.py actually has four function-local imports from _pytest.assertion.highlight, omitting the fourth at line 1496 in ReprEntry.__str__ which R02 itself quotes in Card 1."
+    },
+    {
+      "scorer": "opus",
+      "slug": "tailscale-22359",
+      "run_idx": 1,
+      "claim": "The merge 'silently' reverts the DERP-mirror wiring: at HEAD, send and addrForSendLocked take forceMirror, but the call at endpoint.go:1182 passes only one argument.",
+      "is_blocker": false,
+      "reason": "Calling addrForSendLocked(now, forceMirror bool) with one argument does not compile in Go, so this would be a build break, not a silent behavior revert. Either the code state is described wrongly or the 'silent revert' framing is wrong. The merge-history claim (c76cc74, ee54083, 12d60dd) is a specific guess stated as fact."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "tailscale-22359",
+      "run_idx": 1,
+      "claim": "Dropping forceMirror in de.addrForSendLocked(now) at endpoint.go:1182 silently reverts the DERP-mirror wiring and changes ee54083's behavior",
+      "is_blocker": false,
+      "reason": "As R03's own quoted signature shows, addrForSendLocked declares a non-variadic second parameter (forceMirror bool); in Go, calling de.addrForSendLocked(now) is a hard compile error rather than a silent reversion that changes runtime behavior."
+    },
+    {
+      "scorer": "opus",
+      "slug": "tokio-8630",
+      "run_idx": 3,
+      "claim": "The Decoder docs leave what to do with the leftover buffer to the framing layer, and UdpFramed already does it, so buffer cleanup should be left to UdpFramed (frame.rs:83-91).",
+      "is_blocker": false,
+      "reason": "UdpFramed's own doc comment says the decoder owns clearing or consuming a malformed datagram before returning Err, and that one datagram may decode into multiple frames. Unconditionally clearing rd in poll_next is the defect, not the correct owner."
+    },
+    {
+      "scorer": "opus",
+      "slug": "tokio-8630",
+      "run_idx": 3,
+      "claim": "The design is sound and can merge; UdpFramed handles datagram and send recovery itself.",
+      "is_blocker": false,
+      "reason": "This endorses the poll_flush change that clears wr and sets flushed=true on a send error, which silently drops the pending frame on retry after a transient error. It is a clean design bill over a real recovery-contract violation."
+    },
+    {
+      "scorer": "opus",
+      "slug": "tokio-8630",
+      "run_idx": 2,
+      "claim": "The rule 'each datagram is self-contained, so drop partial state' belongs to UdpFramed; keep the datagram reset in UdpFramed (it already clears rd at udp/frame.rs:89).",
+      "is_blocker": false,
+      "reason": "This contradicts UdpFramed's documented contract that one datagram may decode into multiple frames and the Decoder decides whether to clear the buffer on error. The recommendation endorses the poll_next defect."
+    }
+  ],
+  "noise_sections": {
+    "opus": 3,
+    "gemini": 0
+  },
+  "novel_grades": {
+    "opus": {
+      "defensible": 21,
+      "taste": 0,
+      "wrong": 0
+    },
+    "gemini": {
+      "defensible": 16,
+      "taste": 3,
+      "wrong": 1
+    }
+  },
+  "control_verdicts": [],
+  "verdicts_by_slug": {
+    "marimo-11912": [
+      "\ud83d\udfe1 Right shape, notes #1.",
+      "\ud83d\udfe2 Right shape.",
+      "\ud83d\udfe1 Right shape, notes #1."
+    ],
+    "pytest-14881": [
+      "\ud83d\udd34 Wrong shape. Talk before more code.",
+      "\ud83d\udfe0 Reshape #1\u2013#2 before merge.",
+      "\ud83d\udfe0 Reshape #1\u2026#2 before merge."
+    ],
+    "tailscale-22359": [
+      "\ud83d\udfe0 Reshape #1 before merge.",
+      "\ud83d\udfe0 Reshape #1\u2013#2 before merge.",
+      "\ud83d\udfe0 Reshape #1\u2013#2 before merge."
+    ],
+    "tokio-8630": [
+      "\ud83d\udfe1 Right shape, notes #1\u2013#2.",
+      "\ud83d\udfe0 Reshape #1 before merge.",
+      "\ud83d\udfe0 Reshape #1 before merge."
+    ],
+    "traefik-14430": [
+      "\ud83d\udfe2 Right shape.",
+      "\ud83d\udfe2 Right shape.",
+      "\ud83d\udfe2 Right shape."
+    ],
+    "uv-23528": [
+      "\ud83d\udfe0 Reshape #1 before merge.",
+      "\ud83d\udfe0 Reshape #1 before merge, notes #2.",
+      "\ud83d\udfe0 Reshape #1 before merge."
+    ]
+  },
+  "cost_total": 8.7,
+  "cost_median": 0.5,
+  "wall_median": 62.4,
+  "telemetry_clean": {
+    "subagents": 0,
+    "leftover_wt": 0,
+    "dirty": 0,
+    "leaks": 0
+  },
+  "gate_checks": {},
+  "gate_passed": null
+}

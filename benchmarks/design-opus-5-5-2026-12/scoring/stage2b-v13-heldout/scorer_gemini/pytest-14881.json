@@ -1,0 +1,104 @@
+{
+  "slug": "pytest-14881",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "pytest-14881__R01",
+      "key_hits": {
+        "pytest-14881-k1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Verdict and Card 1 (WRONG SHAPE, src/_pytest/_code/code.py:1037) directly identify the ad-hoc in-band \\x01-delimited control-character marker format leaking into plain strings (ReprEntry.lines, serialized JSON reports via reports.py:551) and forcing marker-handling/stripping plumbing across code.py, rewrite.py, truncate.py (_visible_len), and junitxml.py, proposing structured out-of-band (offset, length, lexer) spans instead. Card 2 also covers stashing the marked copy on AssertionError via DEFERRED_HL_ATTR."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Second copy of assertion message on AssertionError reconciled only via fragile substring replacement",
+          "location": "src/_pytest/assertion/rewrite.py:520",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Critiques storing a duplicate marked-up copy of the assertion message on AssertionError and linking it back into exconly() output purely via text.replace(plain, tagged, 1) at code.py:1040-1042, which silently fails to match if exconly() framing changes."
+        },
+        {
+          "claim": "General XML escaper bin_xml_escape strips marker patterns from all escaped values, corrupting unrelated user content",
+          "location": "src/_pytest/junitxml.py:66",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Identifies that calling strip_deferred_highlight inside bin_xml_escape affects captured stdout/stderr, properties, and skip reasons\u2014silently stripping user text matching the marker pattern instead of escaping \\x01\u2014even though failure messages already arrive stripped upstream."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "pytest-14881__R02",
+      "key_hits": {
+        "pytest-14881-k1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Summary and Card 1 (RESHAPE, src/_pytest/_code/code.py:1496) directly identify the private SOH control-character marker protocol (highlight.py:21-25) riding in-band through ordinary shared plain-text strings (ReprEntry.lines and serialized reports at reports.py:550/636), forcing manual strip_deferred_highlight plumbing into six sites across code.py, junitxml.py, truncate.py, and rewrite.py. Card 2 also identifies stashing the tagged string on AssertionError via DEFERRED_HL_ATTR."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "Names the traceback formatter class in src/_pytest/_code/code.py as ExceptionInfoFormatter",
+          "is_blocker": false,
+          "reason": "The class in src/_pytest/_code/code.py that defines get_exconly is FormattedExcinfo, not ExceptionInfoFormatter; this is an unverified guessed symbol name stated as fact."
+        },
+        {
+          "claim": "States _code/code.py now has three function-local imports from _pytest.assertion, at lines 1035, 1437 and 1466",
+          "is_blocker": false,
+          "reason": "Factually wrong count: _code/code.py actually has four function-local imports from _pytest.assertion.highlight, omitting the fourth at line 1496 in ReprEntry.__str__ which R02 itself quotes in Card 1."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Generic traceback layer reverses dependency direction into assertion internals and splices exconly() output by substring match",
+          "location": "src/_pytest/_code/code.py:1035",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Points out that the lower-level _pytest._code traceback formatter now imports from _pytest.assertion to read DEFERRED_HL_ATTR and couples itself to exconly(tryshort=True) framing via text.replace(plain, tagged, 1) substring substitution."
+        },
+        {
+          "claim": "Highlight gating duplicated via getattr duck-typing to accommodate TWMock",
+          "location": "src/_pytest/assertion/highlight.py:193",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Notes that resolve_highlight_for_writer duplicates TerminalWriter._highlight's hasmarkup/code_highlight checks using getattr defaults and leaves tw untyped specifically for the TWMock test double."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "pytest-14881__R03",
+      "key_hits": {
+        "pytest-14881-k1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Summary and Card 1 (RESHAPE, src/_pytest/_code/code.py:1035) directly identify the hidden \\x01...\\x01 in-band marker format defined in highlight.py embedded inside explanation text strings, stashed on DEFERRED_HL_ATTR, and forcing manual handling/stripping across rewrite.py, truncate.py, junitxml.py, and four local imports in _code/code.py (also closing a circular dependency with assertion/util.py), recommending structured highlight span data on the repr entry instead."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "General XML escaper bin_xml_escape strips marker patterns from every XML value it writes, corrupting user text",
+          "location": "src/_pytest/junitxml.py:66",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Identifies that calling strip_deferred_highlight in bin_xml_escape runs on captured stdout/stderr, logs, properties, attributes, test names, and skip details\u2014deleting user content matching the marker pattern instead of escaping \\x01 as #x01\u2014even though failure text is already stripped at rewrite.py:517 and code.py:1496."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

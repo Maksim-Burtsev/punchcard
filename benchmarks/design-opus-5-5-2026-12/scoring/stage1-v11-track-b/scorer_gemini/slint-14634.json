@@ -1,0 +1,131 @@
+{
+  "slug": "slint-14634",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "slint-14634__R01",
+      "key_hits": {
+        "S14634-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "S14634-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "S14634-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 2 ('A second copy of the winit-delegate method injection now lives in another file', internal/backends/winit/macos.rs:91) identifies that runtime class_addMethod patching of WinitApplicationDelegate is duplicated between disable_macos_automatic_shortcut_localization (lib.rs:614-630, carrying the winit-upgrade TODO) and macos.rs:90-105 across two modules and setup paths, and recommends consolidating both into macos.rs behind one add_winit_delegate_method helper."
+        },
+        "S14634-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "native_quit_active duplicates run-state already tracked by EventLoopState::pump_run_active",
+          "location": "internal/backends/winit/lib.rs:481",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Points out that EventLoopState already tracks pumped-run lifecycle via pump_run_active (event_loop.rs:72-74, 369-389) and that Backend::process_events re-derives that rule into SharedBackendData::native_quit_active (lib.rs:481, 1006-1011); recommends unifying them into a single Cell<bool> on SharedBackendData written only by EventLoopState::run and EventLoopState::pump_events. Distinct from S14634-D1 because it keeps SharedBackendData state and the thread_local backend lookup rather than replacing them with NSApplication::isRunning() and quit_event_loop()."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "slint-14634__R02",
+      "key_hits": {
+        "S14634-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "S14634-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "S14634-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 2 ('A second copy of the code that adds methods to WinitApplicationDelegate, in another file', internal/backends/winit/macos.rs:90) identifies that runtime class_addMethod patching of WinitApplicationDelegate is duplicated between SharedBackendData::disable_macos_automatic_shortcut_localization (lib.rs:603-637, the only site with the migration TODO) and macos.rs:90-104, and recommends moving both into macos.rs behind one add_winit_delegate_method helper."
+        },
+        "S14634-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "native_quit_active duplicates run-state already tracked by EventLoopState::pump_run_active",
+          "location": "internal/backends/winit/lib.rs:481",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Points out that EventLoopState already owns pumped-run state via pump_run_active (event_loop.rs:369-389) while Backend::process_events and Backend::run_event_loop re-implement that rule into SharedBackendData::native_quit_active (lib.rs:481, 1005-1011); recommends keeping a single Cell<bool> on SharedBackendData written only inside EventLoopState::run and EventLoopState::pump_events. Distinct from S14634-D1 because it retains SharedBackendData run-state and explicitly defends QUIT_BACKEND rather than replacing them with NSApplication::isRunning() and quit_event_loop()."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "slint-14634__R03",
+      "key_hits": {
+        "S14634-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "S14634-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "S14634-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 1 ('The winit delegate patching now lives in two files and needs one home', internal/backends/winit/macos.rs:91) identifies that runtime class_addMethod patching of WinitApplicationDelegate is duplicated between macos.rs:88-106 (called from BackendBuilder::build) and disable_macos_automatic_shortcut_localization in lib.rs:607-635 (called from SharedBackendData::new, the only site carrying the winit-upgrade TODO), and recommends moving both into macos.rs behind one add_winit_delegate_method helper."
+        },
+        "S14634-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "native_quit_active is not a duplicate flag: not_running_event_loop is put back after every pump (event_loop.rs:393), so it can't express 'a pumped loop is still active between process_events calls'. The new flag records something no existing field does.",
+          "is_blocker": false,
+          "reason": "Factually wrong about existing state: EventLoopState::pump_run_active (event_loop.rs:72-74, 369-389) already records that a pumped loop is active between process_events calls (from first pump_events until PumpStatus::Exit), and on the AppKit side NSApplication::isRunning() already tracks running state (S14634-D1)."
+        }
+      ],
+      "novel_claims": [],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

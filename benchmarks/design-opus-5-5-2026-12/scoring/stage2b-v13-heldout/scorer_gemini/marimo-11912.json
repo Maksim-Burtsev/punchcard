@@ -1,0 +1,73 @@
+{
+  "slug": "marimo-11912",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "marimo-11912__R01",
+      "key_hits": {
+        "marimo-11912-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed: although it notes the island identity is stored in two places (WeakSet and DOM attribute), it explicitly states 'the issue isn't the storage choice' and proposes replacing them with a module-level WeakMap rather than recognizing that a stateless structural DOM lookup eliminates all tracking state."
+        },
+        "marimo-11912-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 1 ('The editor lookup's answer depends on a separate tracking call having run first') identifies that findIslandCodeEditor at parse.ts:455 branches on islandsWithTrackedCodeEditor.has(embed), that trackIslandCodeEditor(this) at web-components.tsx:196 (inside extractRenderConfig) enforces call order only by comment, and that callers (materializeIslandPayload, extractIslandCodeFromEmbed, or future callers) silently get different rule A vs rule B behavior depending on lifecycle phase."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "marimo-11912__R02",
+      "key_hits": {
+        "marimo-11912-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed: endorses the module-level WeakSet and data-island-code-editor attribute as matching existing patterns in parse.ts and does not identify that a stateless structural DOM lookup eliminates the tracking state."
+        },
+        "marimo-11912-k2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed: gives a clean 'Right shape' verdict and does not mention any hidden call-order dependency or temporal coupling between trackIslandCodeEditor and findIslandCodeEditor."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "marimo-11912__R03",
+      "key_hits": {
+        "marimo-11912-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed: notes that three facts must agree (WeakSet entry, DOM attribute, and attribute-preserving rendering), but still keeps both the DOM marker and WeakSet recording in its proposed alternative rather than recognizing that a stateless structural DOM lookup eliminates all tracking state."
+        },
+        "marimo-11912-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 1 ('Island code-editor lookup depends on an unenforced \"track before render\" call') identifies that findIslandCodeEditor at parse.ts:455 branches between two modes based on islandsWithTrackedCodeEditor.has(embed), that web-components.tsx:196 is the sole caller of trackIslandCodeEditor, and that other callers (materializeIslandPayload, extractIslandCodeFromEmbed) and future callers depend on an unenforced call-order rule."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

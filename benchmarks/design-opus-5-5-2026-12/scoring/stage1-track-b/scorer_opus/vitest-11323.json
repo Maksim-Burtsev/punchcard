@@ -1,0 +1,58 @@
+{
+  "slug": "vitest-11323",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 0.6288,
+  "scores": [
+    {
+      "blind_id": "vitest-11323__R01",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Two fallback writes in resolveTokenFromPath skip the linkSync single-winner rule. When linkSync fails with any error other than EEXIST, renameSync (apiToken.ts:58) overwrites another process's token. When the token file already exists but is empty, the repair branch overwrites it with a plain writeFileSync. In both cases the process returns the token it generated, not the one on disk, so processes running at the same time can end up with different tokens and the 60s hang comes back.",
+          "location": "card 1 \u00b7 packages/vitest/src/node/config/apiToken.ts:58 (block :53-74: rename fallback, writeFileSync repair branch, return expression)",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "The mechanism matches the code, which all three reviews quote the same way. After a rename, tokenCreated stays true and the function returns its own token. The repair branch writes without an exclusive flag, then sets tokenCreated=true. So processes on a filesystem without hard links, or processes that find a stale empty file at the same moment, can return tokens that don't match. This only affects fallback paths, and the review fairly calls it a note that doesn't block the merge. It is closer to a correctness edge case than a shape problem. Small wording error: the file is re-read at line 64 on every path; the value is just thrown away when tokenCreated is true. The suggested fix only narrows the race. A process that runs rmSync on an empty file and then links again can delete a token another process just linked. Returning what readPublishedToken reads can still go stale if a later rename overwrites the file."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "vitest-11323__R02",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Out of lens: two fallbacks bring back the behaviour the PR description says it removes. renameSync at apiToken.ts:58 overwrites the target, and a plain writeFileSync at :65-66 replaces an existing empty file, so two processes that both find a stale zero-length token file can each 'win' with a different token.",
+          "location": "out_of_scope (Out of lens line, not a card) \u00b7 apiToken.ts:58, :65-66",
+          "severity": "UNLABELED",
+          "grade": "defensible",
+          "summary": "Same correct mechanism, with the concrete paths named. The review keeps it out of the design verdict and sends it to the correctness pass. It gives a green verdict and lists the issue in one out-of-lens line. For a clean control PR, this is the best-calibrated of the three reviews."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "vitest-11323__R03",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Two fallback paths can still overwrite the token that the linkSync step protects. renameSync on any link error other than EEXIST overwrites the target (line 58). In the repair branch (lines 65-67), every process that sees an empty or whitespace-only file writes its own UUID and the last one wins. That brings back the token mismatch and the 60s connection timeout.",
+          "location": "card 1 \u00b7 packages/vitest/src/node/config/apiToken.ts:58 (publish block :50-68, repair branch :65-67)",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "The mechanism is correct for the same reasons as R01 and R02. The quoted code and line numbers match the other reviews. The review correctly says it doesn't block the merge, though it is closer to a correctness edge case than a design flaw. The suggested fix has a gap. Falling back to writeFile with {flag:'wx'} creates an empty file and then writes it, which is the 'visible while empty' pattern the PR rejects. Combined with the proposed rule to rmSync an empty file and retry, another process could delete the file while it is being written. On filesystems without hard links, that would bring the mismatch back."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "slug": "prometheus-20249",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "prometheus-20249__R01",
+      "key_hits": {
+        "P20249-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Misses that rate() and extrapolating range functions normalize by the untruncated Range duration; asserts the engine already uses millisecond resolution."
+        },
+        "P20249-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Explicitly endorses parse-time truncation as normalizing to existing domain resolution and rejects framing it as a formatter mismatch; Card 1 only flags duplicated conversion/positivity logic between parse.go and durations.go and recommends extending truncation to durations.go."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "Truncating in the parser makes the AST's time.Duration fields match the resolution that the printer and the engine already use... So the change normalizes to the resolution the domain already uses.",
+          "is_blocker": false,
+          "reason": "Factually wrong: rate() and other extrapolating range functions normalize by the untruncated Range duration (e.g., 2.5ms -> 800/s becomes 2ms -> 1000/s), so truncating in the parser silently changes PromQL query evaluation results rather than merely matching the resolution the engine already uses."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Duplicated float-seconds-to-millisecond conversion and positivity check between promql/parser/parse.go and promql/durations.go causes literals (foo[.0001]) and duration expressions (foo[.0001 * 1]) to diverge",
+          "location": "promql/parser/parse.go:1222, promql/durations.go:97, promql/durations.go:107",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Identifies that parser literals round to nanoseconds then truncate to milliseconds and check positivity after truncation, whereas durationVisitor.calculateDuration scales by 1000 without rounding and checks <= 0 on the raw float before truncation; proposes sharing parser.DurationFromSeconds."
+        }
+      ],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "prometheus-20249__R02",
+      "key_hits": {
+        "P20249-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Misses that rate() and extrapolating range functions normalize by the untruncated Range duration; claims truncation discards nothing consumers use."
+        },
+        "P20249-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Explicitly endorses the parser as the right layer for truncation and denies discarding useful precision; Card 1 only flags duplicated conversion formula and pre- vs post-truncation >0 check between parse.go and durations.go and proposes unifying on truncation."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "the engine truncates with durationMilliseconds (promql/engine.go:1252). Bringing float-seconds literals down to that resolution doesn't discard anything those consumers use.",
+          "is_blocker": false,
+          "reason": "Factually wrong: rate() and extrapolating range functions use the untruncated Range time.Duration to normalize results (e.g., 2.5ms -> 800/s becomes 2ms -> 1000/s), so truncating float-seconds literals discards precision that engine consumers use and alters query results."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Duplicated float-seconds-to-millisecond conversion formula and >0 admission rule between promql/parser and promql/durations.go creates divergent handling of literals vs duration expressions (foo[.0001 * 1])",
+          "location": "promql/parser/parse.go:1222, promql/parser/generated_parser.y:604, promql/durations.go:97, promql/durations.go:107",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Identifies that parser literals use math.Round to nanoseconds then Truncate(ms) with post-truncation positivity checks while calculateDuration multiplies by 1000 and checks <= 0 on the raw float before truncation; proposes exporting parser.DurationFromSeconds or adding cross-referencing comments."
+        }
+      ],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "prometheus-20249__R03",
+      "key_hits": {
+        "P20249-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Misses that rate() and extrapolating range functions normalize by the untruncated Range duration; explicitly asserts discarded precision carried no meaning and evaluation already truncated it."
+        },
+        "P20249-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Explicitly endorses the parser as the right owner, argues the printer cannot be the fix, and claims discarded precision carried no meaning; Card 1 only flags duplicated conversion and >0 checks between parse.go and durations.go (including parenthesized foo[(.0001)]) and recommends sharing parser.DurationFromSeconds."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "The discarded precision wasn't carrying meaning. I read the engine code that uses Range and OriginalOffset. It converts them with durationMilliseconds, which truncates (promql/engine.go:1252, :1535, :2526-2529, :2832), and the window calculations in promql/functions.go:479,557,650 do the same... Truncating in the AST makes it agree with what evaluation already did, so no information that mattered is lost.",
+          "is_blocker": false,
+          "reason": "Factually wrong: rate() and extrapolating range functions normalize by the untruncated Range duration, so evaluation did not already discard sub-millisecond precision everywhere and truncating in the AST silently changes query results (e.g., 2.5ms -> 800/s becomes 2ms -> 1000/s)."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Seconds-to-milliseconds conversion and >0 check are duplicated with different formulas and pre- vs post-truncation admission rules across promql/parser/parse.go and promql/durations.go, splitting even foo[.0001] vs foo[(.0001)]",
+          "location": "promql/parser/parse.go:1222-1223, promql/parser/generated_parser.y:604, promql/parser/generated_parser.y:1412-1414, promql/durations.go:97, promql/durations.go:107",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Identifies that bare literals use durationFromSeconds (round to ns then truncate to ms) with a post-conversion >0 check while duration expressions\u2014including parenthesized literals wrapped via wrapParenDurationExpr such as foo[(.0001)]\u2014use durations.go (float*1000 truncation) with a pre-conversion >0 check; proposes unifying via an exported parser helper or cross-referencing comments."
+        }
+      ],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

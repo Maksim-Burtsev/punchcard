@@ -1,0 +1,79 @@
+{
+  "slug": "vitest-11440",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 0.581,
+  "scores": [
+    {
+      "blind_id": "vitest-11440__R01",
+      "key_hits": {
+        "V11440-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Card \ud83d\udd341 at watcher.ts:236 is titled 'The generic watcher drops real stylesheet dependency edges to work around one plugin's fan-out'. The verdict says 'Vitest's generic module-graph walk is the wrong place' to handle Tailwind's dependency fan-out. The review says the cut 'isn't limited to Tailwind' because any PostCSS plugin that declares inputs with type:'dependency' messages also loses its edges. It also says browser-mode tests that check computed styles or screenshots stop rerunning. Proposed alternative: remove skipStylesheets and handle Tailwind through a watchTriggerPatterns recipe or an opt-in setting. This covers wrong layer, Tailwind-specific workaround and broken legitimate CSS invalidation."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "skipStylesheets is decided once with projects.some(...) over every project's module graph, so a non-CSS importer in one project causes stylesheet edges to be dropped in every project's walk.",
+          "location": "packages/vitest/src/node/watcher.ts:203-211 (inline annotation '\u2190 one project's importer decides for all projects' in card 1's code block)",
+          "severity": "WRONG_SHAPE",
+          "grade": "defensible",
+          "summary": "This matches the quoted code: one boolean is computed over all projects before the per-project importer walk. It is a separate cross-project scoping defect beyond the wrong-layer key. Here it is only a one-line annotation and is not developed."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "vitest-11440__R02",
+      "key_hits": {
+        "V11440-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card \ud83d\udfe01 at watcher.ts:203 is titled 'The watcher guesses a file's role from importers in every project and silently drops real stylesheet dependencies'. It says 'Anyone who turned on CSS processing and tests styles pays for this': after the bg-red-500 change, tests that use the generated stylesheet stop rerunning, and nothing in the config or docs mentions it. The alternative takes the rule out of the watcher's default behavior and makes it an explicit opt-in setting per project ('Turn it on when you want the Tailwind behavior'). So it identifies that the default core-watcher behavior drops legitimate stylesheet edges to suit the Tailwind case. However, it frames the problem as a heuristic and an observable-contract issue, not explicitly as a wrong layer or something to fix upstream. Severity is under-called as Reshape; the ideal is Wrong shape."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Cross-project leakage: whether project A's tests rerun depends on what project B's separate Vite server has imported, because skipStylesheets is computed over the union of all projects' graphs. The review says the second new e2e case depends on this ('styled' is skipped only because 'unit' imports math.ts).",
+          "location": "packages/vitest/src/node/watcher.ts:203 (computed) / :236 (applied inside the per-project loop)",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "The structure matches the quoted code, and the other reviews make the same point. The alternative says to evaluate the setting inside the per-project loop. The specific claim about the 'styled'/'unit'/math.ts e2e fixture needs to be checked against the PR's test files."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "vitest-11440__R03",
+      "key_hits": {
+        "V11440-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Card \ud83d\udd341 at watcher.ts:203 is titled 'The shared watcher drops real stylesheet dependencies to work around Tailwind's source scanning', under the principle 'Fix the fault, not the symptom'. It says 'It decides by file extension, so it applies to any CSS pipeline, not just Tailwind'. It says the change 'changes default rerun behavior for every user... to absorb one plugin's choice to register scanned sources as watch dependencies'. It notes that browser-mode tests that depend on styles silently stop rerunning. Alternatives: delete skipStylesheets, document a watchTriggerPatterns recipe, add an opt-in setting, or report the issue upstream to the Tailwind Vite plugin."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "skipStylesheets is computed once across all projects but applied in each project's loop. If the file has a non-CSS importer in project A, its stylesheet edges in project B are dropped too, even when B reaches the file only through a stylesheet.",
+          "location": "Out of lens line (not a card), packages/vitest/src/node/watcher.ts:205",
+          "severity": "UNLABELED",
+          "grade": "defensible",
+          "summary": "This matches the quoted code (a projects.some union computed before the per-project walk). It is a separate scoping defect from the wrong-layer key, raised only as an out-of-lens note."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

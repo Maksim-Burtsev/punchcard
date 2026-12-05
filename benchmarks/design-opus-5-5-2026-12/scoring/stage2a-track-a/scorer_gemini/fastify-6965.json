@@ -1,0 +1,55 @@
+{
+  "slug": "fastify-6965",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "fastify-6965__R01",
+      "key_hits": {
+        "FA-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Gives a clean approval; mentions that the live 404 context holds hook and error-handler state and that one regression test was added, without flagging any untested errorHandler blast radius or sibling not-found entry point skipping preHandler."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "fastify-6965__R02",
+      "key_hits": {
+        "FA-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Gives a clean approval; notes the added test in test/404s.test.js and unchanged callers, without flagging any untested errorHandler blast radius or sibling not-found entry point skipping preHandler."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "fastify-6965__R03",
+      "key_hits": {
+        "FA-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Gives a clean approval; cites lib/error-handler.js:129 only as a prototype-linking precedent and lib/handle-request.js:167-174 only as a property-access consumer, without flagging any untested errorHandler blast radius or sibling not-found entry point skipping preHandler."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

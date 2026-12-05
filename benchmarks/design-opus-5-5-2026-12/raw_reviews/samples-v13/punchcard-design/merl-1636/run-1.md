@@ -1,0 +1,8 @@
+## 🟢 Right shape.
+
+Nothing failed the design gate. This is ready for `/punchcard`'s runtime pass.
+
+- ✅ **Fix sits at the fault.** The typeshed lookup no longer lives inside `python_roots()`. It is now the last step of the "not installed" guard chain at `src/app/definition/imports.rs:78`. So the only layer that needs typeshed asks for it, and only after the interpreter and env roots have been checked. No generic layer absorbs a caller-specific workaround.
+- ✅ **One home for the stubs' path.** `location()` at `src/typeshed.rs:8` is now the only place that builds `~/.cache/merl/typeshed/<COMMIT>/stdlib`. Both `stdlib()` and `within()` use it. Before, `within()` read the `DIR` `OnceLock`, which only `stdlib()` fills, so its answer depended on whether something had already unpacked the stubs.
+- ✅ **Follows house patterns.** Both new tests re-run the test binary as a child process, keyed on an env var. The repo already does this in `src/clock.rs:242` and `src/main.rs:984`. The `unpacked()` signature change only exists to support `location()`, so the diff does one job.
+- ✅ **The speed claim is measured, not assumed.** The change removes work from the path instead of adding a cache or fast path. The description backs it with back-to-back smoke pairs against v0.10.0 (master 74–82 ms vs this branch 33–43 ms) and a d-bench run with no regressions. It also says what it didn't measure: load 5–8, and the warm-up-walk cause, which it leaves as it was.

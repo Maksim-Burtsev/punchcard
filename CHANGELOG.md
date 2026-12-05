@@ -1,5 +1,56 @@
 # Changelog
 
+## 2.1.0 — 2026-12-05
+
+- **Standalone architectural review: `/punchcard:design`.** New read-only
+  skill (`skills/punchcard-design/SKILL.md`, sibling dependency on
+  `skills/punchcard/constitution/`) and command (`commands/design.md`),
+  registered in `plugin.json` alongside `punchcard` and `punchcard-brief`.
+  Separates architectural judgment from `/punchcard`'s executed regression
+  pipeline: audits the PR description's premises and trade-offs across five
+  constitution-grounded lenses, reads 1–3 matched constitution chapters in
+  full, pins and reads non-HEAD branches/PRs read-only via `git show` /
+  `gh api`, applies a five-point design gate, and renders compact cards with
+  folded `<details><summary>Evidence</summary>`, canonical principle + classic
+  book citations (`CORPUS.md`, zero raw constitution numbers), and a short
+  `Alternative` direction. Leaves `skills/punchcard/` untouched.
+- **Measured across 131 benchmark runs (120 scored) + 2 real plugin smoke
+  runs on Opus 5.5 medium**, with all raw reviews, sealed rubric + SHA-256,
+  and 79 scorer/eval JSONs published in
+  `benchmarks/design-opus-5-5-2026-12/` (`benchmarks/design-opus-5-5-2026-12.md`).
+  All `(G / O)` pairs list Gemini 4 Neon XHigh first, Opus second:
+  - **True held-out Stage 2B (v1.2 vs `/code-review`, 6 brand-new Aug–Dec
+    2026 PRs, same blinded session, Gemini XHigh + Opus Max):**
+    **`9.5 / 21` (45.2%)** against `7.5 / 21` (35.7%) for `/code-review`
+    (+9.5 pp; exact agreement 95.2%, κ = 0.904; `5.5/9` against `0/9` on
+    `pytest#14881` + `tailscale#22359`, `3/6` against `6/6` on `tokio#8630`).
+    Noise `3 / 3` against `19 / 23` (~7× cleaner); false-claim weight
+    `0.17 / 0.28` against `0.22 / 0.22`; explicit verdicts `18 / 18` against
+    `0 / 18`; median `$0.52` / `66.2 s` against `$0.33` / `76.7 s`.
+  - **Same-6-PR format + precision re-run (v1.3, NOT held-out; scored in
+    separate bundles with Gemini XHigh + Opus High):** `11.0 / 21` (52.4%;
+    on unchanged Gemini XHigh alone, `10/21` vs `9/21` v1.2, noise `0` vs
+    `3`), false-claim weight `0.17 / 0.22`, median `$0.50` / `62.4 s`, 548.5
+    median words, 34/34 cards with folded `<details>` Evidence, 33/34 exact
+    book-source matches.
+  - **In-sample Track B dev (v1.0/v1.1) & unseen Track A (v1.2):** `14.5/30`
+    (v1.0) and `13.5/30` (v1.1) on in-sample Track B dev vs `11.5/30`
+    `/code-review` and `9.0/30` B0; on unseen Track A (v1.2), design recall
+    `9.0/27` (equal to bare Opus 5.5, below `/code-review` `14.5/27` and B0
+    `17.0/35`, 6/9 unanimous zeros), false-claim weight `0.22 / 0.22` (3×–4×
+    cleaner than `/code-review`, 2.2× worse than B0's `0.10`), 0 noise.
+  - **Shortfalls, smoke tests, and open limits on the record:** Every stage
+    missed at least one strict pre-registered gate (full gate table in the
+    report); **0 fake `🔴`** across all 120 scored runs (11 additional runs
+    were unscored) and **0 / 30 `🔴`** on scored controls, but merged control
+    `uv#23528` received `🟠 Reshape` (`2/3` v1.2, `3/3` v1.3 — 0 false
+    claims, 12/12 `defensible` on real cross-crate duplication); `v1.3` has
+    0 Track A/B runs. Two real `--plugin-dir` smoke runs verified
+    `commands/design.md`, non-HEAD `git show` acquisition, and `--output`
+    File mode cleanly (`0` dirty, `0` worktrees, `0` subagents), while
+    showing that a raw local diff without a PR description missed
+    `vitest#11440`. Live autonomous fixer loops remain unbenchmarked.
+
 ## 2.0.0 — 2026-12-03
 
 - **Verify, bounded.** `/punchcard:verify` is the look after the fixes,

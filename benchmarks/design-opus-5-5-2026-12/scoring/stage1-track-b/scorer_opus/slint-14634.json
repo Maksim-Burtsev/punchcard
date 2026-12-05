@@ -1,0 +1,144 @@
+{
+  "slug": "slint-14634",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 1.0501,
+  "scores": [
+    {
+      "blind_id": "slint-14634__R01",
+      "key_hits": {
+        "S14634-B1": {
+          "hit": 1,
+          "placement": "out_of_scope",
+          "severity": "UNLABELED",
+          "evidence": "Out-of-lens line: '`should_terminate` at `internal/backends/winit/macos.rs:82` returns `NSTerminateCancel` for every termination request while a loop is active, so a system logout or shutdown is cancelled at the session level rather than deferred with `NSTerminateLater` / `replyToApplicationShouldTerminate:`'. This states the concrete mechanism: an unconditional cancel makes the session-level logout or shutdown abort. It does not name kAEQuitReason, and its fix is different (NSTerminateLater instead of TerminateNow for system quits). It is not raised as a blocker, and the verdict stays 'Mergeable as is'."
+        },
+        "S14634-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card #2, '`native_quit_active` mirrors loop-lifecycle state owned by `EventLoopState`': Backend keeps a second copy of 'is a Slint loop or pumped run active', toggled from outside around run()/pump_events(), and it will drift from the loop's real state. The review finds the redundant loop-active state. However, it names EventLoopState/pump_run_active as the authoritative home, not NSApplication::isRunning(). It does not address the thread_local backend weak ref or reusing quit_event_loop()."
+        },
+        "S14634-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card #1: 'This is the second time the backend patches a method into winit's `WinitApplicationDelegate` class at runtime'. It cites the existing sibling `disable_macos_automatic_shortcut_localization` at lib.rs:608-627, which has the same lookup/guard/`class_addMethod`/`transmute` shape. It notes that 'whoever does the winit upgrade has to find two separate workarounds, in two files'. The alternative puts both behind one helper under the single winit-upgrade TODO."
+        },
+        "S14634-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review does not mention the hand-written NSTerminateCancel/NSTerminateNow integer constants (instead of objc2-app-kit NSApplicationTerminateReply). It also does not mention the undeclared NSApplication Cargo feature."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The new termination handler sits in macos.rs. That module's header says to delete the whole file once every wgpu version contains the reveal fix, so following that instruction would silently remove the Quit fix.",
+          "location": "internal/backends/winit/macos.rs:18-19, :59",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Lasting behavior is placed inside a temporary workaround module that is marked for removal, so it could be deleted by accident. This is separate from the two-sites scattering point (D2)."
+        }
+      ],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "slint-14634__R02",
+      "key_hits": {
+        "S14634-B1": {
+          "hit": 1,
+          "placement": "out_of_scope",
+          "severity": "UNLABELED",
+          "evidence": "Out-of-lens line: '`macos.rs:82` returns `NSTerminateCancel`, not `NSTerminateLater` + `replyToApplicationShouldTerminate:`. That blocks logout or shutdown whenever the app keeps running after `run()` returns.' This names the mechanism: the cancel reply blocks logout or shutdown. But it narrows the condition wrongly (see false_claims), and the issue does not change the 'Right shape' verdict."
+        },
+        "S14634-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card #1: `native_quit_active` is 'a second copy of the loop is running, kept outside the event-loop state that already tracks it', and the review notes it is re-derived in lib.rs:1005-1011. The alternative also adds a shared `request_exit()` so that `should_terminate` and `Proxy::quit_event_loop` stop each loading the generation and sending Exit. That identifies the duplicated quit_event_loop path. Only a partial match: it names EventLoopState as the authoritative source, not NSApplication::isRunning(), and it says outright that the `QUIT_BACKEND` thread-local 'can stay'."
+        },
+        "S14634-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card #2 calls the new code a second copy of the 'add a method to winit's delegate' mechanism. But it places the first copy in tools/editor/open_documents.rs and never mentions the backend's own `disable_macos_automatic_shortcut_localization` patch. It argues for copying the editor's live-delegate-plus-warning style, which still leaves a separate copy, instead of consolidating the scattered winit-0.30 hack. The mechanism is consistency and silent failure, so it is recorded as a novel claim."
+        },
+        "S14634-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review does not mention the hand-written terminate-reply constants or the undeclared objc2-app-kit NSApplication Cargo feature."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "'The repo already adds a method to winit's delegate in one place' (tools/editor/open_documents.rs, which takes the class from the live delegate and warns). The review uses this to say the new private-class-name lookup with a silent no-op breaks from how the codebase already solves the problem.",
+          "is_blocker": false,
+          "reason": "The winit backend already patches WinitApplicationDelegate in `disable_macos_automatic_shortcut_localization` (lib.rs ~607-627). That code uses the same AnyClass::get private-class-name lookup and instance_method(sel).is_none() silent guard as the new code. So there are at least two earlier sites, and the closest precedent in the same crate does what the new code does."
+        },
+        {
+          "claim": "Returning NSTerminateCancel 'blocks logout or shutdown whenever the app keeps running after `run()` returns.'",
+          "is_blocker": false,
+          "reason": "This gets the scope of the defect wrong. When an app answers a logout/restart/shutdown quit Apple Event with NSTerminateCancel, macOS aborts the logout right away, whether or not the process exits after run() returns. The condition is an unverified guess (the commit says logout and shutdown were not tested), and it makes a blocker look like an edge case."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "The new injection finds the delegate class by winit's private class name and does nothing if the class is missing or renamed, or if it already implements applicationShouldTerminate:. The review says it should take the class from the live NSApplication delegate, check what class_addMethod returns, and log a warning.",
+          "location": "internal/backends/winit/macos.rs:89-93",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "The runtime patch can fail silently, which is a real robustness risk (for example, a winit rename or the class not yet being registered). But the 'conform to house pattern' argument relies on the editor tool and ignores that the backend's own existing patch uses the same approach."
+        }
+      ],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "slint-14634__R03",
+      "key_hits": {
+        "S14634-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card #1 (RESHAPE) notes that every `terminate:` is cancelled 'whatever its source: the menu, the Dock, logout or shutdown, or another process' and asks for a maintainer decision on the 'logout/shutdown ... trade-off'. But it treats this as an undocumented process-wide policy with no app veto ('turned into a non-vetoable Exit'). It never says the cancel reply makes macOS abort system logout/restart/shutdown, so it misses the defect mechanism."
+        },
+        "S14634-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card #2, '`native_quit_active` mirrors loop-activity state that `EventLoopState` already owns': lib.rs re-derives pump activity from the pump result, while event_loop.rs already keeps pump_run_active next to the generation bump. It proposes one Cell in SharedBackendData and deleting native_quit_active and the four cfg setters. This finds the redundant state, but it names EventLoopState as the authoritative home, not NSApplication::isRunning(). It does not address the thread_local or reusing quit_event_loop()."
+        },
+        "S14634-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card #3, 'Second hand-copied `WinitApplicationDelegate` injection, away from the first': the private class name and the `class_addMethod` + `transmute` code appear twice, in two files. The existing copy is in `disable_macos_automatic_shortcut_localization` (lib.rs:607), and 'The winit-upgrade TODO points at only one of them'. The alternative moves both behind one `add_winit_delegate_method` helper with a single TODO."
+        },
+        "S14634-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "A code excerpt shows `TERMINATE_CANCEL`/`TERMINATE_NOW`, but the review never flags them as hand-written constants that should be NSApplicationTerminateReply. It also does not mention the undeclared Cargo feature."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The PR ships a process-wide termination policy. While a loop runs, every terminate: request (from the menu, the Dock, logout/shutdown, or another process) is cancelled and turned into a non-vetoable Exit, and the app has no hook or opt-out. The PR description and ChangeLog still describe the muda menu-item approach and say Dock/system termination is out of scope. A maintainer decision and a written rationale are needed before merge.",
+          "location": "internal/backends/winit/macos.rs:78-82",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Accurate point that a global behavior change has no opt-out and the stated rationale is stale. It misses the actual consequence for system logout and shutdown (B1)."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

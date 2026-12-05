@@ -1,0 +1,110 @@
+{
+  "slug": "pydantic-13530",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "pydantic-13530__R01",
+      "key_hits": {
+        "P13530-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Notes that dropping the cache at the end of each build limits sharing to within a single model, but asserts wrappers cannot be shared process-wide and never identifies cross-model/global schema-to-validator reuse (e.g., PrebuiltValidator / general cache) as the right architectural layer; its alternative explicitly keeps per-build scope ('nothing kept beyond finish()')."
+        },
+        "P13530-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 at pydantic-core/src/definitions.rs:165 flags adding the address-keyed shared_nodes AHashMap to DefinitionsBuilder and the ongoing key-sync invariant burden when the PR's own numbers show 'no measurable change' on google-genai (only synthetic 2000x20 gain), recommending dropping the mechanism if no real workload benefits."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The share key is a hand-packed copy of the node's fields, written twice",
+          "location": "pydantic-core/src/validators/with_default.rs:149",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Flags that bit-packed flags: u32 in WithDefaultValidator::build manually mirrors struct fields without compile-time coupling (risking silent mis-sharing when a field is added) and duplicates DefaultType encoding in serializers/type_serializers/with_default.rs:37-41; proposes a derived key struct and a shared DefaultType identity method."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "pydantic-13530__R02",
+      "key_hits": {
+        "P13530-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Explicitly affirms the per-build layer ('The cache is in the right place: it lives on the builder, only lasts for one build, and has no global state') and never identifies cross-model or general schema-to-validator reuse as a better architectural layer."
+        },
+        "P13530-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 2 at pydantic-core/src/definitions.rs:165 flags adding the Arc-address-keyed shared_nodes map and its identity/address-reuse coupling to DefinitionsBuilder when google-genai shows 'no measurable change' and only the synthetic benchmark shows -21% RSS."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The sharing key is a hand-copied, bit-packed list of the node's fields that is not tied to the struct",
+          "location": "pydantic-core/src/validators/with_default.rs:149",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Flags that manual bit-shifting into flags: u32 in WithDefaultValidator::build is decoupled from WithDefaultValidator's fields (allowing silent sharing bugs when fields are added) and duplicates DefaultType encoding in serializers/type_serializers/with_default.rs:37-41; proposes exhaustive destructuring via WithDefaultValidator::share_key(&self) and DefaultType::share_key()."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "pydantic-13530__R03",
+      "key_hits": {
+        "P13530-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Explicitly endorses keeping build-scoped sharing and never identifies cross-model or general schema-to-validator reuse as the right architectural layer."
+        },
+        "P13530-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Does not flag adding the pointer-address hash map or lifetime coupling to DefinitionsBuilder\u2014explicitly says 'Keep the build-scoped sharing' and 'the cache holds strong refs rule for address keys stay as they are'; only cites google-genai's 'no measurable change' inside Card 1 to motivate fixing manual bit-packed flags drift in with_default.rs."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "If the enum gains a variant, or takes_data moves to another bit, one copy changes and the other keeps encoding the old layout without any error.",
+          "is_blocker": false,
+          "reason": "In Rust, the quoted match on &default has no wildcard arm, so adding a variant to DefaultType causes a compile-time exhaustiveness error in both validator and serializer rather than silently keeping the old layout. Additionally, validator and serializer use separate DefinitionsBuilder<T> caches, so a bit-position change in one does not cause a cross-file key mismatch with the other."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Sharing key is a hand-packed copy of WithDefaultValidator's fields that will drift when the struct grows",
+          "location": "pydantic-core/src/validators/with_default.rs:149",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Flags that hand-packed flags: u32 in WithDefaultValidator::build manually tracks WithDefaultValidator's fields without compile-time enforcement, risking silent mis-sharing when fields are added; proposes a derived params struct or exhaustive-destructuring share_key(&self)."
+        },
+        {
+          "claim": "DefaultType -> key encoding is copied verbatim into the serializer",
+          "location": "pydantic-core/src/serializers/type_serializers/with_default.rs:37",
+          "severity": "DESIGN_NOTE",
+          "grade": "taste",
+          "summary": "Flags verbatim duplication of the 4-line DefaultType match encoding between validator and serializer and suggests extracting DefaultType::share_identity; low-impact local DRY preference given exhaustive matches and separate validator/serializer caches."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

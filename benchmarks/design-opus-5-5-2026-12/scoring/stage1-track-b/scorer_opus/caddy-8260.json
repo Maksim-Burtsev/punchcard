@@ -1,0 +1,181 @@
+{
+  "slug": "caddy-8260",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 1.1892,
+  "scores": [
+    {
+      "blind_id": "caddy-8260__R01",
+      "key_hits": {
+        "C8260-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not mentioned: nothing on ReadFrom reading the PROXY header into the caller's buffer or on full-size QUIC datagrams being truncated."
+        },
+        "C8260-B2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not mentioned: nothing on ParseUDPDatagram accepting TCPv4/TCPv6/v1 headers or lacking a UDP-transport check."
+        },
+        "C8260-B3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card 1 says new addresses are 'turned away by the second check' only to argue about scan cost. It never says that unmapped clients' replies then bypass the proxy. Its alternative keeps the refusal ('let the existing check at line 205 turn away new addresses until then') and assumes 'replies go back to the proxy the client came through'."
+        },
+        "C8260-B4": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not mentioned: nothing on config reload or the shared QUIC listener keeping the initial PacketConnWrapper."
+        },
+        "C8260-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "underlying[T] appears only in the out-of-lens line, which complains that packetConn lacks Unwrap(). It does not flag the generic helper as unnecessary; if anything it argues for unwrapping more."
+        },
+        "C8260-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1: once the table is full, 'each datagram from a new client address walks all 65,536 entries, deletes none' and 'That whole walk happens while holding c.mu, so every WriteTo reply for a real client waits on it too.'"
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "packetConn does not implement Unwrap(), so if a second packet conn wrapper is stacked on top of it, the underlying[T] search for socket buffer setters stops at this wrapper (out-of-lens line).",
+          "is_blocker": false,
+          "reason": "Unverified and probably wrong as a defect. packetConn has its own SetReadBuffer/SetWriteBuffer methods, which pass the call down through underlying[T]. A wrapper stacked above it finds the setters on packetConn without needing Unwrap(). Adding Unwrap() could instead let unwrap-to-raw-socket logic bypass PROXY-header stripping. Low weight: the line is marked out-of-lens."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Upstream-trust config is duplicated between ListenerWrapper and PacketConnWrapper: the Allow/Deny/FallbackPolicy fields and JSON tags, the CIDR-parsing loop in Provision, and the Caddyfile allow/deny/fallback_policy cases. Only upstreamPolicy is shared.",
+          "location": "modules/caddyhttp/proxyprotocol/packetconnwrapper.go:77-92 (vs listenerwrapper.go:89-103; module.go:89-117 vs module.go:62-74)",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Real duplication within one package that could let the TCP and UDP wrappers drift apart. Proposes an embedded shared struct; Go promotes embedded fields in JSON, so the JSON and adapt output stay the same. A modest maintainability point, correctly marked non-blocking."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "caddy-8260__R02",
+      "key_hits": {
+        "C8260-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not mentioned: nothing on ReadFrom reading the PROXY header into the caller's buffer or on datagram truncation."
+        },
+        "C8260-B2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not mentioned: nothing on ParseUDPDatagram accepting non-UDP (TCP/v1) PROXY headers."
+        },
+        "C8260-B3": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1: 'While the table is full, a new client is not remembered, so WriteTo sends that client's replies straight to the client and skips the proxy'. The code annotation says '\u2190 new client silently not routed back via proxy'. The alternative proposes an LRU that 'evicts the oldest entry instead of refusing new ones, so new clients keep routing through the proxy under pressure'."
+        },
+        "C8260-B4": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not mentioned: nothing on config reload or the shared QUIC listener keeping the old PacketConnWrapper."
+        },
+        "C8260-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not mentioned: nothing on the underlying[T any] generic helper."
+        },
+        "C8260-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1: 'Once the table holds 65,536 entries that are still fresh, every datagram from an unknown client address walks all 65,536 entries. It does this while holding c.mu, and WriteTo must take the same mutex for every outgoing packet.'"
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The Allow/Deny/FallbackPolicy fields, the CIDR parsing in Provision, and the Caddyfile allow/deny/fallback_policy cases are copied between the two wrappers. Only the upstreamPolicy decision is shared, although the description promises they 'work as in the proxy_protocol listener wrapper'.",
+          "location": "modules/caddyhttp/proxyprotocol/packetconnwrapper.go:77-91 (vs listenerwrapper.go:90-102; module.go:99-111 vs module.go:62-74)",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Real duplicated trust-config logic; after future edits, TCP and UDP could disagree about which proxies are trusted. Proposes an embedded upstreamTrust struct in policy.go with provision/policy/unmarshalOption methods, keeping JSON and Caddyfile syntax unchanged. A reasonable non-blocking maintainability point."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "caddy-8260__R03",
+      "key_hits": {
+        "C8260-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not mentioned: nothing on ReadFrom reading the PROXY header into the caller's buffer or on truncating full-size datagrams."
+        },
+        "C8260-B2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not mentioned: nothing on ParseUDPDatagram failing to enforce UDP transport."
+        },
+        "C8260-B3": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1: 'After the scan, the new client is still turned away. Its replies then go straight to its own address instead of back through the proxy, until five minutes of idleness free a slot.' The annotation says '\u2190 newcomer rejected; replies bypass the proxy'."
+        },
+        "C8260-B4": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not mentioned: nothing on config reload or the shared QUIC listener keeping the initial PacketConnWrapper."
+        },
+        "C8260-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not mentioned: nothing on the underlying[T any] generic helper."
+        },
+        "C8260-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1: 'Once the table is full of recently seen entries, every datagram from a new client walks all 65536 entries while holding c.mu ... so all HTTP/3 traffic on the socket waits behind the scan.'"
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "quic-go's path_manager.go:200 and token_generator.go:122 both type-assert *net.UDPAddr, so reply routing can't ride on a custom address type.",
+          "is_blocker": false,
+          "reason": "Overstated and unverified. quic-go's *net.UDPAddr checks at these sites fall back to String(): encodeRemoteAddr in token_generator.go encodes remoteAddr.String() for non-UDP addresses, and address comparison falls back to String() equality. quic-go accepts any net.Addr from a custom PacketConn. A custom proxied-address type would lose some features, such as IP-only token binding, but it would still work. This is a side remark and does not change the card's finding."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "The Allow/Deny/FallbackPolicy fields, the CIDR parsing in Provision, and the Caddyfile block parser are duplicated from the listener wrapper. Only the policy decision moved into the shared upstreamPolicy.",
+          "location": "modules/caddyhttp/proxyprotocol/packetconnwrapper.go:77-91 (vs listenerwrapper.go:89-103; module.go:97-114 vs module.go:62-74)",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Real duplication within one package; if one copy is missed in a later change, TCP and UDP could accept different configs for the same directive. Proposes an embedded upstreamRules struct with provision/decide/unmarshalSubdirective methods, keeping JSON field names unchanged. A reasonable non-blocking maintainability point."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

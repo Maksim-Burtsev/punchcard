@@ -1,0 +1,79 @@
+{
+  "slug": "uv-23528",
+  "scorer": "claude-opus-5-5-high",
+  "cost_usd": 0.1115,
+  "scores": [
+    {
+      "blind_id": "uv-23528__R01",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "HashComparison::compare in uv-resolver re-implements the registry 'any one digest matches' rule instead of using ArchiveHashPolicy::matches, so the hash rule now lives in two places and resolver ranking could drift from install-time verification",
+          "location": "crates/uv-resolver/src/prioritized_distribution.rs:424",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "A real duplication concern, explained by mechanism and with a workable alternative (pass ArchiveHashPolicy into compare). On a clean control PR, though, labeling it reshape-before-merge overstates it. It is a maintainability risk, not a defect."
+        },
+        {
+          "claim": "Public hashes_for_package returns a Some(&[]) 'required but undeclared' sentinel that each caller interprets differently: version_map filters it out and flat_index passes it through",
+          "location": "crates/uv-types/src/hash.rs:240",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "A fair interface-leak point. The review itself says the version_map/flat_index split existed before this PR, so this is a note about where the knowledge lives, not a new bug."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "uv-23528__R02",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "HashComparison::compare makes a second copy of the registry Any-match rule, and hashes_for_package discards the VersionId that hash_validation uses to choose Any vs All, so ranking and install-time verification each have their own copy of the rule",
+          "location": "crates/uv-resolver/src/prioritized_distribution.rs:424",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Identifies the duplication mechanism precisely and gives the ArchiveHashPolicy alternative. It is a defensible design point, but making it a merge gate is overcalled on a clean control PR."
+        },
+        {
+          "claim": "The cross-crate hashes_for_package API exposes an empty-list sentinel that resolver call sites reinterpret differently (.filter in version_map, passed through in flat_index)",
+          "location": "crates/uv-types/src/hash.rs:240",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "A reasonable coupling/interface note. The review correctly says the behavioral difference existed before the PR."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "uv-23528__R03",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Ranking now uses its own hardcoded 'any declared digest matches' check, while the installed-wheel index still uses ArchiveHashPolicy::matches, so the two can drift on a security-relevant path",
+          "location": "crates/uv-resolver/src/prioritized_distribution.rs:424",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Same duplication mechanism as the other reviews, clearly explained with an alternative. Calling it reshape-before-merge is stronger than a clean control PR warrants."
+        },
+        {
+          "claim": "hashes_for_package returns a three-state Option/empty-slice value (None, Some(&[]), Some(digests)), and callers decide separately what 'required with no hash' means",
+          "location": "crates/uv-types/src/hash.rs:240",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "A valid interface-design note. The review says the split predates the PR, so the issue is that it is now implicit at each call site."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}
