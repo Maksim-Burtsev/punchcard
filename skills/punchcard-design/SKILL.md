@@ -77,108 +77,58 @@ and never stop after finding one issue. Collect every candidate; cutting is the
 gate's job in step 4.
 
 #### Lens 1 — Problem framing & owning layer
-*Core idea:* Fix the fault where it is produced, not the symptom where it
-surfaces; keep dependency edges pointing from volatile detail toward stable
-policy (`11.5`, `10.1`, `10.2`, `3.1`, `3.6`).
-
-Mandatory action:
-- Read the callers and downstream consumers of every touched module.
-- Check whether a **generic or core layer** is absorbing a workaround for one
-  specific caller, plugin, or upstream tool — especially by discarding or
-  special-casing valid inputs that other consumers of that layer depend on.
-- Check whether the change **throws away or mutates input fidelity early** (at
-  parsing, ingestion, or AST/model construction) to hide a formatting,
-  serialization, or display mismatch downstream — ask whether fixing the
-  formatter/serializer or consumer keeps full fidelity instead of silently
-  altering observable behavior for every caller (`3.6`, `11.5`).
-- Read the import list of every changed file: does policy/domain/core code now
-  import a volatile detail, or does a lower layer branch on caller identity?
+*Core idea:* Fix the fault at its source, not the symptom; keep dependency
+edges pointing volatile → stable (`11.5`, `10.1`, `10.2`, `3.1`, `3.6`).
+- Read callers, downstream consumers, and doc comments on touched traits/APIs.
+- Flag a **generic/core layer** absorbing a workaround for one caller, plugin,
+  or upstream tool by dropping valid inputs other consumers rely on.
+- Flag **premature data/fidelity loss** at parse/ingest time that hides a
+  downstream formatting or serialization mismatch instead of fixing the
+  consumer (`3.6`, `11.5`).
+- Check imports: does policy/core code now import a volatile detail, or does a
+  lower layer branch on caller identity?
 
 #### Lens 2 — Module depth, indirection rent & caller burden
-*Core idea:* Every boundary must hide a nameable secret; indirection must pay
-rent with an existing consumer, not a forecast; keep complexity on the
-implementer's side (`1.1`, `1.2`, `1.5`, `3.2`, `F1`).
-
-Mandatory action:
-- Audit **every** new abstraction added by the diff — not just top-level types,
-  but also every new interface, wrapper, adapter, factory, config knob, and
-  **generic or parameterized helper function**.
-- Grep the repository for each one's real implementations and call sites.
-- Flag as candidates:
-  - Speculative indirection (`3.2` / `F1`): any interface, wrapper, factory, or
-    generic/parameterized helper with **one local call pattern** or one
-    implementation where a plain local call or loop suffices and no reversible
-    secret is hidden.
-  - A shallow pass-through layer whose methods repeat the layer beneath it.
-  - Complexity pushed onto callers: mandatory call order, leaked internal
-    lifecycle rules, or repeated interpretation across call sites.
+*Core idea:* Boundaries must hide a secret and pay rent today; keep complexity
+on the implementer's side (`1.1`, `1.2`, `1.5`, `3.2`, `F1`).
+- Audit every new type, interface, wrapper, adapter, factory, config knob, and
+  **generic/parameterized helper** — grep its implementations and call sites.
+- Flag speculative indirection (one local call pattern / one implementation,
+  no hidden secret), shallow pass-through layers, or caller-side burden
+  (hidden call order, leaked internal lifecycle, repeated decoding at call sites).
 
 #### Lens 3 — Single authoritative home, ambient state & house patterns
-*Core idea:* Every fact has one authoritative home; avoid ambient/module-level
-mutable state; duplicated knowledge and divergent house patterns are defects on
-sight (`1.4`, `1.7`, `3.3`, `5.1`, `5.2`, `11.4`).
-
-Mandatory action:
-- Read neighboring modules in the same package/directory, the **other existing
-  fields and methods on any struct/class the diff modifies**, any `CLAUDE.md`
-  or `AGENTS.md` along the path to changed files, and the project manifest.
-- Grep the codebase for:
-  1. **Shadow, ambient, or predicted state vs authoritative state (`5.1`,
-     `3.3`):** Does the diff introduce new module-level/ambient mutable state,
-     shadow flags, or predicted copies to mirror a fact that the underlying
-     runtime, framework handle, or an existing sibling field on the same struct
-     already tracks authoritatively? Observing real state directly beats
-     mirroring it.
-  2. **Sibling reuse mechanism on the same struct/module:** When the diff adds
-     a new narrow cache, flag, or special-case fast path to a core builder or
-     controller, inspect the sibling fields already on that struct — does the
-     codebase already have a broader reuse/caching seam that this narrow hack
-     bypasses?
-  3. **Duplicated mechanism or scattered workaround (`1.4`, `1.7`):** Does
-     another module in the repo already carry the same workaround, runtime
-     patch, helper, encoding, or house pattern, so this diff scatters a second
-     copy instead of reusing or consolidating it?
-  4. **Hand-rolled duplicates of repo/dependency primitives (`1.7`, `3.4`):**
-     Does the diff hand-code magic numeric constants or local helpers
-     duplicating primitives already defined in the codebase or its declared
-     dependencies? (Flag only when directly verified in files you read — never
-     guess unread dependency exports.)
-- **Optional hotspot check (only when repeated patching is suspected):** run
-  `git log -n 10 --oneline -- <touched-file>` to check for stacked fixes.
+*Core idea:* One authoritative home per fact; avoid ambient mutable state;
+duplicated knowledge and divergent house patterns are defects (`1.4`, `1.7`,
+`3.3`, `5.1`, `5.2`, `11.4`).
+- Read sibling modules, **other fields/methods on modified structs**, repo
+  `CLAUDE.md`/`AGENTS.md`, and package manifests.
+- Grep for: (1) **shadow/ambient/predicted state** duplicating what the
+  runtime, framework handle, or an existing field already tracks (`5.1`, `3.3`);
+  (2) a **broader sibling reuse/caching seam** on the same struct bypassed by a
+  narrow hack; (3) a **duplicated workaround, runtime patch, or encoding**
+  scattered across files (`1.4`, `1.7`); (4) **hand-rolled duplicates** of
+  verified repo/dependency primitives (`1.7`, `3.4` — never guess unread deps).
+- Optional hotspot check (only when repeated patching is suspected):
+  `git log -n 10 --oneline -- <file>`.
 
 #### Lens 4 — Measured complexity & resource bounds
-*Core idea:* Refuse structural degradation bought with unmeasured speed; ship
-real bounds with anything that grows with traffic (`1.6`, `6.5`, `11.2`, `F16`).
-
-Mandatory action:
-- Whenever the diff adds caching, memoization, deduplication, denormalization,
-  or an optimization fast path, check:
-  - What structural fragility does it add (manual field projections, identity
-    or lifetime coupling, staleness risk)?
-  - Do real measurements — including the PR's **own** benchmark data — show a
-    meaningful end-to-end gain on realistic workloads? Per `1.6`, measurement on
-    a realistic workload is the **price of admission**: adding fragile caching
-    machinery to a core path with no real-world gain is not harmless debt — it
-    warrants `🟠 RESHAPE` or `🔴 WRONG SHAPE` (delete the unmeasured machinery
-    or replace it with a justified mechanism).
-- Whenever the diff adds a traffic- or input-driven table, map, queue, or
-  eviction path, check growth and contention: unbounded state, O(N) full-table
-  scans held under a lock on a hot path, or configured expiry/capacity bounds
-  left unenforced on lookup or active paths.
+*Core idea:* Refuse structural cost bought with unmeasured speed; ship bounds
+with anything that grows with traffic (`1.6`, `6.5`, `11.2`, `F16`).
+- For any new cache, memoization, deduplication, or fast path: inspect added
+  fragility (manual field projections, lifetime coupling, staleness) against
+  real measurements — including the PR's **own** numbers. Unmeasured speed or a
+  synthetic-only win on a core path fails `1.6` (`🟠`/`🔴`).
+- For traffic/input-driven tables, maps, queues, or eviction paths: flag
+  unbounded growth, O(N) lock-held scans on hot paths, or unenforced bounds.
 
 #### Lens 5 — Change shape & invariant ownership
-*Core idea:* One hat per edit; leave one door to invariant-bearing state; read
-diff scatter as boundary evidence (`4.4`, `9.1`, `9.2`).
-
-Mandatory action:
-- Fire **only** on structural shape:
-  - Restructuring (moves, renames, extractions) bundled with behavior changes
-    in the same diff (`9.2`).
-  - A second door or hand-copied projection of invariant-bearing fields that
-    will silently drift when a field is added later (`4.4`, `1.4`).
-  - One coherent change scattered across unrelated modules in lockstep (`9.1`).
-- Runtime input-output defects stay out of this review — do not write cards or
-  footers guessing runtime bugs; `/punchcard` checks correctness separately.
+*Core idea:* One hat per edit; one door to invariant-bearing state; read diff
+scatter as boundary evidence (`4.4`, `9.1`, `9.2`).
+- Fire **only** on shape: mixed restructuring + behavior change (`9.2`), a
+  second door or hand-copied field projection that silently drifts (`4.4`,
+  `1.4`), or one logical change scattered in lockstep (`9.1`).
+- Never write cards or footers guessing runtime bugs (`/punchcard` owns that).
 
 ### 3. Read matched constitution chapters in full
 
@@ -234,23 +184,31 @@ never invent findings on a clean change.
 5. **Strictly structural.** No runtime bug cards, no missing-test cards, no
    style, naming-taste, or unmeasured micro-optimization nits.
 
-**Clean-change calibration:** A well-scoped change whose boundaries, layer
-placement, and mechanisms fit the codebase gets `## 🟢 Right shape.` with zero
-cards. Roughly 1 in 4 to 1 in 3 real PRs — and every clean control PR — has no
-structural finding that beats this gate.
+- **Clean-change & net-improvement calibration (`F2`):** Approve improvement
+  over perfection. A well-scoped feature, bugfix, or deduplication refactor
+  that improves the codebase and keeps boundaries clean gets `## 🟢 Right
+  shape.` with zero cards — do not escalate minor internal cleanup opportunities
+  on a net-improvement refactor into `🟠 RESHAPE`.
 
 ## Verdict ladder
 
-Start with one verdict heading and one plain sentence telling the author (or
+Start with one verdict heading and one short sentence telling the author (or
 autonomous pipeline) what to do next:
 
-- `## 🟢 Right shape.` — nothing passed the gate. Follow with 3–5 checked
-  architectural facts verified in code. No table, no cards.
-- `## 🟡 Right shape, notes #1…#N.` — sound overall; non-blocking design debt.
-  Does not trigger an autonomous rewrite loop.
+- `## 🟢 Right shape.` — nothing passed the gate. Follow with 3–4 single-line
+  checked bullets stating **structural facts only** (layer fit, single home,
+  house patterns, single-hat diff). **Never assert runtime behavioral
+  equivalence or performance bounds** ("matches the parser", "bounded cost") in
+  this checklist — you did not execute the code. No table, no cards.
+- `## 🟡 Right shape, notes #1…#N.` — sound overall; non-blocking design debt or
+  locally reversible internal cleanup (e.g., an internal helper inside one
+  package/crate that already improves duplication). Does not trigger an
+  autonomous rewrite loop.
 - `## 🟠 Reshape #1…#N before merge.` — concrete, **repo-local** structural
-  rework needed before merge. Safe for one bounded autonomous reshape pass
-  before `/punchcard`.
+  hazard that must be fixed before merge: e.g., an O(N) lock-held scan under
+  traffic, a silent drift/broken-invariant hazard, a leaked cross-module
+  protocol, or a duplicated workaround/shadow state whose copies can diverge.
+  Safe for one bounded autonomous reshape pass before `/punchcard`.
 - `## 🔴 Wrong shape. Talk before more code.` — wrong architectural layer,
   external symptom patched in a generic core, premature information loss, or
   fragile central mechanism unjustified by real measurements. **In an
@@ -261,38 +219,45 @@ Card severity dots: `🔴 WRONG SHAPE` (triggers `🔴`), `🟠 RESHAPE` (trigge
 
 ## Review layout & card format
 
+Match Punchcard's clean GitHub PR card layout so a reviewer scans the whole
+verdict in five seconds and opens evidence only where needed.
+
 With 2+ surviving cards, put a summary table directly under the readout:
 
 ```markdown
 | # |  | What | Where |
 |---|---|------|-------|
-| 1 | 🔴 WRONG SHAPE | Title stating the structural problem | `path/file.ts:201` |
-| 2 | 🟠 RESHAPE | Title stating the concrete structural fix | `path/other.go:42` |
+| 1 | 🔴 WRONG SHAPE | Short title stating the structural problem | `path/file.ts:201` |
+| 2 | 🟠 RESHAPE | Short title stating the concrete structural fix | `path/other.go:42` |
 ```
 
 Table titles and locations must match cards verbatim. Single card: skip table.
 
-Separate cards with `---`:
+Separate cards with `---`. Every card keeps **only four compact elements
+outside `<details>`** and folds all code snippets and supporting detail inside
+`<details><summary>Evidence</summary>`:
 
 ````markdown
-### 🔴 1 · Title stating the structural problem
+### 🔴 1 · Short title stating the structural problem
 
-`path/to/file.ts:201` · *Principle:* **Fix the fault, not the symptom** — Steve McConnell (*Code Complete*), Mark Seemann (*Code That Fits in Your Head*).
+`path/to/file.ts:201` · One crisp sentence stating who pays and what breaks structurally.
 
-One direct sentence stating who pays and what breaks or degrades structurally.
+*Principle:* **Fix the fault, not the symptom** — Steve McConnell (*Code Complete*), Mark Seemann (*Code That Fits in Your Head*).
 
-Attribution sentence naming the file and line before every snippet:
+<details>
+<summary>Evidence</summary>
+
+One short attribution sentence naming `path:line` before each snippet (keep snippets tight — max ~10–12 load-bearing lines with short `←` notes):
 
 ```ts
 // exact code copied from HEAD with short `←` comment on load-bearing lines
 ```
 
-If citing an existing repo mechanism or second copy, introduce and show that
-verified snippet too (exact `path:line`).
+If citing a second copy or existing repo mechanism, introduce and show that short verified snippet (`path:line`) too. Keep the prose inside Evidence to 2–4 plain sentences.
 
-> 🧭 **Alternative:** Concrete shape to move to — exact deletion, verified
-> in-repo mechanism to reuse, or owning layer where the fix belongs — plus what
-> must keep working.
+</details>
+
+> 🧭 **Alternative:** Strictly 1–2 short sentences: what to delete, reuse (`path:line`), or relocate — plus what must keep working.
 ````
 
 Card rules:
@@ -301,25 +266,27 @@ Card rules:
   Table** below matching the chapter principle's `**Sources:**` numbers. Never
   print raw constitution numbers (`per 1.6`, `3.2`), and never invent or
   misattribute a book or author.
-- **Prose budget & no clearance essays:** 4–6 plain sentences plus 1–2 verified
-  snippets per card. On `🟡`, `🟠`, or `🔴` reviews: verdict, readout, optional
-  table, cards — **done**. Never append or prepend "Checked architectural
-  facts", "What fits", or "Cleared" sections defending aspects you did not
-  flag; the verified checklist belongs **only** on `## 🟢 Right shape.`. No
-  filler, no praise padding, no diff summary.
-- **Verify every sentence (zero universal guesses):** Re-open every cited
-  `path:line` before rendering. Delete any supporting claim you did not
+- **Zero prose walls & no clearance essays:** Keep the surface scannable —
+  1 sentence under the title, 1–2 sentences in `Alternative`, and fold code +
+  2–4 sentences of proof inside `<details><summary>Evidence</summary>`. On
+  `🟡`, `🟠`, or `🔴` reviews: verdict, readout, optional table, cards —
+  **done**. Never add "Checked architectural facts", "What fits", or "Cleared"
+  sections on non-green reviews. No filler, no praise padding, no diff summary.
+- **Verify every sentence (zero universal or contract guesses):** Re-open every
+  cited `path:line` before rendering. Delete any supporting claim you did not
   directly verify in a file you read:
-  - Never write a universal negative ("no consumer reads X", "only one place
-    in the repo does Y") unless you grepped the whole repo for the symbol and
-    checked every hit — otherwise state only the specific sites you checked.
+  - **Read doc comments on touched traits, interfaces, and methods** at `base`
+    and `HEAD` before judging which layer owns cleanup, buffering, or error
+    recovery — never endorse a layer's behavior that contradicts its own
+    documented contract.
+  - Never write a universal negative ("no consumer reads X", "only one site")
+    unless you grepped the whole repo for the symbol and checked every hit.
   - Never assert "this is the right layer/place" or defend unflagged parts of
     the diff in a `🟡`/`🟠`/`🔴` readout.
   - Verify compiler, arithmetic, and language rules before citing them (e.g.,
-    exhaustive `match`/`switch` catches new variants at compile time; check bit
-    widths and counts exactly).
-  - Never assert runtime/concurrency guarantees in an `Alternative`; state
-    structural invariants instead.
+    exhaustive `match`/`switch`, exact bit widths).
+  - Never assert runtime/concurrency guarantees in an `Alternative` or
+    `🟢`-checklist; state structural facts and invariants only.
 
 ## Source Lookup Table (cite only from this table)
 
