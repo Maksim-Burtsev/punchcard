@@ -1,0 +1,27 @@
+Six findings came out of the review. The most serious is a regression this change adds: islands can lose their code editor when a host (the page embedding the islands) swaps an island's contents in place.
+
+6 findings (2 🔴 Important, 1 🟣 Pre-existing, 3 🟡 Nit):
+
+1. 🔴 Important `frontend/src/core/islands/parse.ts:456`: Once an island has been rendered, it only recognizes an editor that already carries the `data-island-code-editor` marker. Any new editor added later is ignored. `findIslandCodeEditor` switches for good to marker-only lookup when the embed is in the `islandsWithTrackedCodeEditor` WeakSet, and nothing ever removes an embed from that set. Fix: when the island has fresh source DOM (a `<marimo-cell-output>` child exists), fall back to the structural lookup that skips editors inside the output. Or clear the tracking in `retainIslandSource`/`extractRenderConfig` before re-tracking.
+
+   Failure scenario: A host that keeps the browser realm alive (`stopApp(); updatePage(); initialize()` in `main.ts`) reuses the same `<marimo-island>` element and replaces its children with new source markup: a cell output plus an unmarked display_code editor. `parseIslandElementsIntoApps` sends ISLAND_SOURCE_CHANGED_EVENT, `extractRenderConfig` runs `trackIslandCodeEditor`, and `findIslandCodeEditor` returns null because the embed is already tracked. The cell's code editor disappears, `alwaysShowRun` becomes false, and `codeCallback` can no longer read the edited code. Before this change, `querySelector` found the editor.
+
+2. 🔴 Important `frontend/src/core/islands/parse.ts:479`: An island that had no code editor on its first render can never pick one up later. `trackIslandCodeEditor` adds the embed to `islandsWithTrackedCodeEditor` even when `findIslandCodeEditor` returned null, so every later lookup asks for a marked editor that can't exist. Fix: only add the embed to the set when an editor was actually found and marked.
+
+   Failure scenario: The island first mounts with display_code=False (no editor), so it is tracked with no marked editor. Later its source is replaced with markup that includes a `<marimo-ui-element><marimo-code-editor>` sibling. `extractRenderConfig`, `materializeIslandPayload` and `extractIslandCodeFromEmbed` all return null or skip it. The editor never renders, and `materializeIslandPayload` never sets its `data-initial-value`.
+
+3. 🟣 Pre-existing `frontend/src/core/islands/components/web-components.tsx:196`: When an already-rendered island is re-initialized, the code editor React rendered last time is picked up again as 'the island's editor', even if the new payload has no editor. On a tracked island the marked editor in the old React tree still matches, `getOptionalEditor` copies its outerHTML, and `materializeIslandPayload` writes the new cell code into it. Fix: when re-extracting, only accept a marked editor if it is part of the current source, or let `materializeIslandPayload` clear or replace the editor depending on `cell.displayCode`.
+
+   Failure scenario: The island is first rendered from a payload cell with displayCode=true, so the marked editor ends up in the React tree. `initialize()` then runs again with a payload where the same cell has displayCode=false. `findIslandCodeEditor` still returns the marked editor, which then gets `data-initial-value=JSON(cell.code)` and is rendered again. The editor stays visible even though display_code is now off.
+
+4. 🟡 Nit `frontend/src/core/islands/parse.ts:461`: On an island that hasn't been tracked yet, an editor is treated as the island's own editor whenever it isn't inside that island's `<marimo-cell-output>`. That includes editors belonging to nested islands. `querySelectorAll` searches all descendants, so the first editor of an inner `<marimo-island>` placed outside the outer island's output counts as the outer island's editor. Fix: also require `editor.closest(ISLAND_TAG_NAMES.ISLAND) === embed`.
+
+   Failure scenario: An outer island contains, outside its cell output, a nested `<marimo-island>` that has its own code editor. The outer island's `extractIslandCodeFromEmbed` and `getOptionalEditor` pick up the inner island's editor and code.
+
+5. 🟡 Nit `frontend/src/core/islands/components/web-components.tsx:196`: `extractRenderConfig` searches for the editor three times: in `trackIslandCodeEditor`, in `getOptionalEditor`, and again for `editorElement`. `trackIslandCodeEditor`'s return value is thrown away. Fix: keep the element `trackIslandCodeEditor(this)` returns and pass it to `getOptionalEditor` and to the objectId lookup.
+
+   Failure scenario: No incorrect output today. But the three lookups can disagree if the tracking rules change, for example if the editor HTML ends up taken from one element and the objectId from another.
+
+6. 🟡 Nit `frontend/src/core/islands/parse.ts:443`: The new doc comments on `findIslandCodeEditor`, `trackIslandCodeEditor`, `getOptionalEditor` and the new constant are long explanations, which goes against the repo's comment convention. This affects `parse.ts` lines 443-482 and `web-components.tsx` lines 275-288. Fix: cut them down to one line each saying why.
+
+   Failure scenario: Breaks the AGENTS.md rule, which the repo-root `CLAUDE.md` pulls in via `@AGENTS.md`: "Comments should be very minimal. They should be used to explain the why, not the what. ... if you find the comment starts becoming verbose, consider refactoring the code."

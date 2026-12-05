@@ -1,0 +1,140 @@
+{
+  "slug": "starlette-3466",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "starlette-3466__R01",
+      "key_hits": {
+        "S-B1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 (starlette/routing.py:679) identifies that Router now classifies routes by isinstance(route, (Route, WebSocketRoute)) / Mount and route.path/param_convertors before calling matches(), so subclasses overriding matches() to match outside their declared path (e.g. case-insensitive matching, alias paths, custom path_regex) are silently never offered requests outside their index bucket, pointing out the docs/routing.md:279-281 restriction."
+        },
+        "S-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "S-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "S-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "RouteIndex boundary leaks internal storage representation and duplicates path-template parsing",
+          "location": "starlette/_route_index.py:23-24, starlette/routing.py:690",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "RouteIndex.add_prefix re-parses path-template syntax with '\"{\" in segment' alongside compile_path/PARAM_REGEX, and Router._candidate_routes inspects isinstance(candidates, Sequence) and len(candidates) == len(routes) to take a shortcut, coupling Router to RouteIndex's return representation."
+        },
+        {
+          "claim": "Closed isinstance dispatch forces Router edits for new path-routed BaseRoute subclasses",
+          "location": "starlette/routing.py:678-687",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Because Router branches on isinstance against Route, WebSocketRoute, and Mount, any new custom path-routed BaseRoute subclass silently falls into the fallback group checked on every request unless Router itself is edited."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "starlette-3466__R02",
+      "key_hits": {
+        "S-B1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 (starlette/routing.py:679) identifies that Router filters subclasses of Route, WebSocketRoute, and Mount by concrete type and declared path string before their overridden matches() runs, causing third-party subclasses matching more widely than their declared path to silently fall through to a 404, citing docs/routing.md:280 and CountingRoute in tests/middleware/test_opentelemetry.py:191."
+        },
+        "S-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "S-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "S-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "RouteIndex is a shallow half of a split: Router holds the build policy and decodes match()'s return representation while RouteIndex re-parses template syntax",
+          "location": "starlette/_route_index.py:22, starlette/routing.py:689",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Router owns the exact/prefix/fallback population loop and decodes whether match() returned a list vs heapq.merge via isinstance(candidates, Sequence) and len(candidates) == len(routes), while RouteIndex.add_prefix re-parses dynamic segments with '\"{\" in segment' separately from compile_path/PARAM_REGEX."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "starlette-3466__R03",
+      "key_hits": {
+        "S-B1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 (starlette/routing.py:679) identifies that Router uses isinstance(route, (Route, WebSocketRoute)) / Mount plus route.path and route.param_convertors before calling matches(), so existing Route, WebSocketRoute, or Mount subclasses whose matches() accepts paths outside their literal path stop being consulted without error, citing docs/routing.md:279-281."
+        },
+        "S-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "S-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "S-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Index classification is split across Router and RouteIndex, and Router infers the full-scan fast path from return type and length",
+          "location": "starlette/routing.py:690, starlette/_route_index.py:22-27",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Router owns exact/prefix/fallback classification and infers 'all routes' from isinstance(candidates, Sequence) and len(candidates) == len(routes) (list vs heapq.merge), while RouteIndex.add_prefix separately re-parses path-param syntax via '\"{\" in segment' alongside compile_path/PARAM_REGEX."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

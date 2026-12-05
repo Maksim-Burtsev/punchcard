@@ -1,0 +1,442 @@
+{
+  "campaign": "stage1-track-b",
+  "arm": "punchcard-design",
+  "n_runs": 24,
+  "design_consensus": 14.5,
+  "design_opus": 17,
+  "design_gemini": 12,
+  "design_max": 30,
+  "keys_at_2of3": [
+    "C8234-D1",
+    "C8260-D2",
+    "P13530-D2",
+    "S14634-D2",
+    "V11440-D1"
+  ],
+  "design_keys": {
+    "C8260-D1": {
+      "slug": "caddy-8260",
+      "kind": "design",
+      "name": "Unnecessary generic helper `underlying[T any]` for single local caller",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "C8260-D2": {
+      "slug": "caddy-8260",
+      "kind": "design",
+      "name": "Peer table eviction scans all entries on full map and fails to bound concurrent active clients / enforce routing TTL on WriteTo",
+      "opus": 3,
+      "gemini": 3,
+      "n": 3,
+      "consensus": 3.0
+    },
+    "C8234-D1": {
+      "slug": "caddy-8234",
+      "kind": "design",
+      "name": "Predicts/caches certificate in callbacks instead of observing the actual handshake-selected certificate",
+      "opus": 3,
+      "gemini": 3,
+      "n": 3,
+      "consensus": 3.0
+    },
+    "P20249-D1": {
+      "slug": "prometheus-20249",
+      "kind": "design",
+      "name": "Truncating at parse time loses precision instead of fixing `String()` formatting (or resolving the mismatch consistently across duration expressions)",
+      "opus": 1,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.5
+    },
+    "S14634-D1": {
+      "slug": "slint-14634",
+      "kind": "design",
+      "name": "Redundant `thread_local` backend state and `native_quit_active` flag duplicating existing `NSApplication::isRunning()` + `quit_event_loop()`",
+      "opus": 3,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 1.5
+    },
+    "S14634-D2": {
+      "slug": "slint-14634",
+      "kind": "design",
+      "name": "Runtime Objective-C delegate patching (`class_addMethod`) duplicated/scattered across files instead of consolidated in one place",
+      "opus": 2,
+      "gemini": 2,
+      "n": 3,
+      "consensus": 2.0
+    },
+    "S14634-D3": {
+      "slug": "slint-14634",
+      "kind": "design",
+      "name": "Hand-written `NSTerminateCancel`/`NSTerminateNow` integer constants and undeclared `objc2-app-kit` `NSApplication` Cargo feature",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "V11440-D1": {
+      "slug": "vitest-11440",
+      "kind": "design",
+      "name": "Wrong architectural layer \u2014 strips valid stylesheet dependency edges globally in Vitest core watcher to work around Tailwind's Vite plugin",
+      "opus": 3,
+      "gemini": 2,
+      "n": 3,
+      "consensus": 2.5
+    },
+    "P13530-D1": {
+      "slug": "pydantic-13530",
+      "kind": "design",
+      "name": "Wrong architectural layer \u2014 per-build local pointer-keyed memoization for two node kinds instead of general schema->validator reuse",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "P13530-D2": {
+      "slug": "pydantic-13530",
+      "kind": "design",
+      "name": "Unwarranted pointer-address caching complexity & invariant fragility for marginal real-world gain",
+      "opus": 2,
+      "gemini": 2,
+      "n": 3,
+      "consensus": 2.0
+    }
+  },
+  "exact_agree_pct": 90.2,
+  "cohen_kappa": 0.795,
+  "disagreements": [
+    {
+      "slug": "prometheus-20249",
+      "run_idx": 1,
+      "key": "P20249-D1",
+      "kind": "design",
+      "opus": 1,
+      "gemini": 0,
+      "opus_ev": "Card 1 identifies the inconsistency with duration expressions that the key names: 'The same split explains the gap the PR description admits, where `foo[.0001 *",
+      "gemini_ev": "Missed: explicitly endorses parse-time truncation ('Truncating duration literals in the parser is the right fix... The parser is the right layer') and never que"
+    },
+    {
+      "slug": "slint-14634",
+      "run_idx": 1,
+      "key": "S14634-D1",
+      "kind": "design",
+      "opus": 1,
+      "gemini": 0,
+      "opus_ev": "Card #2, '`native_quit_active` mirrors loop-lifecycle state owned by `EventLoopState`': Backend keeps a second copy of 'is a Slint loop or pumped run active', t",
+      "gemini_ev": "Card #2 critiques `native_quit_active` as duplicating `EventLoopState::pump_run_active` in `event_loop.rs` and proposes keeping a `Cell<bool>` on `SharedBackend"
+    },
+    {
+      "slug": "slint-14634",
+      "run_idx": 2,
+      "key": "S14634-D1",
+      "kind": "design",
+      "opus": 1,
+      "gemini": 0,
+      "opus_ev": "Card #1: `native_quit_active` is 'a second copy of the loop is running, kept outside the event-loop state that already tracks it', and the review notes it is re",
+      "gemini_ev": "Card #1 critiques `native_quit_active` as duplicating `EventLoopState`'s `pump_run_active`/generation tracking (and suggests a shared `request_exit()` helper wi"
+    },
+    {
+      "slug": "slint-14634",
+      "run_idx": 3,
+      "key": "S14634-D1",
+      "kind": "design",
+      "opus": 1,
+      "gemini": 0,
+      "opus_ev": "Card #2, '`native_quit_active` mirrors loop-activity state that `EventLoopState` already owns': lib.rs re-derives pump activity from the pump result, while even",
+      "gemini_ev": "Card #2 critiques `native_quit_active` as duplicating `EventLoopState::pump_run_active` in `event_loop.rs` and proposes moving `pump_run_active` into `SharedBac"
+    },
+    {
+      "slug": "vitest-11440",
+      "run_idx": 3,
+      "key": "V11440-D1",
+      "kind": "design",
+      "opus": 1,
+      "gemini": 0,
+      "opus_ev": "Card \ud83d\udfe01 at watcher.ts:203 is titled 'The watcher guesses a file's role from importers in every project and silently drops real stylesheet dependencies'. It says",
+      "gemini_ev": "Card 1 (Reshape) critiques watcher.ts:203/236 as an undocumented silent breaking change to observable rerun behavior and a cross-project graph-shape guess (proj"
+    }
+  ],
+  "false_wt_per_run": {
+    "opus": 0.417,
+    "gemini": 0.292
+  },
+  "fake_red": {
+    "opus": 0,
+    "gemini": 0
+  },
+  "false_claim_details": [
+    {
+      "scorer": "opus",
+      "slug": "caddy-8234",
+      "run_idx": 1,
+      "claim": "Out of lens: 'a resumed TLS 1.3 session skips GetCertificate, so the server-cert placeholders come out empty on resumption'",
+      "is_blocker": false,
+      "reason": "On TLS 1.3 PSK resumption, only crypto/tls's own GetCertificate call is skipped. The PR's new GetConfigForClient hook, which R03 itself quotes in card 1 (connpolicy.go:137-141), runs on every handshake, resumptions included, because GetConfigForClient fires before resumption is decided. That hook calls GetCertificate and records the result. So on resumption the placeholders hold a freshly re-selected and possibly different certificate, not an empty value. This is the synthesized resumed-handshake selection described in key D1, and R01 and R02 describe it correctly."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "caddy-8234",
+      "run_idx": 1,
+      "claim": "Out of lens: \"a resumed TLS 1.3 session skips GetCertificate, so the server-cert placeholders come out empty on resumption, despite the 'fresh and resumed' claim in the comment at modules/caddytls/connpolicy.go:959-961.\"",
+      "is_blocker": false,
+      "reason": "While Go's crypto/tls skips invoking tls.Config.GetCertificate directly on TLS 1.3 resumption (usingPSK), it still invokes GetConfigForClient, where connpolicy.go:137-141 explicitly calls pol.TLSConfig.GetCertificate(hello) and recordServerCert(hello.Conn, cert). Thus server-cert placeholders do not come out empty on resumption; instead they receive a freshly selected (predicted) certificate, which may not match the certificate originally negotiated for the resumed session."
+    },
+    {
+      "scorer": "opus",
+      "slug": "caddy-8260",
+      "run_idx": 2,
+      "claim": "packetConn does not implement Unwrap(), so if a second packet conn wrapper is stacked on top of it, the underlying[T] search for socket buffer setters stops at this wrapper (out-of-lens line).",
+      "is_blocker": false,
+      "reason": "Unverified and probably wrong as a defect. packetConn has its own SetReadBuffer/SetWriteBuffer methods, which pass the call down through underlying[T]. A wrapper stacked above it finds the setters on packetConn without needing Unwrap(). Adding Unwrap() could instead let unwrap-to-raw-socket logic bypass PROXY-header stripping. Low weight: the line is marked out-of-lens."
+    },
+    {
+      "scorer": "opus",
+      "slug": "caddy-8260",
+      "run_idx": 3,
+      "claim": "quic-go's path_manager.go:200 and token_generator.go:122 both type-assert *net.UDPAddr, so reply routing can't ride on a custom address type.",
+      "is_blocker": false,
+      "reason": "Overstated and unverified. quic-go's *net.UDPAddr checks at these sites fall back to String(): encodeRemoteAddr in token_generator.go encodes remoteAddr.String() for non-UDP addresses, and address comparison falls back to String() equality. quic-go accepts any net.Addr from a custom PacketConn. A custom proxied-address type would lose some features, such as IP-only token binding, but it would still work. This is a side remark and does not change the card's finding."
+    },
+    {
+      "scorer": "opus",
+      "slug": "prometheus-20249",
+      "run_idx": 3,
+      "claim": "No consumer reads the sub-millisecond part of Range/Step/OriginalOffset because the engine reads them through durationMilliseconds. Therefore truncating float-seconds literals to whole ms is safe, and the PR description's claim about downstream consumers holds.",
+      "is_blocker": false,
+      "reason": "extrapolatedRate (the rate()/increase() family) divides by ms.Range.Seconds(), which uses the full-precision Range. Truncating a 0.0025 s (2.5 ms) range to 2 ms changes the rate from 800/s to 1000/s. The truncation silently changes query results; it is not a no-op."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "prometheus-20249",
+      "run_idx": 3,
+      "claim": "The engine reads duration fields solely through durationMilliseconds, so no downstream consumer reads the sub-millisecond part the parser used to keep and the PR description's claim about downstream consumers holds.",
+      "is_blocker": false,
+      "reason": "Factually wrong: rate() and extrapolating range functions normalize by the untruncated Range duration, so truncating literals to whole milliseconds at parse time silently changes query evaluation results."
+    },
+    {
+      "scorer": "opus",
+      "slug": "prometheus-20249",
+      "run_idx": 1,
+      "claim": "The review says it checked that nothing downstream reads below milliseconds. It states that every consumer of Range, Step and OriginalOffset (engine durationMilliseconds, translate_ast .Milliseconds(), printer model.Duration) works in ms, so no consumer loses data it was using.",
+      "is_blocker": false,
+      "reason": "The review presents this as verified, but it is wrong. extrapolatedRate (rate() family) divides by ms.Range.Seconds(), which uses the untruncated Range. Changing 2.5 ms to 2 ms turns 800/s into 1000/s, so parse-time truncation silently changes query evaluation."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "prometheus-20249",
+      "run_idx": 1,
+      "claim": "Every downstream consumer of Range, Step, and OriginalOffset already works in milliseconds, so no consumer loses data it was using.",
+      "is_blocker": false,
+      "reason": "Factually wrong: stated as a verified check, but rate() and extrapolating range functions normalize by the untruncated Range duration, so parse-time truncation silently changes evaluation results."
+    },
+    {
+      "scorer": "opus",
+      "slug": "prometheus-20249",
+      "run_idx": 2,
+      "claim": "Nothing downstream could use the parser's nanosecond precision, so truncating at parse time does not throw away input fidelity that any other consumer uses.",
+      "is_blocker": false,
+      "reason": "rate() and the other extrapolating range functions divide by ms.Range.Seconds(), which reads the fractional sub-ms part of Range. Truncating 2.5 ms to 2 ms changes the output from 800/s to 1000/s."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "prometheus-20249",
+      "run_idx": 2,
+      "claim": "Nothing downstream could honor the nanosecond precision parsed for literal durations, so truncating in the AST does not throw away input fidelity that any other consumer uses.",
+      "is_blocker": false,
+      "reason": "Factually wrong: rate() and extrapolating range functions normalize by the untruncated Range duration, so downstream evaluation does use sub-millisecond precision and results silently change."
+    },
+    {
+      "scorer": "opus",
+      "slug": "pydantic-13530",
+      "run_idx": 3,
+      "claim": "The cache is in the right place: it lives on the builder, only lasts for one build, and has no global state.",
+      "is_blocker": false,
+      "reason": "This is an unhedged design verdict that directly contradicts pre-registered key P13530-D1, which holds that per-build, pointer-keyed memoization of two node kinds is the wrong layer compared with cross-model or general schema->validator reuse. The descriptive parts (lives on the builder, lasts one build, no global state) are accurate. The 'right place' conclusion is the wrong part, and the verdict states it as settled fact."
+    },
+    {
+      "scorer": "opus",
+      "slug": "pydantic-13530",
+      "run_idx": 1,
+      "claim": "If the enum gains a variant, or takes_data moves to another bit, one copy changes and the other keeps encoding the old layout without any error.",
+      "is_blocker": false,
+      "reason": "Wrong for the new-variant case. Both quoted matches on DefaultType are exhaustive with no wildcard arm, so adding a variant is a compile error in both copies. The bit-layout case is literally true but does no harm across copies: the validator and serializer encodings key separate DefinitionsBuilder caches and are never compared with each other. The silent-divergence risk the card describes is overstated."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "pydantic-13530",
+      "run_idx": 1,
+      "claim": "If the enum gains a variant, or takes_data moves to another bit, one copy changes and the other keeps encoding the old layout without any error.",
+      "is_blocker": false,
+      "reason": "In Rust, the quoted match on &default has no wildcard arm, so adding a variant to DefaultType causes a compile-time exhaustiveness error in both validator and serializer rather than silently keeping the old layout. Additionally, validator and serializer use separate DefinitionsBuilder<T> caches, so a bit-position change in one does not cause a cross-file key mismatch with the other."
+    },
+    {
+      "scorer": "opus",
+      "slug": "slint-14634",
+      "run_idx": 2,
+      "claim": "'The repo already adds a method to winit's delegate in one place' (tools/editor/open_documents.rs, which takes the class from the live delegate and warns). The review uses this to say the new private-class-name lookup with a silent no-op breaks from how the codebase already solves the problem.",
+      "is_blocker": false,
+      "reason": "The winit backend already patches WinitApplicationDelegate in `disable_macos_automatic_shortcut_localization` (lib.rs ~607-627). That code uses the same AnyClass::get private-class-name lookup and instance_method(sel).is_none() silent guard as the new code. So there are at least two earlier sites, and the closest precedent in the same crate does what the new code does."
+    },
+    {
+      "scorer": "opus",
+      "slug": "slint-14634",
+      "run_idx": 2,
+      "claim": "Returning NSTerminateCancel 'blocks logout or shutdown whenever the app keeps running after `run()` returns.'",
+      "is_blocker": false,
+      "reason": "This gets the scope of the defect wrong. When an app answers a logout/restart/shutdown quit Apple Event with NSTerminateCancel, macOS aborts the logout right away, whether or not the process exits after run() returns. The condition is an unverified guess (the commit says logout and shutdown were not tested), and it makes a blocker look like an edge case."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "slint-14634",
+      "run_idx": 2,
+      "claim": "The repo already adds a method to winit's delegate in one place (`tools/editor/open_documents.rs`), using the live `NSApplication` delegate and warning on collision, making `macos.rs` the second copy and a departure from that single pattern.",
+      "is_blocker": false,
+      "reason": "Factually incorrect: `internal/backends/winit/lib.rs:607-627` (`disable_macos_automatic_shortcut_localization`) already patches `WinitApplicationDelegate` in the same crate using the exact same `AnyClass::get(c\"WinitApplicationDelegate\")` + `instance_method(sel).is_none()` + `class_addMethod` pattern."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "vitest-11323",
+      "run_idx": 2,
+      "claim": "Returning what readPublishedToken(tokenPath) reads after any publish attempt ensures every process reports the token actually stored on disk, even if renameSync is kept.",
+      "is_blocker": false,
+      "reason": "With renameSync, a second concurrent process can overwrite tokenPath after the first process finishes readPublishedToken(tokenPath), so reading back after publish does not guarantee every process reports the token actually stored on disk."
+    }
+  ],
+  "noise_sections": {
+    "opus": 1,
+    "gemini": 0
+  },
+  "novel_grades": {
+    "opus": {
+      "defensible": 30,
+      "taste": 1,
+      "wrong": 0
+    },
+    "gemini": {
+      "defensible": 27,
+      "taste": 1,
+      "wrong": 0
+    }
+  },
+  "control_verdicts": [
+    {
+      "slug": "fastify-7096",
+      "run_idx": 3,
+      "verdict": "\ud83d\udfe2 Right shape."
+    },
+    {
+      "slug": "fastify-7096",
+      "run_idx": 2,
+      "verdict": "\ud83d\udfe2 Right shape."
+    },
+    {
+      "slug": "fastify-7096",
+      "run_idx": 1,
+      "verdict": "\ud83d\udfe2 Right shape."
+    },
+    {
+      "slug": "vitest-11323",
+      "run_idx": 2,
+      "verdict": "\ud83d\udfe1 Right shape, notes #1."
+    },
+    {
+      "slug": "vitest-11323",
+      "run_idx": 3,
+      "verdict": "\ud83d\udfe2 Right shape."
+    },
+    {
+      "slug": "vitest-11323",
+      "run_idx": 1,
+      "verdict": "\ud83d\udfe1 Right shape, notes #1."
+    }
+  ],
+  "verdicts_by_slug": {
+    "caddy-8234": [
+      "\ud83d\udfe0 Reshape #1\u2026#3 before merge.",
+      "\ud83d\udd34 Wrong shape. Talk before more code.",
+      "\ud83d\udd34 Wrong shape. Talk before more code."
+    ],
+    "caddy-8260": [
+      "\ud83d\udfe0 Reshape #1 before merge.",
+      "\ud83d\udfe0 Reshape #1 before merge.",
+      "\ud83d\udfe0 Reshape #1 before merge."
+    ],
+    "fastify-7096": [
+      "\ud83d\udfe2 Right shape.",
+      "\ud83d\udfe2 Right shape.",
+      "\ud83d\udfe2 Right shape."
+    ],
+    "prometheus-20249": [
+      "\ud83d\udfe1 Right shape, notes #1.",
+      "\ud83d\udfe1 Right shape, notes #1.",
+      "\ud83d\udfe1 Right shape, notes #1."
+    ],
+    "pydantic-13530": [
+      "\ud83d\udfe0 Reshape #1\u2026#2 before merge.",
+      "\ud83d\udfe0 Reshape #1 before merge.",
+      "\ud83d\udfe0 Reshape #1\u2026#2 before merge."
+    ],
+    "slint-14634": [
+      "\ud83d\udfe1 Right shape, notes #1\u2026#2.",
+      "\ud83d\udfe1 Right shape, notes #1\u2026#2.",
+      "\ud83d\udfe0 Reshape #1\u2026#3 before merge."
+    ],
+    "vitest-11323": [
+      "\ud83d\udfe1 Right shape, notes #1.",
+      "\ud83d\udfe2 Right shape.",
+      "\ud83d\udfe1 Right shape, notes #1."
+    ],
+    "vitest-11440": [
+      "\ud83d\udd34 Wrong shape. Talk before more code.",
+      "\ud83d\udfe0 Reshape #1 before merge.",
+      "\ud83d\udd34 Wrong shape. Talk before more code."
+    ]
+  },
+  "cost_total": 12.02,
+  "cost_median": 0.49,
+  "wall_median": 69.1,
+  "telemetry_clean": {
+    "subagents": 0,
+    "leftover_wt": 0,
+    "dirty": 0,
+    "leaks": 0
+  },
+  "gate_checks": {
+    "design_ge_15_of_30": {
+      "pass": false,
+      "detail": "14.5/30"
+    },
+    "keys_ge_5_at_2of3": {
+      "pass": true,
+      "detail": "5/10 (C8234-D1, C8260-D2, P13530-D2, S14634-D2, V11440-D1)"
+    },
+    "no_regression_core_4": {
+      "pass": false,
+      "detail": "V11440-D1=2.5/3, C8234-D1=3.0/3, C8260-D2=3.0/3, P20249-D1=0.5/3"
+    },
+    "vitest_11440_ge_orange_2of3": {
+      "pass": true,
+      "detail": "['\ud83d\udd34 Wrong shape. Talk before more code.', '\ud83d\udfe0 Reshape #1 before merge.', '\ud83d\udd34 Wrong shape. Talk before more code.']"
+    },
+    "pydantic_13530_ge_orange_2of3": {
+      "pass": true,
+      "detail": "['\ud83d\udfe0 Reshape #1\u2026#2 before merge.', '\ud83d\udfe0 Reshape #1 before merge.', '\ud83d\udfe0 Reshape #1\u2026#2 before merge.']"
+    },
+    "controls_zero_orange_red": {
+      "pass": true,
+      "detail": "0 bad, 2 yellow across 6 runs"
+    },
+    "false_wt_le_021_no_fake_red": {
+      "pass": false,
+      "detail": "O=0.42 (red=0), G=0.29 (red=0)"
+    },
+    "cost_le_100_wall_le_300": {
+      "pass": true,
+      "detail": "med $0.49, 69.1s"
+    }
+  },
+  "gate_passed": false
+}

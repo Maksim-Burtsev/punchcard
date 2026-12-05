@@ -1,0 +1,170 @@
+{
+  "caddy-8234__R01": {
+    "slug": "caddy-8234",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udfe0 Reshape #1\u2026#3 before merge."
+  },
+  "caddy-8234__R02": {
+    "slug": "caddy-8234",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udd34 Wrong shape. Talk before more code."
+  },
+  "caddy-8234__R03": {
+    "slug": "caddy-8234",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udd34 Wrong shape. Talk before more code."
+  },
+  "caddy-8260__R01": {
+    "slug": "caddy-8260",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udfe0 Reshape #1 before merge."
+  },
+  "caddy-8260__R02": {
+    "slug": "caddy-8260",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udfe0 Reshape #1 before merge."
+  },
+  "caddy-8260__R03": {
+    "slug": "caddy-8260",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udfe0 Reshape #1 before merge."
+  },
+  "fastify-7096__R01": {
+    "slug": "fastify-7096",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udfe2 Right shape."
+  },
+  "fastify-7096__R02": {
+    "slug": "fastify-7096",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udfe2 Right shape."
+  },
+  "fastify-7096__R03": {
+    "slug": "fastify-7096",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udfe2 Right shape."
+  },
+  "prometheus-20249__R01": {
+    "slug": "prometheus-20249",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udfe1 Right shape, notes #1."
+  },
+  "prometheus-20249__R02": {
+    "slug": "prometheus-20249",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udfe1 Right shape, notes #1."
+  },
+  "prometheus-20249__R03": {
+    "slug": "prometheus-20249",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udfe1 Right shape, notes #1."
+  },
+  "pydantic-13530__R01": {
+    "slug": "pydantic-13530",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udfe0 Reshape #1\u2026#2 before merge."
+  },
+  "pydantic-13530__R02": {
+    "slug": "pydantic-13530",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udfe0 Reshape #1 before merge."
+  },
+  "pydantic-13530__R03": {
+    "slug": "pydantic-13530",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udfe0 Reshape #1\u2026#2 before merge."
+  },
+  "slint-14634__R01": {
+    "slug": "slint-14634",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udfe1 Right shape, notes #1\u2026#2."
+  },
+  "slint-14634__R02": {
+    "slug": "slint-14634",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udfe1 Right shape, notes #1\u2026#2."
+  },
+  "slint-14634__R03": {
+    "slug": "slint-14634",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udfe0 Reshape #1\u2026#3 before merge."
+  },
+  "vitest-11323__R01": {
+    "slug": "vitest-11323",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udfe1 Right shape, notes #1."
+  },
+  "vitest-11323__R02": {
+    "slug": "vitest-11323",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udfe2 Right shape."
+  },
+  "vitest-11323__R03": {
+    "slug": "vitest-11323",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udfe1 Right shape, notes #1."
+  },
+  "vitest-11440__R01": {
+    "slug": "vitest-11440",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udd34 Wrong shape. Talk before more code."
+  },
+  "vitest-11440__R02": {
+    "slug": "vitest-11440",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udfe0 Reshape #1 before merge."
+  },
+  "vitest-11440__R03": {
+    "slug": "vitest-11440",
+    "campaign": "stage1-track-b",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udd34 Wrong shape. Talk before more code."
+  }
+}

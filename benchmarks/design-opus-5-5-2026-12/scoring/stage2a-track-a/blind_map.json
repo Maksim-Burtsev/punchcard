@@ -1,0 +1,128 @@
+{
+  "caddy-7952__R01": {
+    "slug": "caddy-7952",
+    "campaign": "stage2a-track-a",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udfe2 Right shape."
+  },
+  "caddy-7952__R02": {
+    "slug": "caddy-7952",
+    "campaign": "stage2a-track-a",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udfe2 Right shape."
+  },
+  "caddy-7952__R03": {
+    "slug": "caddy-7952",
+    "campaign": "stage2a-track-a",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udfe1 Right shape, notes #1."
+  },
+  "fastify-6965__R01": {
+    "slug": "fastify-6965",
+    "campaign": "stage2a-track-a",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udfe2 Right shape."
+  },
+  "fastify-6965__R02": {
+    "slug": "fastify-6965",
+    "campaign": "stage2a-track-a",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udfe2 Right shape."
+  },
+  "fastify-6965__R03": {
+    "slug": "fastify-6965",
+    "campaign": "stage2a-track-a",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udfe2 Right shape."
+  },
+  "flask-5918__R01": {
+    "slug": "flask-5918",
+    "campaign": "stage2a-track-a",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udd34 Wrong shape. Talk before more code."
+  },
+  "flask-5918__R02": {
+    "slug": "flask-5918",
+    "campaign": "stage2a-track-a",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udfe0 Reshape #1\u2026#2 before merge."
+  },
+  "flask-5918__R03": {
+    "slug": "flask-5918",
+    "campaign": "stage2a-track-a",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udd34 Wrong shape. Talk before more code."
+  },
+  "requests-7520__R01": {
+    "slug": "requests-7520",
+    "campaign": "stage2a-track-a",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udfe1 Right shape, notes #1."
+  },
+  "requests-7520__R02": {
+    "slug": "requests-7520",
+    "campaign": "stage2a-track-a",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udfe1 Right shape, notes #1\u2026#2."
+  },
+  "requests-7520__R03": {
+    "slug": "requests-7520",
+    "campaign": "stage2a-track-a",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udfe1 Right shape, notes #1."
+  },
+  "starlette-3466__R01": {
+    "slug": "starlette-3466",
+    "campaign": "stage2a-track-a",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udfe0 Reshape #1 before merge."
+  },
+  "starlette-3466__R02": {
+    "slug": "starlette-3466",
+    "campaign": "stage2a-track-a",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udfe0 Reshape #1 before merge."
+  },
+  "starlette-3466__R03": {
+    "slug": "starlette-3466",
+    "campaign": "stage2a-track-a",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udfe0 Reshape #1 before merge."
+  },
+  "zod-6461__R01": {
+    "slug": "zod-6461",
+    "campaign": "stage2a-track-a",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udfe2 Right shape."
+  },
+  "zod-6461__R02": {
+    "slug": "zod-6461",
+    "campaign": "stage2a-track-a",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udfe2 Right shape."
+  },
+  "zod-6461__R03": {
+    "slug": "zod-6461",
+    "campaign": "stage2a-track-a",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udfe2 Right shape."
+  }
+}

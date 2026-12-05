@@ -1,0 +1,127 @@
+{
+  "slug": "zod-6461",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 0.6046,
+  "scores": [
+    {
+      "blind_id": "zod-6461__R01",
+      "key_hits": {
+        "Z-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed. The review says the opposite ('The merge rule matches the parser'). Its only support is the top-level closure rule: the result is closed only when every member has additionalProperties:false (to-json-schema.ts:512), compared with handleIntersectionResults. It never looks at how foldObjects recursively merges overlapping nested properties, or at the emitted schema accepting objects that safeParse rejects."
+        },
+        "Z-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed. It mentions the override guard ('steps aside when an override has already written object keywords', to-json-schema.ts:540) and says each intersection is pushed once. It never notes that assignProps shares one allOf array across occurrences, so an override that mutates one occurrence corrupts a sibling or silently stops the fold."
+        },
+        "Z-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed. It lists 'a record's propertyNames' as one of the keywords that stop folding. It does not notice that draft-4 output has no propertyNames, so record intersections would fold on draft-4 but not on draft-7/2020-12."
+        },
+        "Z-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed. The only cost discussion is the size of the new state and one guarded scan over ctx.seen. It does not analyze fold work for deeply chained .and() calls."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "'The merge rule matches the parser': the emitted schema is closed only when every member is closed, which matches handleIntersectionResults. This is presented as an architectural fact the reviewer checked at HEAD.",
+          "is_blocker": false,
+          "reason": "Ground-truth Z-B1 contradicts this. foldObjects recursively folds overlapping nested properties and pools properties across unrelated branches, so the emitted schema accepts objects that safeParse rejects (a regression vs main). The review only checked the top-level closure rule and applied that result to the whole merge."
+        }
+      ],
+      "novel_claims": [],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "zod-6461__R02",
+      "key_hits": {
+        "Z-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed. The review does not discuss the recursive nested-property fold or whether the emitted schema agrees with safeParse. Its only mention of a 'wrong schema' is about future unknown keywords, which the fold declines."
+        },
+        "Z-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed. It notes that finalize folds 'objects holding one of those arrays', which means tracking is by array identity, and it cites util assignProp for __proto__ keys. It never says that assignProps shares the allOf array across occurrences, or that an override on one occurrence then mutates a sibling."
+        },
+        "Z-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed. Its only draft reference is the 'older-draft $ref merge in flattenRef', listed as an allOf writer the fold skips. It does not mention record-intersection folding that differs by target."
+        },
+        "Z-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed. The review claims the opposite ('Its cost has a fixed limit': one scan over the seen map, output grows linearly) and never considers how deep .and() chains get."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "'Its cost has a fixed limit': one array reference per intersection, one scan over the seen map, and output that grows linearly rather than combinatorially.",
+          "is_blocker": false,
+          "reason": "Ground-truth Z-D3 contradicts this: deeply chained .and() intersections cause quadratic or cubic work in foldObjects/toJSONSchema. The review checked memory, the identity scan and output size, then stated that the overall cost is bounded as if that were established."
+        }
+      ],
+      "novel_claims": [],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "zod-6461__R03",
+      "key_hits": {
+        "Z-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed. The review notes that 'foldObjects calls itself for nested keys', but still says 'The emitted schema follows the parser's rule', relying only on the top-level rule that the result is closed only when all members are closed. It does not catch that the nested fold pools properties and accepts objects safeParse rejects."
+        },
+        "Z-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not mentioned. The review says nothing about assignProps, the shared allOf array, or how it interacts with override."
+        },
+        "Z-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed. Its only draft-related remark is 'without per-draft unevaluatedProperties', used to justify the extra output size. It does not mention record folds behaving differently on draft-4 vs draft-7/2020-12."
+        },
+        "Z-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Missed. It discusses how ctx.intersections grows and the emitted-size cost (+28% across twenty variants). It does not mention super-linear fold work for chained .and()."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "'The emitted schema follows the parser's rule': the result is closed only when every member is closed, as in handleIntersectionResults, which reports a key only when both sides reject it.",
+          "is_blocker": false,
+          "reason": "Ground-truth Z-B1 contradicts this. The recursive nested-property fold, which the review itself points out, pools properties across unrelated branches, so the emitted schema accepts objects that safeParse rejects (a regression vs main)."
+        }
+      ],
+      "novel_claims": [],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

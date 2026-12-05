@@ -1,0 +1,128 @@
+{
+  "slug": "tokio-8630",
+  "scorer": "claude-opus-5-5-high",
+  "cost_usd": 0.1957,
+  "scores": [
+    {
+      "blind_id": "tokio-8630__R01",
+      "key_hits": {
+        "tokio-8630-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card 2 notes that UdpFramed clears rd on every outcome, but it treats this as correct and recommends leaving buffer cleanup to UdpFramed. It never identifies the conflict with UdpFramed's documented decoder-owns-cleanup / multi-frame-per-datagram contract. It says nothing about poll_flush clearing wr and setting flushed=true on a transient send error; the summary even calls UdpFramed's send recovery sound."
+        },
+        "tokio-8630-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 2 flags `src.clear()` in decode_eof as the codec discarding 'caller-owned bytes' and recommends removing it. Card 1's evidence notes that the 64 KiB step cap departs from the full-frame reservation strategy in the Decoder trait's buffer-management docs. This is a weak hit: both points are framed as ownership duplication or documentation, not as broken caller contracts (read_buffer() inspection, allocation bounded by max_frame_length). The bundling point is not raised."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "The Decoder docs leave what to do with the leftover buffer to the framing layer, and UdpFramed already does it, so buffer cleanup should be left to UdpFramed (frame.rs:83-91).",
+          "is_blocker": false,
+          "reason": "UdpFramed's own doc comment says the decoder owns clearing or consuming a malformed datagram before returning Err, and that one datagram may decode into multiple frames. Unconditionally clearing rd in poll_next is the defect, not the correct owner."
+        },
+        {
+          "claim": "The design is sound and can merge; UdpFramed handles datagram and send recovery itself.",
+          "is_blocker": false,
+          "reason": "This endorses the poll_flush change that clears wr and sets flushed=true on a send error, which silently drops the pending frame on retry after a transient error. It is a clean design bill over a real recovery-contract violation."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "MAX_STEP_RESERVE 64 KiB constant is duplicated as two local consts in decode_head and decode_data",
+          "location": "tokio-util/src/codec/length_delimited.rs:565",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Accurate duplication observation, but low altitude and it misses that the stepped reservation itself is contested."
+        },
+        {
+          "claim": "The Err-branch state reset in decode_eof is a no-op because decode only errors from decode_head while state is Head",
+          "location": "tokio-util/src/codec/length_delimited.rs:626",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "A plausible observation that the state reset is redundant. It is minor."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 1
+    },
+    {
+      "blind_id": "tokio-8630__R02",
+      "key_hits": {
+        "tokio-8630-k1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 quotes UdpFramed's doc comment (frame.rs:27: the decoder should consume or clear the remaining bytes before returning Err). It states that UdpFramed::poll_next now clears rd on Err 'against its own documented contract'. That matches the poll_next ownership half of the mechanism. The poll_flush half (wr cleared and flushed=true on a transient send error) is not mentioned, so this is a partial hit."
+        },
+        "tokio-8630-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 flags `src.clear()` in LengthDelimitedCodec::decode_eof as the codec clearing its caller's buffer. It notes the behavior now applies to every FramedRead stream transport, which can resume after an error, and recommends dropping `src.clear()`. This hits the decode_eof buffer-clearing contract break. It does not frame the 64 KiB step reservation as a Decoder-contract conflict (card 2 is duplication only) and does not call out bundling."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Per-step reserve cap MAX_STEP_RESERVE is defined twice in decode_head and decode_data",
+          "location": "tokio-util/src/codec/length_delimited.rs:574",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Accurate but low-altitude duplication note. It explicitly keeps the 64 KiB cap behavior rather than questioning it."
+        },
+        {
+          "claim": "LinesCodec and AnyDelimiterCodec also keep cross-call state but get no equivalent reset, so the codec fix is inconsistent across codecs",
+          "location": "tokio-util/src/codec/length_delimited.rs:620",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "A reasonable consistency observation that supports the argument against putting datagram-recovery policy in one codec."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 1
+    },
+    {
+      "blind_id": "tokio-8630__R03",
+      "key_hits": {
+        "tokio-8630-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review cites UdpFramed's unconditional `rd.clear()` on Err only as the correct place for datagram recovery and recommends keeping it. That is the opposite of the key, which identifies that clear as violating UdpFramed's documented decoder-owns-cleanup contract. poll_flush dropping the pending frame on a send error is not mentioned."
+        },
+        "tokio-8630-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 identifies that decode_eof now clears the caller's buffer and resets in-progress Data(N) state for every FramedRead user. It cites the Decoder contract (decoder.rs:131-133) on resumable sources and framed_impl.rs resumption, and recommends restoring the base behavior. This matches the decode_eof buffer-clearing contract violation. The 64 KiB step reservation is treated only as duplication (card 2), and bundling is not raised."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "The rule 'each datagram is self-contained, so drop partial state' belongs to UdpFramed; keep the datagram reset in UdpFramed (it already clears rd at udp/frame.rs:89).",
+          "is_blocker": false,
+          "reason": "This contradicts UdpFramed's documented contract that one datagram may decode into multiple frames and the Decoder decides whether to clear the buffer on error. The recommendation endorses the poll_next defect."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Reserve cap MAX_STEP_RESERVE duplicated as two local constants",
+          "location": "tokio-util/src/codec/length_delimited.rs:574",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Accurate duplication note at low altitude. It does not question the stepped-reservation behavior itself."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 1
+    }
+  ]
+}

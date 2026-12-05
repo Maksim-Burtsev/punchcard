@@ -1,0 +1,13 @@
+Diff read and the surrounding code checked; all five lenses are done. Writing up the review now.
+
+## 🟢 Right shape.
+
+No structural changes are needed; this can go on to `/punchcard` for the behavior and runtime review.
+
+I walked the range `0cf03d32..HEAD` through all five design lenses. Nothing passed the gate. One candidate came up: putting the check on the request path inside the file server, instead of on the name the filesystem actually resolves. I dropped it because it matches how this file already handles Windows paths and doesn't touch any other layer. I didn't load any constitution chapters, because no candidate survived. The facts I checked in the code:
+
+- [x] **It's in the right layer and doesn't add a new mechanism.** The new `hasWindowsShortName(r.URL.Path)` call replaces the old inline test. It sits in the same `runtime.GOOS == "windows"` block as the alternate data stream check, which also rejects on the request path (`modules/caddyhttp/fileserver/staticfiles.go:319-329`). No core or shared layer changes, and no caller-specific branch is added. The only other Windows branches nearby are in `fileserver/matcher.go:362,395` and `caddyhttp/matchers.go:473`. None of them has a second copy of the short-name check, so the diff doesn't scatter a duplicate.
+- [x] **The new helpers are a small hidden rule, not extra layers.** `hasWindowsShortName` and `validWindowsShortNamePart` (`staticfiles.go:269-314`) are unexported functions in the same package, each called from one place. Together they hold one specific piece of knowledge: what an 8.3 short name looks like, plus how Windows treats slashes and trailing dots and spaces. No interface, config option or wrapper is added, and callers don't have to do anything new.
+- [x] **No overlap with the hide logic.** `fileHidden` (`staticfiles.go:728-770`) splits resolved filesystem paths on `separator` to match hide patterns. The new helper splits the URL path on both slash types so it can reject a request. They take different inputs and serve different purposes, so this isn't one fact stored in two places.
+- [x] **Nothing new grows or is cached.** The check runs once per request over a list of path parts and stores nothing. No table, map, cache or lock is added.
+- [x] **The change has a clean shape.** Two commits, each a behavior change plus its tests. There are no bundled moves or renames, and nothing changes in step elsewhere. The new Windows-only test reuses the existing `newPrecompressedRequest` helper (`staticfiles_test.go:417`) instead of adding its own setup.

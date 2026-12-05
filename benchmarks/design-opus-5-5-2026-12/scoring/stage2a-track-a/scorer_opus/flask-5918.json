@@ -1,0 +1,226 @@
+{
+  "slug": "flask-5918",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 0.9513,
+  "scores": [
+    {
+      "blind_id": "flask-5918__R01",
+      "key_hits": {
+        "F-B1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Card 1 (WRONG SHAPE): request.blueprint 'comes from endpoint.rpartition('.')'; 'preprocess_request uses the blueprint names to choose which URL value preprocessors and before_request hooks to run... After-request hooks and error handlers are chosen the same way. With the shared name, an OPTIONS request to a blueprint route no longer counts as part of that blueprint.' Snippet comment: '_automatic_options' has no '.' -> no blueprint."
+        },
+        "F-B2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not raised. The review never says that **options (defaults/alias) is copied onto the shared _automatic_options rules. It also never mentions Werkzeug default-redirect or 308 matching across routes."
+        },
+        "F-B3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not raised. Card 2 quotes 'methods = rule.methods or set()' and then methods.add('OPTIONS'), but describes it only as 'rebuilds OPTIONS from the second copy'. It never says this mutates the live Rule.methods set on the URL map."
+        },
+        "F-B4": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not raised. The review only says the #5916 provide_automatic_options=True override already exists at e82db2ca. It says nothing about the required_methods merge order flipping required_methods=['OPTIONS'] views, or about an explicit True with OPTIONS in methods being overridden by the user rule."
+        },
+        "F-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Card 1 (WRONG SHAPE): request.url_rule.methods 'no longer contains OPTIONS for the real rule... these are breaks for users outside this repo, and the PR description doesn't mention them.' Card 2 (RESHAPE): 'Anything that calls url_map.iter_rules() sees an extra internal rule for each URL, and OPTIONS is missing from the real rule's methods... Third-party tools that read the URL map get no such fix.' url_for(_method='OPTIONS') is not mentioned, but the Rule.methods/iter_rules introspection break and the missing documentation are both identified."
+        },
+        "F-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 2 (RESHAPE): 'The magic endpoint name is also typed out by hand in three source files: src/flask/app.py:362, src/flask/sansio/app.py:666 and src/flask/cli.py:1075. Renaming it in one file will silently break the others.' The alternative is to 'Define the endpoint name once on App'. This hits the scattered-string/no-single-source clause. The review does not raise the split where sansio registers the rule but only Flask installs the view (Quart)."
+        },
+        "F-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not raised. The snippet is cut off at 'try:', and the broad except Exception: pass is never discussed."
+        },
+        "F-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not raised. The review only notes that tests/test_cli.py has to filter the internal rule. It never says the added test passes on main or that the changed OPTIONS routing has no regression tests."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Whether a URL gets automatic OPTIONS is now recorded twice: in the provide_automatic_options attribute still set on the main rule (sansio/app.py:648) and in the separate _automatic_options rule. Dispatch reads only the rule, while flask routes rebuilds OPTIONS from the attribute.",
+          "location": "src/flask/cli.py:1075 / src/flask/sansio/app.py:648 (card 2)",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Single-source-of-truth critique: the same fact is held in a leftover attribute and in a synthetic rule. This is different from F-D1 (public introspection break) and F-D2 (magic string / layer split). It matches the quoted diff."
+        },
+        {
+          "claim": "The restructuring is not needed for #5916. The provide_automatic_options=True override already exists at base commit e82db2ca (it has a CHANGES.rst entry), and the old dispatch_request check was a single attribute read on the matched rule.",
+          "location": "card 1 alternative",
+          "severity": "WRONG_SHAPE",
+          "grade": "defensible",
+          "summary": "Argument about necessity and cost/benefit. It rests on a concrete base-commit claim that can be checked, and another review cites the same hash independently. It can't be verified from the input, so it is not counted as false."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "flask-5918__R02",
+      "key_hits": {
+        "F-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not raised. The review never says request.endpoint becomes _automatic_options or request.blueprint becomes None. It never says blueprint before/after_request, url_value_preprocessor or endpoint-based logic stop running on OPTIONS. 'Before/after handlers' appear only as code that reads url_rule.methods."
+        },
+        "F-B2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not raised. There is nothing about defaults/alias being copied through **options, and nothing about Werkzeug cross-route 308 redirects."
+        },
+        "F-B3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not raised. Card 2 quotes 'methods = rule.methods or set()' and then methods.add('OPTIONS'), with the comment 're-deriving what Rule.methods used to say'. It does not identify that the live set is mutated."
+        },
+        "F-B4": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not raised. The review says 'The diff removes required_methods.add('OPTIONS') from add_url_rule' and that the #5916 override exists at base. It does not identify the required_methods merge-order flip, or an explicit provide_automatic_options=True being overridden when OPTIONS is in methods."
+        },
+        "F-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 2 (RESHAPE): 'Rule.methods stops reporting OPTIONS, so every consumer must work out the real method set itself'; 'internal rule leaks into iter_rules()'; 'Extensions and before/after handlers outside this repo read url_rule.methods and iterate url_map.iter_rules(), so the change silently breaks them, with no migration path'; 'The Unreleased section of CHANGES.rst does not mention the change.'"
+        },
+        "F-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 (RESHAPE): 'The sans-IO layer registers an endpoint that only the WSGI subclass knows how to serve'. It cites sansio/README.md ('can be used by alternative Flask implementations, for example Quart') and says 'Only the WSGI Flask.__init__ provides the matching view' (app.py:362). The literal is repeated in cli.py:1075 and tests/test_cli.py:488. The alternative is a class-level constant on the sans-IO App plus a documented hook."
+        },
+        "F-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not raised. The card 1 snippet shows 'except Exception: pass', but the review never criticizes it."
+        },
+        "F-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not raised. Tests come up only as another place that repeats the literal (tests/test_cli.py:488)."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The fact 'this URL answers OPTIONS' now lives in several places: the provide_automatic_options side attribute, a hidden second rule, and the user's rule. As a result, flask routes has to rebuild the method set from the side attribute.",
+          "location": "src/flask/cli.py:1075-1081 (card 2)",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Same redundant-representation / single-source-of-truth cluster as the other reviews. The 'three places' count is a little loose, but the core point matches the quoted diff."
+        },
+        {
+          "claim": "The reshape only removes one attribute check per request, and the PR gives no measurement that this check costs anything. The #5916 provide_automatic_options=True override already exists at base commit e82db2ca, so the base shape should be kept.",
+          "location": "card 2 alternative",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Argument about cost/benefit and necessity. The base-commit claim is concrete and can be checked (another review cites the same hash), but it can't be verified from the input."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "flask-5918__R03",
+      "key_hits": {
+        "F-B1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Card 1 (WRONG SHAPE): '_automatic_options' has no '.'. In preprocess_request, url_func(req.endpoint, req.view_args) 'now receives _automatic_options'. 'The same req.blueprints value picks error handlers... and template context processors... So an OPTIONS request to a blueprint route now runs only app-level hooks and handlers. Any code that branches on request.endpoint sees one meaningless name for every route.'"
+        },
+        "F-B2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not raised. The review never discusses the defaults/alias copied through **options or Werkzeug default-redirect matching across the shared endpoint."
+        },
+        "F-B3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not raised. Card 2 quotes 'methods = rule.methods or set()' and then methods.add('OPTIONS'), labeled 'second representation of the same fact'. It does not identify that the live Rule.methods set is mutated."
+        },
+        "F-B4": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not raised. The review says the #5916 fix belongs in add_url_rule's flag resolution, but does not identify the required_methods merge-order flip or an explicit provide_automatic_options=True being overridden when OPTIONS is in methods."
+        },
+        "F-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Card 1 (WRONG SHAPE): request.url_rule is documented as the way to inspect allowed methods. 'For OPTIONS requests it now returns the synthetic {'OPTIONS'} rule. The view's real rule no longer lists OPTIONS at all', which is 'effectively an undocumented break in a published framework surface.' Card 2 (RESHAPE): 'Anything else that walks url_map.iter_rules() will now find the synthetic rules and has to learn the same string.'"
+        },
+        "F-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 2 (RESHAPE): 'The sansio base App now adds rules that point at _automatic_options. Only the concrete WSGI Flask.__init__ registers the view for that endpoint... a subclass that doesn't register it gets OPTIONS rules with no view behind them.' The magic string appears in three modules (sansio app, Flask app, CLI). The alternative is one constant on the sansio App, with the rule and its view registered in the same layer."
+        },
+        "F-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not raised. The card 1 snippet shows 'except Exception: pass' without comment."
+        },
+        "F-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not raised. The review only notes that the tests/test_cli.py change 'already had to learn' the string."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "'Does this rule auto-answer OPTIONS?' is stored twice: as the provide_automatic_options attribute still set at sansio/app.py:648, and as the separate synthetic rule. The CLI reads both to reverse-engineer the answer.",
+          "location": "src/flask/sansio/app.py:648 / src/flask/cli.py:1075-1081 (card 2)",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Redundant-representation / single-source-of-truth cluster. It matches the quoted diff."
+        },
+        {
+          "claim": "The #5916 fix (honoring provide_automatic_options=True when config disables it) belongs in add_url_rule's flag resolution and does not need a new routing shape. The reshape only saves a single attribute check in dispatch_request.",
+          "location": "card 1 body/alternative",
+          "severity": "WRONG_SHAPE",
+          "grade": "defensible",
+          "summary": "Argument about necessity and cost/benefit against the routing reshape. It is reasonable and consistent with the old dispatch_request short-circuit."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

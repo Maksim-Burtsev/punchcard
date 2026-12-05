@@ -1,0 +1,110 @@
+{
+  "slug": "tailscale-22359",
+  "scorer": "claude-opus-5-5-high",
+  "cost_usd": 0.1637,
+  "scores": [
+    {
+      "blind_id": "tailscale-22359__R01",
+      "key_hits": {
+        "tailscale-22359-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review explicitly says 'The design problem is where the change keeps its state, not the dual-send idea itself.' It never says the passive heuristic misfires on lossy or laggy links, never mentions harm to overlay TCP congestion control or battery and traffic cost, and never calls for an explicit active-probing or endpoint-removal protocol. Its alternative is still a passive heuristic."
+        },
+        "tailscale-22359-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "The card's evidence says the send decision is split across addrForSendLocked and altAddrForSendLocked. The alternative says: 'have addrForSendLocked return the alternate address, so one function decides send targets.' It does not mention the missing alt-path metrics, but it does identify the core responsibility-boundary problem."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "altAddr/altAddrUntil is a second, private path-trust record kept apart from bestAddr/trustBestAddrUntil and endpointState. The heartbeat and debug page cannot see it, and deleteEndpointLocked never clears it.",
+          "location": "wgengine/magicsock/endpoint.go:207 (card 1)",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Duplicated trust state that is cleared by hand only at the call sites the author touched. The deleteEndpointLocked gap is a concrete consequence of that."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "tailscale-22359__R02",
+      "key_hits": {
+        "tailscale-22359-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review only notes double UDP traffic for up to 6.5 s and says the PR has no measurement of the fix or its cost. It does not say the passive heuristic misfires on transiently lossy or laggy links, does not mention TCP congestion control damage, and does not call for an explicit protocol. Its alternative is to fold the same passive signal into the existing trust state."
+        },
+        "tailscale-22359-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 2 says the extra send skips the outbound IPv4/IPv6 metrics and connCounter accounting, and that 'every later send-path change has to remember there are two send calls.' This matches the key's metrics omission. Card 1 says the alternate path sits outside the existing selection and trust logic, which addrForSendLocked mirroring would otherwise handle. It does not explicitly propose moving the logic into addrForSendLocked, so this is a weaker hit."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "A second trusted-path state (altAddr/altAddrUntil) runs beside bestAddr's trust state. It is invisible to wantFullPingLocked, wantUDPRelayPathDiscoveryLocked, discoPing and the debug page, so it should be replaced by the existing changedActiveDiscoLocked doubt lever (zeroing trustBestAddrUntil).",
+          "location": "wgengine/magicsock/endpoint.go:102 (card 1)",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "A reasonable 'conform to existing mechanism' critique of the duplicated trust state. It also points out that the 6.5 s stall claim has no reproduction."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "tailscale-22359__R03",
+      "key_hits": {
+        "tailscale-22359-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review never argues that the passive dual-send heuristic misfires on lossy links, harms TCP congestion control or adds cost, and never calls for an explicit active-probing protocol. It accepts dual-send and only moves where the decision is made."
+        },
+        "tailscale-22359-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 is titled 'Second trust window and send decision outside addrForSendLocked'. It says the PR 'adds a parallel selector instead' of using addrForSendLocked, and the alternative says: 'Have addrForSendLocked return the extra direct address alongside udpAddr/derpAddr.' This hits the key directly."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "The merge 'silently' reverts the DERP-mirror wiring: at HEAD, send and addrForSendLocked take forceMirror, but the call at endpoint.go:1182 passes only one argument.",
+          "is_blocker": false,
+          "reason": "Calling addrForSendLocked(now, forceMirror bool) with one argument does not compile in Go, so this would be a build break, not a silent behavior revert. Either the code state is described wrongly or the 'silent revert' framing is wrong. The merge-history claim (c76cc74, ee54083, 12d60dd) is a specific guess stated as fact."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Merge commit c76cc74 resolved the send call site toward the old one-argument addrForSendLocked call, dropping forceMirror added by ee54083 ('mirror retried hybrid handshakes over DERP').",
+          "location": "wgengine/magicsock/endpoint.go:1182 (card 2)",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Flags a merge-hygiene problem in which unrelated behavior gets mixed into the diff. If the argument really was dropped, it is a real issue, but as described it would be a compile error rather than a silent revert, so the framing is questionable."
+        },
+        {
+          "claim": "The bestAddrAt liveness inference is inconsistent with noteRecvActivity, which refreshes trustBestAddrUntil without updating bestAddrAt. The check should use endpointState recentPongs history instead.",
+          "location": "wgengine/magicsock/endpoint.go:194 / 656-657 (card 1 evidence)",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Points out that the new heuristic's liveness signal is not the authoritative record of whether bestAddr is still alive."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

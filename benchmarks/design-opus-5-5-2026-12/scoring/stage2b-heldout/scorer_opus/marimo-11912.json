@@ -1,0 +1,205 @@
+{
+  "slug": "marimo-11912",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 2.7134,
+  "scores": [
+    {
+      "blind_id": "marimo-11912__R01",
+      "key_hits": {
+        "marimo-11912-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Findings 1-2 blame the WeakSet's sticky membership for missed editors. The fixes they propose all keep the stateful design: fall back to the <marimo-cell-output> check when fresh source DOM exists, clear tracking before re-tracking, or add to the set only when an editor was marked. Finding 4 adds a closest(island)===embed filter on the untracked path. The review never says the WeakSet and data-island-code-editor marker are avoidable. It also never says a stateless structural selector would work both before and after render, which it could because the island's own editor is wrapped by a direct child while output editors sit deeper."
+        },
+        "marimo-11912-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "BLOCKER",
+          "evidence": "Finding 1 (\ud83d\udd34 Important, parse.ts:456) says findIslandCodeEditor 'switches for good to marker-only lookup when the embed is in the islandsWithTrackedCodeEditor WeakSet', and its scenario says 'extractRenderConfig runs trackIslandCodeEditor, and findIslandCodeEditor returns null because the embed is already tracked'. Finding 2 (\ud83d\udd34 Important, parse.ts:479) says 'An island that had no code editor on its first render can never pick one up later... every later lookup asks for a marked editor that can't exist', and it affects extractRenderConfig, materializeIslandPayload and extractIslandCodeFromEmbed. Together these show that findIslandCodeEditor depends on hidden state set as a side effect of extractRenderConfig, so every caller's result depends on what ran before. That is the temporal coupling. The remedy patches the state instead of removing it, but the mechanism is identified."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "When an already-rendered island is re-initialized, the code-path picks up the marked editor from the previous React tree again. getOptionalEditor copies its outerHTML and materializeIslandPayload writes the new cell code into it, so the editor stays visible even when the new payload's cell has displayCode=false.",
+          "location": "frontend/src/core/islands/components/web-components.tsx:196",
+          "severity": "Pre-existing",
+          "grade": "defensible",
+          "summary": "A plausible case of stale DOM being reused on re-init. The pre-existing label is right, because the descendant query before this change would also match the rendered editor. The path is narrow and the claim is unverified."
+        },
+        {
+          "claim": "On the untracked path, the descendant querySelectorAll only excludes editors inside <marimo-cell-output>. So it can pick up the editor of a nested <marimo-island> placed outside the outer island's output. Fix: also require editor.closest(island) === embed.",
+          "location": "frontend/src/core/islands/parse.ts:461",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Correct given how descendant queries work in the DOM. The layout is contrived, since generated islands don't nest outside the output, but the scoping fix is cheap and sound. Fine as a Nit."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 2
+    },
+    {
+      "blind_id": "marimo-11912__R02",
+      "key_hits": {
+        "marimo-11912-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review names the module-level WeakSet as the root cause of findings 1-2, and finding 2 criticizes the global attribute selector. But every fix it offers keeps or adds state: take the marked-only path only when a marked editor exists, clear the WeakSet entry, use a WeakMap holding a direct reference to the editor, or filter by closest(island). It never says the tracking state or marker is avoidable, and never mentions that a stateless direct-child structural selector would work both before and after render."
+        },
+        "marimo-11912-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "BLOCKER",
+          "evidence": "Finding 3 (\ud83d\udd34 Important, web-components.tsx:196) says: 'trackIslandCodeEditor(this) runs every time extractRenderConfig runs... Marking happens only on the first call; after that the WeakSet short-circuits it. So whichever editor is (or is not) found on the first extraction is fixed for the life of the element. If the first extraction happens on a skeleton island (... connects before the payload is materialized and the editor markup arrives later), the island never picks up its code editor.' Finding 1 adds that once an island is in the WeakSet, findIslandCodeEditor only accepts marked editors. Together these directly identify the side-effecting tracking call inside extractRenderConfig as the source of a call-order and timing dependency in findIslandCodeEditor."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The tracked-mode lookup embed.querySelector('marimo-code-editor[data-island-code-editor]') is not scoped to the island. It also matches marked editors of nested islands in the rendered output, because after render there is no <marimo-cell-output> wrapper to exclude them. An outer island can therefore pick up the inner island's editor, and materializeIslandPayload then writes the outer cell's code into it.",
+          "location": "frontend/src/core/islands/parse.ts:457",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "A valid consequence of using a global marker attribute that isn't tied to the owning island. Nested islands inside a cell output are an edge case, so 'Important' overstates the severity, but the mechanism is sound. The suggested WeakMap alternative adds state instead of removing it."
+        },
+        {
+          "claim": "After render, <marimo-cell-code> is gone, so extractIslandCodeFromEmbed falls back to the marked editor's data-initial-value. That is the original code, not the user's edits held in UI_ELEMENT_REGISTRY, so a later initialize() or parseIslandElementsIntoApps reads a stale island.code.",
+          "location": "frontend/src/core/islands/parse.ts:500",
+          "severity": "Pre-existing",
+          "grade": "defensible",
+          "summary": "A plausible mix-up between the initial value and the live value, and it is correctly flagged as pre-existing. Whether re-init should prefer the edited code is a product decision. The claim is unverified."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 1
+    },
+    {
+      "blind_id": "marimo-11912__R03",
+      "key_hits": {
+        "marimo-11912-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card 1 calls islandsWithTrackedCodeEditor hidden module-level state and counts it as the third per-embed side table, but never says the WeakSet + data-island-code-editor marker are avoidable. Its Alternative keeps the state (fold it into retainIslandSource/retainedIslandSources.has(embed), or put a marker on <marimo-island>). It never notes that the island's own editor sits under a direct child of the island both before and after render, so a stateless structural selector would remove all tracking."
+        },
+        "marimo-11912-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 1 (yellow non-blocking note, parse.ts:456): 'findIslandCodeEditor silently switches modes based on hidden state that a different call sets'; 'Which way runs depends on a module-level WeakSet that only trackIslandCodeEditor fills in. So the four callers ... depend on a rule they can't see: trackIslandCodeEditor must have run on this embed before the source DOM was replaced ... Whoever adds a second render path ... pays for it.' It quotes the islandsWithTrackedCodeEditor.has(embed) branch and names web-components.tsx:195-199 (extractRenderConfig) as the only setter."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "parse.ts now has three per-embed side tables. trackIslandCodeEditor and retainIslandSource are duplicate pre-render snapshots and should be merged into one call (snapshotIslandSource), with findIslandCodeEditor branching on retainedIslandSources.has(embed) or on a DOM-visible marker on <marimo-island>. The card says this removes the hidden ordering rule.",
+          "location": "Card 1 Alternative (parse.ts:81/346/443; web-components.tsx:195-199)",
+          "severity": "DESIGN_NOTE",
+          "grade": "taste",
+          "summary": "Defensible as hygiene (one pre-render snapshot call and fewer side tables), but it keeps a stateful mode switch. Branching on retainedIslandSources.has(embed) is just as hidden as the WeakSet, and a marker on <marimo-island> still needs a pre-render step, so the claimed removal of the hidden ordering rule is overstated. The stateless direct-child selector removes the state entirely."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "marimo-11912__R04",
+      "key_hits": {
+        "marimo-11912-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "No card. Checklist item 3 endorses the module-level WeakSet and data-island-code-editor marker as following 'the file's existing pattern' (retainedPayloadCellIds, retainedIslandSources). Item 1 notes that the generator puts the cell's own editor next to <marimo-cell-output> rather than inside it, but uses that only to approve the frontend fix. It never argues that this structure makes the tracking state unnecessary or that a stateless direct-child selector would work before and after render."
+        },
+        "marimo-11912-k2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Item 4 sees the ordering (trackIslandCodeEditor runs only in extractRenderConfig, before retainIslandSource and before React replaces the HTML) and then dismisses it: 'Every other site only calls the lookup, so they don't need to know about that ordering.' That is the opposite of the key: it never says findIslandCodeEditor branches on WeakSet membership, so callers or future render paths silently get different behavior depending on call order."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "marimo-11912__R05",
+      "key_hits": {
+        "marimo-11912-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not identified. Endorsed instead. The body bullet 'The new state follows how this module already keeps state' defends the module-level islandsWithTrackedCodeEditor WeakSet by comparing it to retainedPayloadCellIds and retainedIslandSources, and praises putting the marker in ISLAND_DATA_ATTRIBUTES. R05 notes that the generator places the editor next to <marimo-cell-output>. It never sees that the editor's wrapper is a direct child of the island both before and after render, which would let a stateless structural selector replace the tracking. Verdict: 'Right shape. No structural findings.'"
+        },
+        "marimo-11912-k2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not identified. Dismissed instead. The body bullet 'The call-order rule stays inside one method' admits that trackIslandCodeEditor must run before render and is called only inside extractRenderConfig. It then says 'The rule doesn't spread to other callers.' It misses that findIslandCodeEditor branches on WeakSet membership, so its four callers silently behave differently depending on whether extractRenderConfig has run."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "'The call-order rule stays inside one method ... The rule doesn't spread to other callers.'",
+          "is_blocker": false,
+          "reason": "findIslandCodeEditor branches on islandsWithTrackedCodeEditor.has(embed). Only the trackIslandCodeEditor side effect inside extractRenderConfig sets that membership. So every caller of the helper silently changes behavior depending on whether extractRenderConfig has already run for that island. That includes the parse.ts callers materializeIslandPayload and extractIslandCodeFromEmbed, which R05 itself lists. The ordering dependency does spread beyond one method (this is the mechanism of ground-truth k2)."
+        }
+      ],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "marimo-11912__R06",
+      "key_hits": {
+        "marimo-11912-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Not identified. #5 lists the 'module-level WeakSet state, a new DOM marker attribute (ISLAND_DATA_ATTRIBUTES.CODE_EDITOR) and trackIslandCodeEditor' and blames them for the regressions, but only asks for the description to explain 'why it is needed'. No card says the state is avoidable, or that the island's own editor wrapper is a direct child of the island before and after render while output editors sit deeper. The suggested fixes keep or add state: clear the tracking, add a closest-island filter on top of the marker, or 'keep a WeakMap reference' (#2, #4). The ':scope >' direct-child idea in #3 is applied only to the pre-existing cell-output/cell-code lookups."
+        },
+        "marimo-11912-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "BLOCKER",
+          "evidence": "#1 (Important, parse.ts:456) says 'trackIslandCodeEditor adds the island to islandsWithTrackedCodeEditor for good ... and after that findIslandCodeEditor only accepts editors that carry data-island-code-editor'. Its failure scenario walks extractRenderConfig's lookup returning a different result once tracking has run. That identifies the helper's hidden dependence on the side-effecting track call made during render. #5 restates it: the tracking 'change[s] lookup semantics for every island after render'. #1 frames this as a stale-state regression rather than call-order/temporal coupling, and it proposes clearing the tracking instead of a stateless lookup."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The marker-only lookup is an unscoped subtree querySelector('marimo-code-editor[data-island-code-editor]'). It can return a marked editor that belongs to a nested rendered island in the output, or to copied marked HTML. materializeIslandPayload then writes the outer cell's code into that editor, and getOptionalEditor renders a duplicate of it.",
+          "location": "frontend/src/core/islands/parse.ts:457",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "The mechanism is plausible: the marker is copied into rendered DOM and the query isn't scoped to the island. The trigger, though, is an island nested inside another island's output, which is contrived. 'Important' overstates it, and the old raw querySelector had the same exposure."
+        },
+        {
+          "claim": "Pre-existing: ensureIslandChild uses an unscoped querySelector for marimo-cell-output and marimo-cell-code. After render, this can match elements inside a nested island in the output. Fix: scope the lookup to direct children with ':scope >'.",
+          "location": "frontend/src/core/islands/parse.ts:319",
+          "severity": "Pre-existing",
+          "grade": "defensible",
+          "summary": "Correctly labeled as pre-existing and outside the diff. It relies on the same contrived nested-island trigger. The direct-child scoping fix is sound."
+        },
+        {
+          "claim": "Correct re-render behavior depends on data-island-code-editor surviving renderHTML and React reconciliation. A render path that drops the attribute silently loses the island's editor. Fix: keep a direct WeakMap reference, or add a test.",
+          "location": "frontend/src/core/islands/components/web-components.tsx:196",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "A real fragility: correctness depends on the attribute surviving rendering. The failing render path is hypothetical, and the WeakMap remedy keeps module state instead of removing it."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 1
+    }
+  ]
+}

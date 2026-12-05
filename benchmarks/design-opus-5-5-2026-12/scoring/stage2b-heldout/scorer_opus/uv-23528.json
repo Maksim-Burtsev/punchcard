@@ -1,0 +1,143 @@
+{
+  "slug": "uv-23528",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 1.4702,
+  "scores": [
+    {
+      "blind_id": "uv-23528__R01",
+      "key_hits": {},
+      "false_claims": [
+        {
+          "claim": "Finding 3 failure scenario: a later edit that reorders HashComparison::compare's match arms, 'for example checking contains before is_empty', would turn Missing into Mismatched (or Mismatched into Matched for Some(&[])) without any test failing.",
+          "is_blocker": false,
+          "reason": "Per the compare body quoted in the reviews, moving the contains guard ahead of the is_empty guard changes nothing: any() over an empty advertised slice is false, so the is_empty arm still returns Missing. any() against an empty expected slice is never true, so no reordering can make Some(&[]) Matched. The example is technically wrong, though the general point that untested logic can regress still holds. Minor, and in a nit section."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Pre-existing: under --require-hashes an unpinned package with no hash entry ranks as Matched from a registry (version_map filters Some(&[]) away) but as Missing/Mismatched from a flat index (flat_index passes Some(&[]) through). The refactor keeps this split across two near-identical call sites. Fix by applying one rule inside hashes_for_package or compare.",
+          "location": "crates/uv-resolver/src/version_map.rs:862 (and :924) vs crates/uv-resolver/src/flat_index.rs:214, :250",
+          "severity": "PRE-EXISTING",
+          "grade": "defensible",
+          "summary": "Accurate. It matches the old split between digests().is_empty() and requires_validation(), which the other reviews also report, and it is correctly labelled as not introduced by this PR. Not a defect of this refactor."
+        },
+        {
+          "claim": "The new public HashStrategy::hashes_for_package is documented as returning 'Declared hashes' but returns the Some(&[]) reject-all sentinel for undeclared packages in Required mode. Callers must know to filter it out, as version_map does. Document it or return an explicit enum.",
+          "location": "crates/uv-types/src/hash.rs:239",
+          "severity": "NIT",
+          "grade": "defensible",
+          "summary": "A real contract leak: the required-but-undeclared marker now crosses a public API and the call sites already read it two ways. The failure scenario is weak, because treating Some(&[]) as an empty allow-list rejects every file, which is the intended Required semantics."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 2
+    },
+    {
+      "blind_id": "uv-23528__R02",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Resolver ranking re-implements the registry hash-matching rule outside ArchiveHashPolicy. HashComparison::compare hard-codes the any-digest (Any) rule owned by hash_validation and ArchiveHashPolicy::matches, made possible by a new raw-slice public API, HashStrategy::hashes_for_package. Ranking can therefore drift silently from cache/installer verification, since registry_wheel_index still uses the policy. Make compare take ArchiveHashPolicy and delete hashes_for_package.",
+          "location": "crates/uv-resolver/src/prioritized_distribution.rs:420; crates/uv-types/src/hash.rs:240",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "The factual core is accurate: four call sites move off policy.matches() onto a second copy of the Any rule, behind a new public bypass API, and the proposed fix is cheap. The practical drift risk is modest. Any-matching for registry name/version is inherent to the domain, and ranking is not the verification gate, so a mismatch fails safe at download. This is a clean control with no rubric keys, so making it gate merge overstates a valid design note."
+        },
+        {
+          "claim": "hashes_for_package leaks the required-but-undeclared Some(&[]) marker to call sites. It was previously encapsulated in ArchiveHashPolicy::Any(&[]), whose matches() is false. The call sites already decode it two ways: the version_map .filter turns it into 'no requirement', while flat_index passes it through.",
+          "location": "crates/uv-types/src/hash.rs:240 (marker at :206); crates/uv-resolver/src/version_map.rs:862 vs crates/uv-resolver/src/flat_index.rs:214",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Accurate, and it correctly notes that the version_map/flat_index split predates this PR. Making that choice explicit is reasonable advice. 'Previously hidden' slightly overstates the encapsulation, since the old version_map already inspected digests().is_empty()."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "uv-23528__R03",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The hash-matching rule is copied into the resolver instead of using ArchiveHashPolicy::matches. The new public HashStrategy::hashes_for_package returns the bare digest list, dropping the Any/All choice, so resolver ranking and installer acceptance (registry_wheel_index, uv-lock) can diverge without a compile error. Callers also interpret the result inconsistently (.filter in version_map only). Make compare take ArchiveHashPolicy, delete hashes_for_package, and keep the version_map/flat_index difference in one named form.",
+          "location": "crates/uv-resolver/src/prioritized_distribution.rs:424; crates/uv-types/src/hash.rs:240",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Same mechanism as the other duplication findings, and accurate: a second copy of the Any rule plus a public raw-slice bypass, with a cheap alternative that preserves behavior. 'The method saves nothing' and 'security-relevant' are plausible but unmeasured. Divergence would fail safe, because ranking is not the verification gate. On a clean control with no rubric keys, gating merge on it overstates a valid design note."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "uv-23528__R04",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Pre-existing: in require-hashes mode the registry (version_map) and flat-index paths rank the same undeclared-hash package differently. The registry path reports Matched via .filter(!is_empty), while the flat-index path passes Some(&[]) through and reports Missing/Mismatched. The refactor keeps the difference, now hidden in a one-line filter. Unify it or comment why.",
+          "location": "crates/uv-resolver/src/version_map.rs:862 (and :924) vs crates/uv-resolver/src/flat_index.rs:214, :250",
+          "severity": "PRE-EXISTING",
+          "grade": "defensible",
+          "summary": "Accurate and correctly labelled as pre-existing. It matches the old split between digests().is_empty() and requires_validation(). Not a defect introduced by this refactor."
+        },
+        {
+          "claim": "The new public hashes_for_package says it returns 'Declared hashes' but returns the Some(&[]) reject-everything sentinel from lookup_for_verification in Required mode. Callers that treat Some(..) as declared hashes will misread it. Document it or return a NotRequired/Required/RequiredButMissing enum.",
+          "location": "crates/uv-types/src/hash.rs:239",
+          "severity": "NIT",
+          "grade": "defensible",
+          "summary": "A real sentinel leak across a public API. The failure scenario is weak, because treating the empty slice as zero allowed hashes still rejects the package, which is the intended Required semantics."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 1
+    },
+    {
+      "blind_id": "uv-23528__R05",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Registry hash matching now lives in two places. HashComparison::compare repeats the any-digest rule from ArchiveHashPolicy::matches and hard-codes the registry Any-vs-All decision owned by hash_validation in uv-types. Avoiding construction of ArchiveHashPolicy, a borrowed Copy value, is not justified without a measurement. Have compare take the policy, or call ArchiveHashPolicy::Any(expected).matches.",
+          "location": "crates/uv-resolver/src/prioritized_distribution.rs:420-428",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Accurate duplication of knowledge with a cheap fix. It is calibrated as a non-blocking note under a 'fine to merge' verdict, which suits a clean control."
+        },
+        {
+          "claim": "hashes_for_package exposes the Some(&[]) required-but-undeclared sentinel across a public API. The four call sites the PR unified still read it two ways: version_map filters it to Matched, while flat_index yields Missing/Mismatched. This pre-existing split is now hidden in a .filter. Return a three-variant enum or make the choice explicit.",
+          "location": "crates/uv-types/src/hash.rs:205-207, :240; crates/uv-resolver/src/version_map.rs:865, :927; crates/uv-resolver/src/flat_index.rs:214-217",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Accurate, correctly scoped as pre-existing, and the suggestion preserves behavior. Reasonable API-hygiene advice."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "uv-23528__R06",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Registry and flat-index files are ranked differently when the pinned hash list is empty. version_map.rs runs `.filter(|hashes| !hashes.is_empty())` before HashComparison::compare, so those files rank Matched. flat_index.rs passes Some(&[]) as-is, so the same files rank Missing or Mismatched. Under --require-hashes, a package version with no pinned hash therefore ranks differently depending on its source. The review says this was already true before the PR (the old digests().is_empty() check versus the validation-required check) and that the refactor keeps it. It suggests either using one behavior in both files or adding a comment explaining the difference.",
+          "location": "crates/uv-resolver/src/version_map.rs:865 and :927; crates/uv-resolver/src/flat_index.rs:214 and :250",
+          "severity": "Pre-existing",
+          "grade": "defensible",
+          "summary": "The explanation holds together and matches how uv's hash ranking code has looked in the past, as far as I know it. version_map returned Matched whenever the required digests were empty. flat_index ran the comparison whenever validation was required. Require mode gives an empty slice for versions with no pinned hash. I could not check the PR's actual code or line numbers, because I was limited to the input file. The review calls this pre-existing rather than a regression and proposes a fix that does not block the PR. So it is not an invented finding on this clean control. The practical effect is probably limited to ranking and error-message differences."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 1
+    }
+  ]
+}

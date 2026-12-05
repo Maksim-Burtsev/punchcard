@@ -1,0 +1,8 @@
+## 🟢 Right shape.
+
+Ready to merge as far as design goes. Runtime checks belong to `/punchcard`.
+
+- [x] **Right layer.** The bug came from frontend DOM lookups that mixed up "the island's own editor" with "an editor that is the cell's output." The fix stays in `frontend/src/core/islands`. It doesn't touch the Python generator's HTML (`marimo/_islands/_island_generator.py:136-176`), which already puts the code editor beside `<marimo-cell-output>`, not inside it. Older HTML on existing pages keeps working without any format change.
+- [x] **One place answers "which editor belongs to the island".** That's `findIslandCodeEditor` (`frontend/src/core/islands/parse.ts:455`). All four lookups that used a bare `querySelector` now call it: `getOptionalEditor`, `extractRenderConfig`, `materializeIslandPayload` and `extractIslandCodeFromEmbed`. No copy of the rule is left behind.
+- [x] **The tracking follows existing patterns in the module.** The second commit adds a module-level `WeakSet` keyed by element (`parse.ts:443`). It matches the `retainedPayloadCellIds` and `retainedIslandSources` weak maps already in the same file (`parse.ts:81`, `parse.ts:346`). The new marker attribute is declared next to the other island attributes in `ISLAND_DATA_ATTRIBUTES` (`constants.ts:25`). The marker is set once by `trackIslandCodeEditor`, from the same positional rule, so it's a derived copy and not a second, independent record.
+- [x] **Each commit does one job.** It's a narrow bug fix plus a follow-up for a second `initialize()` call, with no unrelated restructuring. The only extra change is the corrected `getOptionalEditor` doc comment, which now matches what the generator actually emits.

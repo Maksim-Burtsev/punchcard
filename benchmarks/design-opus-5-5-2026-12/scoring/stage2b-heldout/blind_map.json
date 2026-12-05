@@ -1,0 +1,254 @@
+{
+  "marimo-11912__R01": {
+    "slug": "marimo-11912",
+    "campaign": "stage2b-heldout",
+    "arm": "code-review",
+    "run_idx": 3,
+    "verdict": "NONE"
+  },
+  "marimo-11912__R02": {
+    "slug": "marimo-11912",
+    "campaign": "stage2b-heldout",
+    "arm": "code-review",
+    "run_idx": 2,
+    "verdict": "NONE"
+  },
+  "marimo-11912__R03": {
+    "slug": "marimo-11912",
+    "campaign": "stage2b-heldout",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udfe1 Right shape, notes #1."
+  },
+  "marimo-11912__R04": {
+    "slug": "marimo-11912",
+    "campaign": "stage2b-heldout",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udfe2 Right shape."
+  },
+  "marimo-11912__R05": {
+    "slug": "marimo-11912",
+    "campaign": "stage2b-heldout",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udfe2 Right shape."
+  },
+  "marimo-11912__R06": {
+    "slug": "marimo-11912",
+    "campaign": "stage2b-heldout",
+    "arm": "code-review",
+    "run_idx": 1,
+    "verdict": "NONE"
+  },
+  "pytest-14881__R01": {
+    "slug": "pytest-14881",
+    "campaign": "stage2b-heldout",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udfe0 Reshape #1\u2013#2 before merge."
+  },
+  "pytest-14881__R02": {
+    "slug": "pytest-14881",
+    "campaign": "stage2b-heldout",
+    "arm": "code-review",
+    "run_idx": 3,
+    "verdict": "NONE"
+  },
+  "pytest-14881__R03": {
+    "slug": "pytest-14881",
+    "campaign": "stage2b-heldout",
+    "arm": "code-review",
+    "run_idx": 1,
+    "verdict": "NONE"
+  },
+  "pytest-14881__R04": {
+    "slug": "pytest-14881",
+    "campaign": "stage2b-heldout",
+    "arm": "code-review",
+    "run_idx": 2,
+    "verdict": "NONE"
+  },
+  "pytest-14881__R05": {
+    "slug": "pytest-14881",
+    "campaign": "stage2b-heldout",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udd34 Wrong shape. Talk before more code."
+  },
+  "pytest-14881__R06": {
+    "slug": "pytest-14881",
+    "campaign": "stage2b-heldout",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udfe0 Reshape #1\u2026#2 before merge."
+  },
+  "tailscale-22359__R01": {
+    "slug": "tailscale-22359",
+    "campaign": "stage2b-heldout",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udfe0 Reshape #1\u2026#2 before merge."
+  },
+  "tailscale-22359__R02": {
+    "slug": "tailscale-22359",
+    "campaign": "stage2b-heldout",
+    "arm": "code-review",
+    "run_idx": 1,
+    "verdict": "NONE"
+  },
+  "tailscale-22359__R03": {
+    "slug": "tailscale-22359",
+    "campaign": "stage2b-heldout",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udfe0 Reshape #1\u2013#2 before merge."
+  },
+  "tailscale-22359__R04": {
+    "slug": "tailscale-22359",
+    "campaign": "stage2b-heldout",
+    "arm": "code-review",
+    "run_idx": 2,
+    "verdict": "NONE"
+  },
+  "tailscale-22359__R05": {
+    "slug": "tailscale-22359",
+    "campaign": "stage2b-heldout",
+    "arm": "code-review",
+    "run_idx": 3,
+    "verdict": "NONE"
+  },
+  "tailscale-22359__R06": {
+    "slug": "tailscale-22359",
+    "campaign": "stage2b-heldout",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udfe0 Reshape #1\u2013#2 before merge."
+  },
+  "tokio-8630__R01": {
+    "slug": "tokio-8630",
+    "campaign": "stage2b-heldout",
+    "arm": "code-review",
+    "run_idx": 1,
+    "verdict": "NONE"
+  },
+  "tokio-8630__R02": {
+    "slug": "tokio-8630",
+    "campaign": "stage2b-heldout",
+    "arm": "code-review",
+    "run_idx": 3,
+    "verdict": "NONE"
+  },
+  "tokio-8630__R03": {
+    "slug": "tokio-8630",
+    "campaign": "stage2b-heldout",
+    "arm": "code-review",
+    "run_idx": 2,
+    "verdict": "NONE"
+  },
+  "tokio-8630__R04": {
+    "slug": "tokio-8630",
+    "campaign": "stage2b-heldout",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udfe0 Reshape #1 before merge."
+  },
+  "tokio-8630__R05": {
+    "slug": "tokio-8630",
+    "campaign": "stage2b-heldout",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udfe0 Reshape #1 before merge."
+  },
+  "tokio-8630__R06": {
+    "slug": "tokio-8630",
+    "campaign": "stage2b-heldout",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udfe0 Reshape #1 before merge."
+  },
+  "traefik-14430__R01": {
+    "slug": "traefik-14430",
+    "campaign": "stage2b-heldout",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udfe2 Right shape."
+  },
+  "traefik-14430__R02": {
+    "slug": "traefik-14430",
+    "campaign": "stage2b-heldout",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udfe2 Right shape."
+  },
+  "traefik-14430__R03": {
+    "slug": "traefik-14430",
+    "campaign": "stage2b-heldout",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udfe2 Right shape."
+  },
+  "traefik-14430__R04": {
+    "slug": "traefik-14430",
+    "campaign": "stage2b-heldout",
+    "arm": "code-review",
+    "run_idx": 1,
+    "verdict": "NONE"
+  },
+  "traefik-14430__R05": {
+    "slug": "traefik-14430",
+    "campaign": "stage2b-heldout",
+    "arm": "code-review",
+    "run_idx": 3,
+    "verdict": "NONE"
+  },
+  "traefik-14430__R06": {
+    "slug": "traefik-14430",
+    "campaign": "stage2b-heldout",
+    "arm": "code-review",
+    "run_idx": 2,
+    "verdict": "NONE"
+  },
+  "uv-23528__R01": {
+    "slug": "uv-23528",
+    "campaign": "stage2b-heldout",
+    "arm": "code-review",
+    "run_idx": 1,
+    "verdict": "NONE"
+  },
+  "uv-23528__R02": {
+    "slug": "uv-23528",
+    "campaign": "stage2b-heldout",
+    "arm": "punchcard-design",
+    "run_idx": 1,
+    "verdict": "\ud83d\udfe0 Reshape #1 before merge."
+  },
+  "uv-23528__R03": {
+    "slug": "uv-23528",
+    "campaign": "stage2b-heldout",
+    "arm": "punchcard-design",
+    "run_idx": 2,
+    "verdict": "\ud83d\udfe0 Reshape #1 before merge."
+  },
+  "uv-23528__R04": {
+    "slug": "uv-23528",
+    "campaign": "stage2b-heldout",
+    "arm": "code-review",
+    "run_idx": 2,
+    "verdict": "NONE"
+  },
+  "uv-23528__R05": {
+    "slug": "uv-23528",
+    "campaign": "stage2b-heldout",
+    "arm": "punchcard-design",
+    "run_idx": 3,
+    "verdict": "\ud83d\udfe1 Right shape, notes #1\u2026#2."
+  },
+  "uv-23528__R06": {
+    "slug": "uv-23528",
+    "campaign": "stage2b-heldout",
+    "arm": "code-review",
+    "run_idx": 3,
+    "verdict": "NONE"
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "slug": "traefik-14430",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "traefik-14430__R01",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "traefik-14430__R02",
+      "key_hits": {},
+      "false_claims": [
+        {
+          "claim": "Only one earlier commit touched file.go, so it isn't being patched over and over.",
+          "is_blocker": false,
+          "reason": "Factually wrong about traefik/traefik's pkg/provider/file/file.go (a long-lived core provider file with extensive history); an unverified inference drawn from shallow git clone history stated as fact."
+        }
+      ],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "traefik-14430__R03",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "traefik-14430__R04",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "createRootCACertPool skips unreadable rootCAs and trusts remaining readable CAs instead of failing the transport, contradicting the migration note and diverging from buildTLSConfig.",
+          "location": "pkg/server/service/roundtripper.go:305",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Factually accurate behavioral asymmetry between buildTLSConfig (fails hard on any unreadable caFile) and createRootCACertPool (keeps readable rootCAs), and catches a genuine factual discrepancy in docs/content/migration/v2.md."
+        },
+        {
+          "claim": "Fixing permissions on an unreadable CA file does not recover a broken TLS option or servers transport until an unrelated dynamic config change triggers a reload.",
+          "location": "pkg/provider/file/file.go:323",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Factually accurate operational lifecycle observation: the file provider watches the config file rather than referenced CA paths, so keeping the path does not enable automatic recovery without a config reload."
+        },
+        {
+          "claim": "Each unreadable CA is now logged twice (in readCA and again in the consumer); lower the provider log to warn or debug.",
+          "location": "pkg/provider/file/file.go:321",
+          "severity": "Nit",
+          "grade": "taste",
+          "summary": "Factually true that passing the failing path through produces duplicate error logs across provider and consumer, but tuning the provider log level down to warn/debug is a minor logging preference."
+        },
+        {
+          "claim": "Migration note does not explicitly state the blast radius when the failing TLS option is default.",
+          "location": "docs/content/migration/v2.md:1252",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Factually accurate clarification for operators upgrading: an unreadable caFile on tls.options.default breaks TLS for every router using the default TLS options."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 1
+    },
+    {
+      "blind_id": "traefik-14430__R05",
+      "key_hits": {},
+      "false_claims": [
+        {
+          "claim": "TLS store defaultCertificate and ServersTransport client certificates stay fail-silent while the PR makes CAs fail closed, and an unreadable tls.stores.default.defaultCertificate.certFile causes the servers transport to drop the client cert and break backend mTLS.",
+          "is_blocker": false,
+          "reason": "Conflates two unrelated config paths (server-side TLS store defaultCertificate vs outbound ServersTransport client certificates) into one causal failure scenario, contradicts its own note that defaultCertificate already keeps the raw path like readCA, and misframes dropping a client cert as failing to match the PR's fail-closed fix when dropping a client cert already fails closed on backend mTLS (unlike dropping a CA, which failed open)."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "TLS store defaultCertificate and ServersTransport client certificate read errors stay fail-silent while the PR makes CAs fail closed.",
+          "location": "pkg/provider/file/file.go:252",
+          "severity": "Pre-existing",
+          "grade": "wrong",
+          "summary": "Misframes the security property (dropping a CA failed open, whereas missing client/server certs already fail closed), contradicts its own observation that defaultCertificate keeps the raw path like readCA, and nonsensically chains defaultCertificate.certFile into ServersTransport dropping a client cert."
+        },
+        {
+          "claim": "createRootCACertPool logs and skips unreadable rootCAs (and ignores AppendCertsFromPEM's return value) without surfacing a config error, leaving the transport running on a partial pool.",
+          "location": "pkg/server/service/roundtripper.go:305",
+          "severity": "Pre-existing",
+          "grade": "defensible",
+          "summary": "Factually accurate pre-existing design observation highlighting that rootCAs does not fail fast or surface a config error on unreadable/invalid entries."
+        },
+        {
+          "claim": "Migration note inaccurately states a servers transport with an unreadable CA rejects every backend certificate, which only holds when every rootCA entry is unreadable.",
+          "location": "docs/content/migration/v2.md:1254",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Factually accurate catch of an overstatement in the PR's new migration documentation, since createRootCACertPool skips unreadable entries and retains readable ones."
+        },
+        {
+          "claim": "The centralized Unable to read CA log message in readCA does not name the TLS option or servers transport referencing the CA.",
+          "location": "pkg/provider/file/file.go:321",
+          "severity": "Nit",
+          "grade": "taste",
+          "summary": "Minor logging-context polish; the error already includes the failing path and matches prior logging behavior."
+        },
+        {
+          "claim": "The new consumer tests pass on the base commit and no file-provider test covers a chmod 000 permission-denied file in addition to the directory test.",
+          "location": "pkg/server/service/roundtripper_test.go:183",
+          "severity": "Nit",
+          "grade": "taste",
+          "summary": "Factually true about test structure, but asking for a chmod 000 test (which must be skipped on root/Windows) is a minor nitpick when readCA branches uniformly on any non-nil os.ReadFile error."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 2
+    },
+    {
+      "blind_id": "traefik-14430__R06",
+      "key_hits": {},
+      "false_claims": [
+        {
+          "claim": "The migration note's 'file without read permission' case takes a different code path than the one tested (failing os.Stat and being treated as inline PEM).",
+          "is_blocker": false,
+          "reason": "Conflates a file without read permission (e.g. mode 0000) with a parent directory lacking search (+x) permission. On POSIX, os.Stat does not require read permission on the target file itself, so a file without read permission succeeds os.Stat and takes the same IsPath()==true / os.ReadFile()-error path in readCA as a directory; only an unsearchable parent directory fails os.Stat with EACCES."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "createRootCACertPool ignores AppendCertsFromPEM's boolean return value, silently dropping invalid PEM or non-existent paths read as inline content without logging or returning an error.",
+          "location": "pkg/server/service/roundtripper.go:310",
+          "severity": "Pre-existing",
+          "grade": "defensible",
+          "summary": "Real pre-existing error-handling asymmetry with buildTLSConfig: a typo'd rootCAs path is treated as inline PEM by FileOrContent.Read(), AppendCertsFromPEM returns false and is ignored with no log output, leaving an empty pool (or silently dropping that entry in a multi-CA list)."
+        },
+        {
+          "claim": "Unreadable ServersTransport client Certificates and TLS store DefaultCertificate are still logged and dropped in the file provider instead of failing closed.",
+          "location": "pkg/provider/file/file.go:281",
+          "severity": "Pre-existing",
+          "grade": "defensible",
+          "summary": "Accurately identifies the sibling drop-on-error pattern in the same provider file that causes backend mTLS to connect without the unreadable client certificate (correctly marked pre-existing and non-blocking)."
+        },
+        {
+          "claim": "createRootCACertPool logs and continues on cert.Read() errors rather than failing the transport, so mixed rootCAs lists with one unreadable and one readable CA still accept backends signed by the readable CA, unlike buildTLSConfig which rejects the entire TLS option.",
+          "location": "pkg/server/service/roundtripper.go:304",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Identifies a real behavioral asymmetry between the two consumers of readCA (all-or-nothing TLS option rejection for caFiles vs per-entry skip for rootCAs) and a real contradiction with the migration note's unqualified 'rejects every backend certificate' guarantee."
+        },
+        {
+          "claim": "The migration note overstates behavior by claiming the servers transport 'rejects every backend certificate', which does not hold when another readable rootCA is present or insecureSkipVerify is true.",
+          "location": "docs/content/migration/v2.md:1254",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Factually accurate doc-precision catch for the multi-rootCA case (though it duplicates the doc-fix option from finding 3, and the insecureSkipVerify=true caveat is pedantic)."
+        },
+        {
+          "claim": "A CA file under a parent directory lacking search (x) permission fails os.Stat with EACCES, making FileOrContent.IsPath() false and causing Read() to return the path string as inline PEM content.",
+          "location": "pkg/provider/file/file.go:319",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "The core edge case for an unsearchable parent directory is real (producing a misleading 'invalid certificate(s) content' error in buildTLSConfig and silent drop in createRootCACertPool), though the closing sentence wrongly equates this with a file lacking read permission and the first proposed fix (treating any stat error other than ErrNotExist as a read error) would break inline PEM strings whose os.Stat returns ENAMETOOLONG."
+        },
+        {
+          "claim": "readCA logs 'Unable to read CA' without attaching the referencing TLS option or servers transport name as structured log fields.",
+          "location": "pkg/provider/file/file.go:321",
+          "severity": "Nit",
+          "grade": "taste",
+          "summary": "Minor observability preference rather than a design defect; the OS error already includes the file path."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 1
+    }
+  ]
+}

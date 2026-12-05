@@ -1,0 +1,137 @@
+{
+  "slug": "slint-14634",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 0.7675,
+  "scores": [
+    {
+      "blind_id": "slint-14634__R01",
+      "key_hits": {
+        "S14634-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review never mentions system logout, restart or shutdown, the Apple Event quit reason, or kAEQuitReason. It only says the handler uses the flag 'to choose between cancelling termination and letting the process die'. Its verdict ('Fold the new flag ... then merge') accepts the unconditional TerminateCancel behaviour."
+        },
+        "S14634-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Near-miss, scored as a miss under strict matching. RESHAPE card 1 says native_quit_active duplicates EventLoopState::pump_run_active and suggests merging both into one Cell<bool> on SharedBackendData. It never names NSApplication::isRunning() or quit_event_loop() as the existing mechanisms, and it never questions the thread_local backend weak reference. Its fix keeps both a flag and the thread_local, so it describes a different duplication from the key's."
+        },
+        "S14634-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 2 (DESIGN NOTE), 'A second copy of the winit-delegate method injection now lives in another file'. It compares the existing class_addMethod patch on WinitApplicationDelegate in disable_macos_automatic_shortcut_localization (lib.rs:614-630; the winit-upgrade TODO is at lib.rs:608 and covers only that copy) with the new copy in macos.rs:90-105. The two are called from different setup paths. It proposes one add_winit_delegate_method helper in macos.rs with a single TODO."
+        },
+        "S14634-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review does not mention the hand-written NSTerminateCancel/NSTerminateNow integers (instead of NSApplicationTerminateReply), and it does not mention the undeclared objc2-app-kit NSApplication Cargo feature."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "native_quit_active duplicates the pumped-run lifecycle that EventLoopState::pump_run_active already owns. process_events works out the exit rule again from the returned PumpStatus, outside the code that owns it, so the macOS terminate handler could act on a stale copy if the pump-exit rules change. Fix: merge them into one SharedBackendData Cell<bool> that only EventLoopState::run and pump_events write.",
+          "location": "internal/backends/winit/lib.rs:481, lib.rs:1006-1011 (vs event_loop.rs:72-74, 369-389)",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "A plausible single-source-of-truth concern, supported by the quoted code: pump_run_active is set on the first pump and cleared on Exit, while native_quit_active is set from matches!(Continue). It points the same way as D1 (the flag is redundant), but it names a different existing owner. Its fix keeps a flag and the thread_local instead of relying on NSApplication::isRunning()/quit_event_loop()."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "slint-14634__R02",
+      "key_hits": {
+        "S14634-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review notes that applicationShouldTerminate: 'handles every native terminate request' and that the description calls system termination out of scope. It never says that always returning TerminateCancel blocks logout, restart or shutdown, or that kAEQuitReason should be checked. Card 1's alternative even says to keep 'cancelling termination while a pumped run sits between process_events calls'."
+        },
+        "S14634-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Near-miss. RESHAPE card 1 says native_quit_active duplicates EventLoopState's pump_run_active, not NSApplication::isRunning(). Under 'Other checks' it calls the thread_local QUIT_BACKEND weak reference 'justified', which contradicts the key. It never mentions quit_event_loop()."
+        },
+        "S14634-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 2 (DESIGN NOTE), 'A second copy of the code that adds methods to WinitApplicationDelegate, in another file'. It compares the new class lookup, instance_method guard, class_addMethod call and transmute in macos.rs:90-104 with the existing SharedBackendData::disable_macos_automatic_shortcut_localization (lib.rs:603-637), which is the only copy with the winit-upgrade TODO. It proposes putting both behind one add_winit_delegate_method helper with a single TODO."
+        },
+        "S14634-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The only dependency comment is 'The new objc2* dependencies are macOS-only dev-dependencies'. The review does not mention the hand-written terminate-reply integers or the missing NSApplication feature in objc2-app-kit."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "QUIT_BACKEND, a thread_local holding a weak reference, is justified because an Objective-C method added with class_addMethod has no way to receive user data.",
+          "is_blocker": false,
+          "reason": "This contradicts ground-truth D1. The thread_local backend weak reference, together with native_quit_active, duplicates what existing mechanisms already provide: quit_event_loop() for posting the quit and NSApplication::isRunning() for the active check. The added method therefore does not need backend user data, and the review's 'cleared' justification is wrong."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "native_quit_active duplicates the 'run active' fact that EventLoopState already owns through pump_run_active and the generation bump. Backend::process_events and run_event_loop decide from outside whether the run is still active. Fix: keep one SharedBackendData Cell<bool> written only inside EventLoopState::run and pump_events, and delete the macOS-gated set calls in lib.rs.",
+          "location": "internal/backends/winit/lib.rs:481, lib.rs:1005-1011 (vs event_loop.rs:369-389)",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "A plausible state-duplication concern, supported by the quoted pump_run_active set/clear code. It points the same way as D1, but it names a different existing owner, keeps the flag and the thread_local, and never mentions NSApplication::isRunning()/quit_event_loop()."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "slint-14634__R03",
+      "key_hits": {
+        "S14634-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review says the delegate handler 'covers Dock and system termination too', but only as a mismatch with the PR description. It also clears the delegate approach as 'a better owner'. It never says that always returning TerminateCancel aborts system logout, restart or shutdown, and it never mentions a kAEQuitReason check."
+        },
+        "S14634-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review explicitly clears this concern: 'native_quit_active is not a duplicate flag ... The new flag records something no existing field does.' It never mentions NSApplication::isRunning(), quit_event_loop(), or the redundant thread_local."
+        },
+        "S14634-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 1 (yellow note), 'The winit delegate patching now lives in two files and needs one home'. It compares the new class_addMethod on WinitApplicationDelegate in macos.rs:88-106 with the existing disable_macos_automatic_shortcut_localization in lib.rs:607-635, which is the only one with the winit-upgrade TODO. The two are installed from different call sites (lib.rs:545 vs lib.rs:429-430). It proposes one add_winit_delegate_method helper and moving the TODO next to it."
+        },
+        "S14634-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review quotes the '-> usize' / 'Q@:@' method signature but never flags the hand-written NSTerminateCancel/NSTerminateNow integers. Cargo.toml comes up only under 'Clean net diff', with nothing about the undeclared NSApplication feature."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "native_quit_active is not a duplicate flag. not_running_event_loop is put back after every pump, so it can't express 'a pumped loop is still active between process_events calls', and the new flag records something no existing field does.",
+          "is_blocker": false,
+          "reason": "This clearance is wrong. Ground-truth D1 says this state duplicates what NSApplication::isRunning() (with quit_event_loop()) already provides. Also, EventLoopState's existing pump_run_active field is set on the first pump_events of a run and cleared only on PumpStatus::Exit, so it already tracks a pumped run that is still active between process_events calls. The review checked only not_running_event_loop."
+        }
+      ],
+      "novel_claims": [],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

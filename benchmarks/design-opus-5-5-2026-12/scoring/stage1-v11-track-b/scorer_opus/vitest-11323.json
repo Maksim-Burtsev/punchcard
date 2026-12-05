@@ -1,0 +1,50 @@
+{
+  "slug": "vitest-11323",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 0.6318,
+  "scores": [
+    {
+      "blind_id": "vitest-11323__R01",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "vitest-11323__R02",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The token publish step has three write paths: linkSync, a renameSync fallback on non-EEXIST link errors, and an in-place writeFileSync when the file is still empty after EEXIST. Two of them overwrite, so only linkSync enforces the single-winner rule the description argues for. Recovery of a leftover empty file only happens as a side effect of losing the link race, and it ends in the non-atomic in-place write the PR set out to remove. Suggests making linkSync the only publish path: delete the empty file and link again, and on non-EEXIST errors either throw or keep rename with a comment marking it as a deliberate exception.",
+          "location": "packages/vitest/src/node/config/apiToken.ts:58 (publish block :51-68)",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Correct against the code quoted at :51-68. link fails with EEXIST, rename replaces the target, and writeFileSync (flag 'w') truncates and then writes. On filesystems without hard links, two processes can each overwrite the file and both keep tokenCreated=true. The leftover-empty-file path brings back the empty-read and multiple-writer window. Both cases are rare, so a non-blocking note is the right level for a control PR. Minor imprecision: a non-empty 'partial' file is accepted at :38 and never reaches linkSync. The proposed delete-then-link recovery is itself a check-then-act race: a concurrent rmSync can delete a winner's file right after it is linked, so the rule is still not fully guaranteed. Dropping the rename fallback costs availability on filesystems without hard links, and R02 acknowledges this by offering to keep it with a comment."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "vitest-11323__R03",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Two fallback write paths go around the link-based single-winner publish. renameSync on non-EEXIST link errors overwrites the file, which is the approach the description itself rejects. The in-place writeFileSync used when the existing file is empty is the non-atomic write the PR replaces. So the guarantee that every process agrees on one token only holds through linkSync. Suggests removing the rename fallback so the error reaches resolveApiToken's loop over tokenPaths, and handling the empty-file case by deleting the file and linking again.",
+          "location": "packages/vitest/src/node/config/apiToken.ts:58 (publish block :51-68)",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Same mechanism as the R02 card, and correct: neither fallback fails when another process has already written the file, so neither a single winner nor a correct tokenCreated is guaranteed on those paths. The impact is limited to rare cases (filesystems without hard links, a leftover empty file), and the note is correctly non-blocking. The alternative is reasonable but has a gap: delete-then-link is a check-then-act race, because a concurrent process can delete a winner's file right after it is linked. Dropping the rename fallback outright also changes behaviour on filesystems without hard links, and R03 does not weigh that trade-off."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

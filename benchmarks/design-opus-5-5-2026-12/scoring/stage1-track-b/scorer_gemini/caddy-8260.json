@@ -1,0 +1,169 @@
+{
+  "slug": "caddy-8260",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "caddy-8260__R01",
+      "key_hits": {
+        "C8260-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-B2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-B3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-B4": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card #1 (RESHAPE) at packetconnwrapper.go:197 identifies that once the 65,536-entry peer table is full of fresh entries, every datagram from an unknown client triggers an O(N) full-map walk under c.mu in remember(), blocking WriteTo replies for all clients."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The allow/deny/fallback config, Provision and Caddyfile parsing are copied into a second wrapper",
+          "location": "modules/caddyhttp/proxyprotocol/packetconnwrapper.go:77",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Flags duplicated Allow/Deny/FallbackPolicy struct fields, CIDR prefix parsing loops in Provision, and Caddyfile token handling between ListenerWrapper and PacketConnWrapper, proposing an embedded struct with shared helpers."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "caddy-8260__R02",
+      "key_hits": {
+        "C8260-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-B2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-B3": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Inside Card #1 (RESHAPE) at packetconnwrapper.go:196-208, notes that when maxProxiedPeers is full remember() silently returns without storing the mapping ('// \u2190 new client silently not routed back via proxy') so 'WriteTo sends that client's replies straight to the client and skips the proxy' (folded into the O(N)-scan card rather than raised as a standalone blocker on process())."
+        },
+        "C8260-B4": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card #1 (RESHAPE) at packetconnwrapper.go:197 identifies that once the table holds 65,536 fresh entries, every datagram from an unknown client walks all 65,536 entries (O(N)) while holding c.mu, stalling WriteTo on every outgoing QUIC packet."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Allow/deny/fallback config handling is copied between the two wrappers; only the decision was shared",
+          "location": "modules/caddyhttp/proxyprotocol/packetconnwrapper.go:77",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Flags duplicated Allow/Deny/FallbackPolicy fields, CIDR parsing in Provision, and Caddyfile option cases across ListenerWrapper and PacketConnWrapper, recommending a shared embedded upstreamTrust struct in policy.go."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "caddy-8260__R03",
+      "key_hits": {
+        "C8260-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-B2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-B3": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Inside Card #1 (RESHAPE) at packetconnwrapper.go:191-209, notes that when maxProxiedPeers is full remember() turns away the new client ('// \u2190 newcomer rejected; replies bypass the proxy') and 'Its replies then go straight to its own address instead of back through the proxy, until five minutes of idleness free a slot' (folded into the O(N)-scan card rather than raised as a standalone blocker on process())."
+        },
+        "C8260-B4": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "C8260-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card #1 (RESHAPE) at packetconnwrapper.go:197 identifies that once the 65,536-entry table is full of recently seen entries, every datagram from a new client walks all 65,536 entries while holding the socket-wide lock c.mu, delaying ReadFrom and WriteTo for all HTTP/3 traffic."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Allow/deny/fallback config and its parsing are copied from the listener wrapper",
+          "location": "modules/caddyhttp/proxyprotocol/packetconnwrapper.go:77",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Flags duplicated Allow/Deny/FallbackPolicy fields, CIDR parsing in Provision, and Caddyfile subdirective cases between ListenerWrapper and PacketConnWrapper, proposing an embedded upstreamRules struct."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

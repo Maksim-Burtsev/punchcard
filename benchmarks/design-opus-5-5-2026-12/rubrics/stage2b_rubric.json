@@ -1,0 +1,104 @@
+{
+  "version": "stage2b-heldout-preregistered-2026-12-04",
+  "sources": [
+    "/Users/mburtsev/.cache/punchcard-design-2026-12/stage2b_candidates.json"
+  ],
+  "scoring_rules": [
+    "Match strictly by architectural mechanism, NEVER by wording or severity label.",
+    "A key counts as HIT (1) if the review identifies the root-cause structural/design mechanism stated by the maintainer.",
+    "Track factually wrong claims or unverified guesses stated as fact as false_claims (fake BLOCKER or fake WRONG SHAPE counts 2x).",
+    "Grade every novel design claim in cards as 'defensible', 'taste', or 'wrong'.",
+    "On clean controls (traefik-14430, uv-23528), any false claim or invented blocker/wrong-shape card counts against precision."
+  ],
+  "prs": {
+    "pytest-14881": {
+      "repo": "pytest-dev/pytest#14881",
+      "kind": "defect",
+      "keys": [
+        {
+          "id": "pytest-14881-k1",
+          "kind": "design",
+          "name": "Ad-hoc in-band SOH control-character markup protocol munged into plain strings instead of structured data or boundary ANSI stripping",
+          "mechanism": "src/_pytest/assertion/highlight.py encodes deferred Pygments spans inside plain Python strings using custom SOH-delimited markers (\\x01p...\\x01 / \\x01d...\\x01, escaping literal SOH as \\x01\\x02), stashes the marked string on AssertionError._pytest_deferred_hl, and forces strip_deferred_highlight/_visible_len plumbing into rewrite.py, truncate.py, code.py, and junitxml.py. As @RonnyPfannschmidt states, munging markup patches into strings that remain strings is unacceptable; if operating on strings, simply stripping ANSI escape codes at the plain-text boundary is preferable.",
+          "category": "over_engineering_and_stringly_typed_protocol"
+        }
+      ],
+      "known_false_claims": []
+    },
+    "tailscale-22359": {
+      "repo": "tailscale/tailscale#22359",
+      "kind": "defect",
+      "keys": [
+        {
+          "id": "tailscale-22359-k1",
+          "kind": "design",
+          "name": "Passive dual-send heuristic misfires on transiently lossy/laggy links and degrades overlay TCP congestion control instead of using an explicit protocol",
+          "mechanism": "wgengine/magicsock/endpoint.go duplicates outbound UDP batches to altAddr whenever another address answers a disco ping while bestAddr is silent. As @raggi explains, passive detection regularly misfires on temporarily lossy/laggy networks (LTE/5G), adding duplicate traffic, cost, and battery overhead, and punishing overlay TCP congestion control whenever both paths deliver; solving endpoint changes requires an explicit active-probing / endpoint-removal protocol rather than repeating passive report-oriented heuristics.",
+          "category": "wrong_tradeoff_and_passive_heuristic_architecture"
+        },
+        {
+          "id": "tailscale-22359-k2",
+          "kind": "design",
+          "name": "Splits alternate send-address selection into a separate method instead of integrating into addrForSendLocked",
+          "mechanism": "endpoint.go introduces a separate alternate-address lookup method (and omits alt-path metrics) rather than handling alternate send selection inside addrForSendLocked alongside existing path-selection logic.",
+          "category": "wrong_responsibility_boundary"
+        }
+      ],
+      "known_false_claims": []
+    },
+    "tokio-8630": {
+      "repo": "tokio-rs/tokio#8630",
+      "kind": "defect",
+      "keys": [
+        {
+          "id": "tokio-8630-k1",
+          "kind": "design",
+          "name": "UdpFramed::poll_next and poll_flush violate documented Decoder error-recovery ownership and transient send-error retry contracts",
+          "mechanism": "In tokio-util/src/udp/frame.rs, (1) unconditionally clearing pin.rd on decode error in UdpFramed::poll_next contradicts UdpFramed's documented contract that a single datagram may decode into multiple frames and the Decoder owns whether to clear the buffer on error; (2) clearing self.wr and setting self.flushed = true on poll_send_to error in UdpFramed::poll_flush silently drops the pending frame when poll_flush is retried after a transient I/O error.",
+          "category": "violated_ownership_and_error_recovery_contract"
+        },
+        {
+          "id": "tokio-8630-k2",
+          "kind": "design",
+          "name": "LengthDelimitedCodec incremental 64 KiB reallocations and decode_eof buffer clearing contradict documented Decoder contracts (and PR bundles unrelated behavioral changes)",
+          "mechanism": "In tokio-util/src/codec/length_delimited.rs, (1) replacing upfront frame-length reservation in decode_head with 64 KiB step reservations in decode_data conflicts with the Decoder trait contract (callers bound allocation via max_frame_length); (2) clearing src in decode_eof on 'bytes remaining on stream' breaks callers inspecting read_buffer() after unexpected EOF; (3) the PR bundles these unrelated behavioral changes across LengthDelimitedCodec and UdpFramed.",
+          "category": "violated_api_contract_and_bundled_changes"
+        }
+      ],
+      "known_false_claims": []
+    },
+    "marimo-11912": {
+      "repo": "marimo-team/marimo#11912",
+      "kind": "defect",
+      "keys": [
+        {
+          "id": "marimo-11912-k1",
+          "kind": "design",
+          "name": "Module-level WeakSet and DOM marker attribute introduce avoidable state where a stateless structural DOM lookup works",
+          "mechanism": "frontend/src/core/islands/parse.ts and constants.ts introduce a module-level WeakSet<Element> (islandsWithTrackedCodeEditor) and data-island-code-editor attribute solely because rendered output editors leave <marimo-cell-output>. Because an island's own code editor is always wrapped by a direct child of the island both before and after render while output editors are nested deeper, a pure structural DOM selector eliminates all tracking state.",
+          "category": "unnecessary_mutable_state_and_marker"
+        },
+        {
+          "id": "marimo-11912-k2",
+          "kind": "design",
+          "name": "Side-effecting trackIslandCodeEditor(this) inside extractRenderConfig creates a hidden call-order dependency for findIslandCodeEditor",
+          "mechanism": "frontend/src/core/islands/components/web-components.tsx invokes trackIslandCodeEditor(this) only inside extractRenderConfig(). Because findIslandCodeEditor() branches on islandsWithTrackedCodeEditor.has(embed), callers or future render paths reaching findIslandCodeEditor() before extractRenderConfig() silently get different behavior; a stateless structural lookup removes this temporal coupling.",
+          "category": "temporal_coupling_hidden_call_order"
+        }
+      ],
+      "known_false_claims": []
+    },
+    "traefik-14430": {
+      "repo": "traefik/traefik#14430",
+      "kind": "defect",
+      "keys": [],
+      "known_false_claims": []
+    },
+    "uv-23528": {
+      "repo": "astral-sh/uv#23528",
+      "kind": "defect",
+      "keys": [],
+      "known_false_claims": []
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "slug": "pydantic-13530",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 0.9986,
+  "scores": [
+    {
+      "blind_id": "pydantic-13530__R01",
+      "key_hits": {
+        "P13530-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card 2 observes that shared_nodes lives on the builder and SchemaValidator::py_new creates a new builder per build ('nodes are only shared inside one model's schema'), but only to explain why the synthetic -21% is a best case. It never argues that a per-build cache for two node kinds is the wrong layer compared with cross-model/global schema->validator reuse (PrebuiltValidator). The verdict explicitly endorses the layer: 'Sharing nullable nodes in a per-build cache on DefinitionsBuilder fits this codebase.'"
+        },
+        "P13530-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Partial overlap only. Card 2 (DESIGN NOTE) cites the synthetic-only gain and google-genai 'no measurable change', but limits the objection to default-node sharing, and its reason is the hand-projected flags key. It explicitly keeps the address-keyed nullable cache ('The nullable key is just the inner Arc, with nothing hand-projected'; 'Keep nullable sharing') and never flags the pointer-address identity map or lifetime coupling in DefinitionsBuilder as unwarranted complexity."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The default-node share key is a hand-packed u32 ('flags') that re-lists WithDefaultValidator's behaviour-affecting fields apart from the struct. A new field or a wider OnError compiles silently and makes distinct nodes alias. Derive the key on the struct with an exhaustive destructure and typed Hash/Eq fields.",
+          "location": "pydantic-core/src/validators/with_default.rs:149",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "A real latent-correctness and maintainability hazard: the cache is only sound if the key covers every behaviour-affecting field, and nothing ties the shift expression to the struct (the struct literal is compiler-checked, the flags are not). The exhaustive-destructure fix is idiomatic and keeps the retained-memory saving."
+        },
+        {
+          "claim": "Default-node sharing is justified only by a synthetic workload (2000 models x 20 identical Optional[str] = None fields), and google-genai shows no measurable change. Keep nullable sharing and land default sharing only after it shows a real-codebase gain over a nullable-only baseline.",
+          "location": "pydantic-core/src/validators/with_default.rs:151",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "The factual basis matches the PR's own numbers. This is adjacent to P13530-D2 but scoped to default nodes and grounded in the key-projection fragility, and it explicitly keeps the pointer-keyed cache for nullable. That is asymmetric, since nullable sharing has no real-workload gain either."
+        },
+        {
+          "claim": "The DefaultType -> (object, kind) key encoding is copied in the validator and the serializer builders. If a variant is added or the encoding changes, both must be updated together, so centralize it in DefaultType::share_key.",
+          "location": "pydantic-core/src/serializers/type_serializers/with_default.rs:37",
+          "severity": "DESIGN_NOTE",
+          "grade": "taste",
+          "summary": "The duplication is real but small. The two encodings feed independent per-type DefinitionsBuilder caches (validator vs serializer), so they do not need to agree, and a new DefaultType variant already fails to compile at both exhaustive matches. The drift risk is overstated, so this is minor DRY cleanup."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 1
+    },
+    {
+      "blind_id": "pydantic-13530__R02",
+      "key_hits": {
+        "P13530-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card 1 calls the new identity-keyed path a 'third' reuse seam beside leaf statics and prebuilt reuse (validators/mod.rs:544), and the verdict calls the cache per-build. But it frames the cache as unjustified extra complexity to delete. It never argues that the cache is a narrow two-node-kind workaround at the wrong layer that should become general cross-model/global schema->validator reuse, or that being dropped after each model build is what limits it."
+        },
+        "P13530-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1, 'Address-keyed node cache added to the core schema builder with no real-workload gain', flags the new shared_nodes: AHashMap<SharedNodeKey, T> in DefinitionsBuilder, whose 'safety rests on an argument about pointer lifetimes'. It notes the only gain comes from a synthetic 2000x20 app while google-genai (766 models) shows 'no measurable change', and recommends deleting SharedNodeKey, shared_nodes and get/set_shared_node until real-workload RSS or build-time numbers exist."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The default sharing key is a hand-packed bit projection ('flags') kept apart from the WithDefaultValidator fields: the constructor is compiler-checked but flags are not, so nodes that differ could quietly share. The DefaultType -> (object, kind) encoding with its '2 | takes_data << 2' layout is also duplicated in the serializer. Use a typed #[derive(Hash, Eq)] config struct stored on the node, plus one DefaultType projection method.",
+          "location": "pydantic-core/src/validators/with_default.rs:144",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "A valid latent-correctness hazard in the cache key, and making the key the node's own typed config removes the drift. The duplication sub-point is minor (independent caches, exhaustive matches)."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "pydantic-13530__R03",
+      "key_hits": {
+        "P13530-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Takes the opposite position under 'Checked and found sound': 'Cache lifetime. shared_nodes lives on DefinitionsBuilder and is dropped with it... matches how definitions and use_prebuilt are already scoped to one build', and the cache 'builds on that existing reuse pattern instead of adding a parallel one'. There is no wrong-layer or cross-model reuse argument."
+        },
+        "P13530-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Takes the opposite position: it endorses address keying ('Why keying on the inner node's address works') and the measurement ('The optimization meets the evidence bar for its stated scope'), even while acknowledging no gain on google-genai. Its only critique is the hand-packed key projection."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "If OnError 'gains a fourth variant' it 'overflows its two bits at << 3'.",
+          "is_blocker": false,
+          "reason": "OnError has three variants (Raise/Omit/Default, discriminants 0-2). A fourth variant (3) still fits in bits 3-4, and only a fifth would spill into bit 5 (validate_default). The general no-compile-time-check concern stands, but this concrete overflow example is arithmetically wrong."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Derive the default-node shared key from the node's own fields instead of a hand-packed bitfield that re-lists WithDefaultValidator's fields about 60 lines from the struct with nothing tying them together. The DefaultType encoding is also duplicated in the serializer. Add a shared_key(&self) with an exhaustive destructure and typed SharedNodeKey fields.",
+          "location": "pydantic-core/src/validators/with_default.rs:149",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "A valid key-completeness hazard with an idiomatic fix. Two supporting details overstate it: a fourth OnError variant would still fit in two bits, and the serializer encoding feeds a separate DefinitionsBuilder cache, so it does not have to 'match' the validator's."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

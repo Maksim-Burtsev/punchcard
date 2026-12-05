@@ -1,0 +1,176 @@
+{
+  "slug": "caddy-8260",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 1.0181,
+  "scores": [
+    {
+      "blind_id": "caddy-8260__R01",
+      "key_hits": {
+        "C8260-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review doesn't discuss ReadFrom(p) reading the PROXY header into the caller's buffer or full-size QUIC datagrams getting truncated."
+        },
+        "C8260-B2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review doesn't say that ParseUDPDatagram accepts TCPv4/TCPv6/v1 PROXY headers or that a UDP-transport check is missing."
+        },
+        "C8260-B3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card #1 treats the full-table early return as correct ('a full table refuses a new address without scanning, as line 205 already does'). It never notes that process() still returns the claimed client address with no stored mapping, so replies can't route back through the proxy."
+        },
+        "C8260-B4": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "There is no config-reload analysis. The review praises the caddy.packetconns seam in ListenQUIC (listeners.go:476-480) but doesn't note that the shared QUIC listener keeps the initial PacketConnWrapper after allow/deny/fallback_policy change."
+        },
+        "C8260-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "underlying[T] appears only in the closing 'left out' list, where it is dismissed as 'small, local and cheap to change' and described as re-implementing the core Unwrap loop. It is not flagged as an unnecessary or speculative generic abstraction."
+        },
+        "C8260-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card #1 says that once the table is full, 'every datagram from an unseen address walks the whole map while holding c.mu'. It quotes the `!known && len(c.peers) >= maxProxiedPeers || ...` trigger as causing an O(N) scan every time, and notes that WriteTo takes the same mutex on every reply."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The Allow/allow/Deny/deny/FallbackPolicy fields, the netip.ParsePrefix loops in Provision, and the Caddyfile parsers are duplicated between PacketConnWrapper and ListenerWrapper; only the upstreamPolicy decision is shared. The review proposes one unexported struct embedded in both wrappers, with encoding/json's promotion of embedded fields keeping the JSON keys unchanged.",
+          "location": "modules/caddyhttp/proxyprotocol/packetconnwrapper.go:38 (vs listenerwrapper.go:45-103; module.go:42-79 / 89-117)",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "The duplication matches the cited ranges and the drift risk is a real maintainability concern. It is correctly rated non-blocking, and the claim about JSON keys under value embedding is accurate. No rubric key covers it."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "caddy-8260__R02",
+      "key_hits": {
+        "C8260-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review doesn't discuss the PROXY header using up the caller's ReadFrom buffer or full-size QUIC datagrams getting truncated."
+        },
+        "C8260-B2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review doesn't say that ParseUDPDatagram accepts non-UDP (TCPv4/TCPv6/v1) PROXY headers."
+        },
+        "C8260-B3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The Alternative keeps 'the refusal at :205' and says a full table 'then turns away new clients in O(1)'. It never notes that process() still returns the claimed client address when the mapping isn't stored, so replies can't route back through the proxy."
+        },
+        "C8260-B4": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "There is no reload analysis. The review praises the core caddy.PacketConnWrapper seam (listeners.go:771) but doesn't note that the shared QUIC listener keeps the initial wrapper after allow/deny/fallback_policy change."
+        },
+        "C8260-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "underlying[T] is never mentioned."
+        },
+        "C8260-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card #1 says that once the table is full, 'every datagram from an unknown client walks the whole map' inside ReadFrom while holding c.mu, 'which WriteTo locks on every outgoing packet (:214)'. It quotes the `!known && len(c.peers) >= maxProxiedPeers ||` trigger as causing an O(N) scan for each datagram from an unknown client."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The Allow/Deny/FallbackPolicy fields with their hidden allow/deny copies, the CIDR-parsing loops, and the Caddyfile allow/deny/fallback_policy cases are copied from ListenerWrapper. The review says the field docs have already drifted (IGNORE is described differently, and only the TCP copy notes that FallbackPolicy expects a string). It proposes an embedded unexported struct with provision() and unmarshalOption(d) helpers.",
+          "location": "modules/caddyhttp/proxyprotocol/packetconnwrapper.go:77 (vs listenerwrapper.go:45-103; module.go:62-74 / 99-112)",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "The duplication observation is accurate and the drift argument is concrete; non-blocking is the right rating. The different IGNORE wording may partly reflect the different per-datagram meaning rather than drift. No rubric key covers it."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "caddy-8260__R03",
+      "key_hits": {
+        "C8260-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card #3 covers SetReadBuffer/SetWriteBuffer forwarding but says nothing about ReadFrom(p) reading the PROXY header into the caller's buffer or truncating full-size datagrams."
+        },
+        "C8260-B2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review doesn't say that ParseUDPDatagram accepts TCPv4/TCPv6/v1 PROXY headers."
+        },
+        "C8260-B3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The Alternative says 'When the table is full, do an O(1) check and drop the new entry, as line 205 already does', which endorses the silent drop. It never notes that process() still returns the claimed client address, so replies to unmapped clients can't route back through the proxy."
+        },
+        "C8260-B4": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review doesn't analyze config reload or who owns the shared QUIC listener."
+        },
+        "C8260-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card #3 flags underlying[T], but for a different reason: it re-implements the core's Unwrap chain walk and packetConn has no Unwrap. The fix it proposes is to add Unwrap and move the helper into the caddy package for reuse. That is more generalization, the opposite of flagging the generic as unnecessary for a single local caller."
+        },
+        "C8260-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card #1 says that once the table is full, 'each datagram carrying a header for a new client address scans the whole map' inside ReadFrom while holding c.mu. It annotates the loop as an 'O(65536) walk while holding the lock WriteTo needs' and quotes WriteTo's c.mu.Lock()."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The exported allow/deny/fallback fields with their []netip.Prefix twins, the CIDR-parsing loops in Provision, and the Caddyfile allow/deny/fallback_policy cases are duplicated from the listener wrapper. The review proposes shared parsePrefixes and unmarshalPolicyOption helpers next to upstreamPolicy.",
+          "location": "modules/caddyhttp/proxyprotocol/packetconnwrapper.go:77 (vs listenerwrapper.go:89-103; module.go:62-74 / 99-112)",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "The duplication observation is accurate and the drift argument is reasonable; non-blocking is the right rating. No rubric key covers it."
+        },
+        {
+          "claim": "The plugin re-implements socket-buffer forwarding with its own generic underlying[T] Unwrap-chain walker instead of following the core's Unwrap convention. Its packetConn has no Unwrap, so wrappers stacked on top can't reach the socket. The review proposes adding Unwrap() and moving the forwarding helper into the caddy package next to PacketConnWrapper.",
+          "location": "modules/caddyhttp/proxyprotocol/packetconnwrapper.go:241 (vs listeners.go:467-475, listeners.go:771)",
+          "severity": "DESIGN_NOTE",
+          "grade": "taste",
+          "summary": "The code observations are plausible, but the core only unwraps when no wrappers are configured, so adding Unwrap wouldn't change buffer tuning. A wrapper stacked on top can already reach buffer sizing through packetConn's own SetReadBuffer/SetWriteBuffer. Moving the helper into core for hypothetical future wrappers is speculative generality, the opposite of the rubric's D1 view. An Unwrap on a header-stripping conn would also open a way to bypass PROXY header stripping."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

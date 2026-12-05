@@ -1,0 +1,113 @@
+{
+  "slug": "requests-7520",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 0.5181,
+  "scores": [
+    {
+      "blind_id": "requests-7520__R01",
+      "key_hits": {
+        "R-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review never mentions unterminated quotes. It does not say that the new quote-aware entry splitter stays in the quoted state and merges all later Link entries into one corrupted entry, a regression from main's re.split. Its verdict is 'This can merge without a design rework.'"
+        },
+        "R-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 1, 'Two new scanners each carry their own copy of the quoted-string rules', labels 'escape rule, copy 1' / 'quote toggle, copy 1' in _parse_header_links_params (utils.py:965) and 'copy 2' in _split_link_header_entries (utils.py:987). It proposes a single private _split_outside_quotes(value, sep) with a boundary predicate."
+        },
+        "R-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review never says the backslash-escape branch lacks a test. It only asks that the PR's test_parse_header_links cases keep passing unchanged."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "requests-7520__R02",
+      "key_hits": {
+        "R-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The only mention is a hypothetical in card 1: 'If someone later fixes those rules, for example to handle a backslash outside quotes or an unterminated quote, they must change both loops.' It does not identify that on an unterminated quote the PR's entry splitter stays in the quoted state and swallows every later entry, a regression from main. Its verdict is 'You can merge this.'"
+        },
+        "R-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 1, 'DESIGN NOTE Quote/escape scanning loop exists twice in adjacent helpers', labels escape rule / quote toggle copy 1 in the parameter splitter (utils.py:972-981) and copy 2 in the entry splitter (utils.py:998-1014). It proposes one _split_outside_quotes(value, is_boundary) scanner with a predicate for each delimiter."
+        },
+        "R-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review does not flag the untested backslash-escape branch. Instead it states that the existing test_parse_header_links cases 'still cover the behavior'."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "After the two loops are merged, 'the existing cases in test_parse_header_links still cover the behavior.'",
+          "is_blocker": false,
+          "reason": "This overstates test coverage. Per ground truth R-T1, no test exercises the new backslash-escape-inside-quotes branch, so the existing cases would not catch a refactor that broke escape handling. Minor, not a blocker."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "The PR description only mentions the split('=', 1) maxsplit fix. HEAD also adds two quote-aware tokenizers (commits b5365206 and 50064fd3) that change how Response.links splits entries and parameters. The description should cover all three commits, including out-of-scope items such as quoted values not being unescaped, and update the stale '6 passed' count. Alternatively, the series should be split into separate PRs.",
+          "location": "Card 2, src/requests/utils.py:1036-1046",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "This is a process note: the PR description does not declare the scope or behavior change. It is factually plausible, and it correctly treats the lack of unescaping as an existing out-of-scope gap, not a new regression."
+        }
+      ],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "requests-7520__R03",
+      "key_hits": {
+        "R-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review never mentions unterminated quotes or later Link entries being swallowed into one corrupted entry. Its verdict is 'This can merge.'"
+        },
+        "R-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 1, 'Quoted-string scanning is copied into two helpers instead of shared', labels 'escape rule, copy 1' / 'quote toggling, copy 1' in _parse_header_links_params (utils.py:972) and 'copy 2' in _split_link_header_entries (utils.py:998). It notes that commit 50064fd3 claims to reuse the approach but repeats the logic, and proposes a single _iter_unquoted(value) helper."
+        },
+        "R-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review never says the backslash-escape branch is untested. It only asks that results for the four new test cases stay the same."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The PR description covers only the first commit (split('=', 1)). The diff has three commits, and the other two add ';' and ',<' quote-aware scanners, so the description should be updated.",
+          "location": "Preamble, plus an aside in the Card 1 Alternative",
+          "severity": "UNLABELED",
+          "grade": "defensible",
+          "summary": "This is a process note about scope the PR description does not declare. It does not get its own card. It is factually plausible and low-stakes."
+        }
+      ],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

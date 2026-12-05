@@ -1,0 +1,312 @@
+{
+  "slug": "tailscale-22359",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "tailscale-22359__R01",
+      "key_hits": {
+        "tailscale-22359-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Does not identify passive dual-send misfires on transiently lossy/laggy links (LTE/5G), overlay TCP congestion-control degradation, or the need for an explicit active-probing/endpoint-removal protocol; Card 1 critiques parallel freshness state (altAddrUntil vs trustBestAddrUntil) while still accepting passive silent-bestAddr detection."
+        },
+        "tailscale-22359-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 2 flags splitting target selection into altAddrForSendLocked alongside addrForSendLocked (citing the existing TODO(val)) and notes the separate send block skips outboundPackets*/outboundBytes* metrics and connCounter, proposing addrForSendLocked return all UDP targets for a single send and accounting loop."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Adding altAddr/altAddrUntil introduces a second timed freshness state machine parallel to trustBestAddrUntil with scattered manual clears",
+          "location": "wgengine/magicsock/endpoint.go:2097",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Valid architectural critique of parallel path-freshness state and scattered manual invalidation sites across endpoint.go, though its proposed alternative (expiring trustBestAddrUntil on a competing pong) still inherits the passive-signal tradeoff."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "tailscale-22359__R02",
+      "key_hits": {
+        "tailscale-22359-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Does not identify passive dual-send misfires on transiently lossy/laggy links (LTE/5G), overlay TCP congestion-control degradation, or the need for an explicit active-probing/endpoint-removal protocol; Finding 2 is narrowly about heartbeatDisabled where noteRecvActivity fails to update bestAddrAt."
+        },
+        "tailscale-22359-k2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Finding 7 catches the omitted outbound metrics and connCounter on the alt send, but never identifies the core k2 architectural mechanism of splitting alternate send-address selection into a separate method (altAddrForSendLocked) instead of integrating it into addrForSendLocked."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "In Finding 6's failure scenario (A dead, B alive, packets sent to both A and B from t=0), 'the stall is not shortened as the comment says it would be'",
+          "is_blocker": false,
+          "reason": "Contradicts the review's own scenario: because outbound packets are duplicated to live address B starting at t=0, the traffic stall is shortened immediately; only the wasted sends to dead A and promotion of bestAddr persist until trustBestAddrUntil expires."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "Package fails to compile after merge commit c76cc74 because send() calls addrForSendLocked(now) without the forceMirror argument added in ee54083, also dropping DERP mirroring for retried hybrid handshakes",
+          "location": "wgengine/magicsock/endpoint.go:1182",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Concrete build failure and merge regression from calling addrForSendLocked with the pre-merge one-argument signature."
+        },
+        {
+          "claim": "Double-sending can run indefinitely while bestAddr is healthy when heartbeatDisabled is set because noteRecvActivity refreshes trustBestAddrUntil without updating bestAddrAt",
+          "location": "wgengine/magicsock/endpoint.go:196",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Valid defect: incoming data packets keep trustBestAddrUntil fresh while bestAddrAt remains stale, letting competing pongs repeatedly extend altAddrUntil."
+        },
+        {
+          "claim": "Speculative alt send via sendUDPBatch still runs maybeRebindOnWriteError and socket-wide GSO disabling on write errors despite the comment stating errors are ignored",
+          "location": "wgengine/magicsock/endpoint.go:1256",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Valid reliability bug: write errors on a speculative alt path can trigger Conn.Rebind or disable GSO for the whole Conn and disrupt the healthy primary path."
+        },
+        {
+          "claim": "deleteEndpointLocked clears bestAddr but never clears altAddr when a peer removes an endpoint",
+          "location": "wgengine/magicsock/endpoint.go:615",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Valid state-invalidation bug: traffic continues duplicating to a removed peer endpoint until altAddrUntil expires."
+        },
+        {
+          "claim": "changedActiveDiscoLocked invalidates disco trust but fails to clear altAddr on a disco key change",
+          "location": "wgengine/magicsock/endpoint.go:1787",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Valid state-invalidation bug: packets keep duplicating to an alt address from the peer's previous session after a disco key rotation/restart."
+        },
+        {
+          "claim": "An alt address that keeps answering pongs never becomes bestAddr until bestAddr's trust runs out, contradicting the doc comment",
+          "location": "wgengine/magicsock/endpoint.go:2093",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Valid doc-comment vs behavior discrepancy in handlePongConnLocked, though the failure scenario inaccurately asserts that the traffic stall is not shortened."
+        },
+        {
+          "claim": "Duplicate packets sent to altAddr are omitted from outbound packet/byte metrics and connCounter",
+          "location": "wgengine/magicsock/endpoint.go:1255",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Valid observability/accounting omission on the alt UDP send path (addresses only the missing metrics symptom, not k2's addrForSendLocked responsibility boundary)."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 1
+    },
+    {
+      "blind_id": "tailscale-22359__R03",
+      "key_hits": {
+        "tailscale-22359-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Does not identify passive dual-send misfiring on transiently lossy/laggy links (LTE/5G), battery/cost/traffic overhead, overlay TCP congestion control degradation when both paths deliver, or the need for an explicit active-probing/endpoint-removal protocol; its alternative keeps passive pong-driven switching."
+        },
+        "tailscale-22359-k2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card 2 catches the parenthetical omitted alt-path metrics in send(), and Card 1 critiques altAddr/altAddrUntil as duplicate path-selection state around handlePongConnLocked's promotion rule (listing altAddrForSendLocked among symbols to delete), but neither identifies splitting alternate send-address lookup into a separate method rather than integrating it into addrForSendLocked."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Parallel altAddr/altAddrUntil state machine works around the promotion/trust rule and causes state drift across mutators",
+          "location": "wgengine/magicsock/endpoint.go:2097",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Critiques adding a second selected-path state with a 6.5s timer that never promotes the alternate and must be cleared manually everywhere bestAddr changes, citing a concrete omission in deleteEndpointLocked (endpoint.go:609-625)."
+        },
+        {
+          "claim": "Duplicate alt-path send skips inline per-path metrics, connCounter, and debug page visibility",
+          "location": "wgengine/magicsock/endpoint.go:1256",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Points out that send() keeps outbound IPv4/IPv6/relay metrics and connCounter inline for udpAddr so the altAddr sendUDPBatch skips accounting and debughttp.go:149 omits altAddr, recommending a shared per-address accounting helper if dual-send remains."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "tailscale-22359__R04",
+      "key_hits": {
+        "tailscale-22359-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Finding 2 catches a local timestamp/liveness bug (bestAddrAt < sp.at firing between heartbeats, on CallMeMaybe, or when heartbeat is disabled because noteRecvActivity does not update bestAddrAt) and suggests tightening the passive check; it does not identify passive detection misfiring on transiently lossy/laggy links (LTE/5G), overlay TCP congestion control degradation, or the need for an explicit active-probing/endpoint-removal protocol."
+        },
+        "tailscale-22359-k2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Finding 6 notes the omitted outbound metrics and connCounter on the duplicate send as a nit, but never mentions altAddrForSendLocked or integrating alternate send-address selection into addrForSendLocked."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Package does not compile because endpoint.send calls de.addrForSendLocked(now) without forceMirror",
+          "location": "wgengine/magicsock/endpoint.go:1182",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Reports an argument-count mismatch between de.addrForSendLocked(now) at endpoint.go:1182 and addrForSendLocked(now mono.Time, forceMirror bool) at endpoint.go:697, also dropping forceMirror passed from magicsock.go:1545-1560."
+        },
+        {
+          "claim": "Dual-send activates while bestAddr is healthy because bestAddrAt is stale relative to sp.at",
+          "location": "wgengine/magicsock/endpoint.go:2093",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Identifies that bestAddrAt only updates on disco pongs (not on WireGuard traffic via noteRecvActivity at line 653) and is not tied to an unanswered ping to bestAddr, causing unnecessary dual-send between 3s heartbeats, on CallMeMaybe, or with heartbeats disabled."
+        },
+        {
+          "claim": "Errors from the best-effort alt sendUDPBatch still trigger maybeRebindOnWriteError",
+          "location": "wgengine/magicsock/endpoint.go:1256",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Notes that calling sendUDPBatch for altAddr ignores the return value but still runs c.maybeRebindOnWriteError(err), letting an unreachable alt address trigger c.Rebind() and disrupt all peers."
+        },
+        {
+          "claim": "deleteEndpointLocked fails to clear altAddr when an endpoint is removed",
+          "location": "wgengine/magicsock/endpoint.go:624",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Identifies that removing a peer endpoint via netmap update clears bestAddr if it matches but leaves altAddr active for up to 6.5s."
+        },
+        {
+          "claim": "changedActiveDiscoLocked leaves altAddr set after the peer's disco key changes",
+          "location": "wgengine/magicsock/endpoint.go:1783",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Points out that when a peer restarts with a new disco key, changedActiveDiscoLocked resets bestAddr trust but does not call clearAltAddrLocked, allowing sends to an alt validated under the old disco key."
+        },
+        {
+          "claim": "Outbound metrics and connCounter omit traffic sent to altAddr",
+          "location": "wgengine/magicsock/endpoint.go:1256",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Notes that the duplicate sendUDPBatch does not update IPv4/IPv6 outbound packet/byte metrics or connCounter, under-reporting sent bytes during dual-send."
+        },
+        {
+          "claim": "Non-discovery pings (pingCLI, pingHeartbeatForUDPLifetime) can trigger dual-send",
+          "location": "wgengine/magicsock/endpoint.go:2096",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Points out that the noteAltAddrLocked branch does not filter by ping purpose, so a diagnostic tailscale ping or UDP-lifetime probe answered by a non-best address can trigger 6.5s of data duplication."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 1
+    },
+    {
+      "blind_id": "tailscale-22359__R05",
+      "key_hits": {
+        "tailscale-22359-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Finding 4 flags a local timestamp-comparison race within a single sendDiscoPingsLocked round (bestAddrAt vs ping send time) and proposes patching the passive heuristic with an RTT-based threshold. It never identifies the architectural mechanism: that passive dual-send heuristics inherently misfire on transiently lossy/laggy networks (LTE/5G), add duplicate bandwidth/cost/battery overhead, punish overlay TCP congestion control when both paths deliver, and should be replaced by an explicit active-probing/endpoint-removal protocol."
+        },
+        "tailscale-22359-k2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Finding 5 notes as a Nit that the extra sendUDPBatch to altAddr skips outboundPackets*/outboundBytes* metrics and connCounter at endpoint.go:1252, but never mentions altAddrForSendLocked or the responsibility-boundary problem of splitting alternate send-address selection into a separate method outside addrForSendLocked."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Compile error and dropped forceMirror wiring in send calling addrForSendLocked",
+          "location": "wgengine/magicsock/endpoint.go:1182",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "send calls de.addrForSendLocked(now) with one argument even though addrForSendLocked at line 697 takes (now mono.Time, forceMirror bool), breaking compilation and dropping forced DERP mirroring computed in magicsock.go:1545-1560."
+        },
+        {
+          "claim": "Duplicate sendUDPBatch to altAddr can trigger shared-socket rebinds and GSO fallback on write error",
+          "location": "wgengine/magicsock/endpoint.go:1256",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Although alt-path errors are meant not to affect the primary path, sendUDPBatch calls maybeRebindOnWriteError and disables GSO on errors, allowing a stale or unroutable altAddr to disrupt the healthy primary socket."
+        },
+        {
+          "claim": "deleteEndpointLocked does not clear altAddr when the removed endpoint matches it",
+          "location": "wgengine/magicsock/endpoint.go:615",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "deleteEndpointLocked clears bestAddr when a peer endpoint is pruned via netmap update or CallMeMaybe, but fails to clear altAddr, letting duplicate traffic continue to a removed address for up to trustUDPAddrDuration (6.5s)."
+        },
+        {
+          "claim": "Silent bestAddr check triggers dual-send when another candidate answers a ping round before bestAddr",
+          "location": "wgengine/magicsock/endpoint.go:194",
+          "severity": "Important",
+          "grade": "defensible",
+          "summary": "Comparing bestAddrAt against ping send time treats a healthy bestAddr as silent whenever a faster non-best candidate's pong arrives first in the same full ping round, starting unnecessary dual-send without waiting for an overdue pong."
+        },
+        {
+          "claim": "Duplicate UDP send to altAddr skips outbound packet/byte metrics and connCounter updates",
+          "location": "wgengine/magicsock/endpoint.go:1252",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "The extra sendUDPBatch to altAddr omits outboundPackets*/outboundBytes* metrics and per-connection connCounter updates recorded for the primary path, causing traffic accounting to under-report sent bytes during dual-send."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 2
+    },
+    {
+      "blind_id": "tailscale-22359__R06",
+      "key_hits": {
+        "tailscale-22359-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The review does not identify that passive dual-send heuristics misfire on transiently lossy/laggy networks (LTE/5G), waste traffic/cost/battery, degrade overlay TCP congestion control when both paths deliver, or require an explicit active-probing/endpoint-removal protocol instead. Its secondary alternative in Card 1 still acts on noteAltAddrLocked's passive trigger."
+        },
+        "tailscale-22359-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 directly identifies that altAddrForSendLocked introduces a second path-selection state and selector outside addrForSendLocked (which already handles secondary-path DERP mirroring and has a TODO to unify addrFor*Locked variants), leaves other callers seeing only the old answer, and sends via a second block that omits outbound metrics and connCounter; recommends consolidating alternate direct address selection into addrForSendLocked."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Merge drops base commit forceMirror argument from addrForSendLocked call in send",
+          "location": "wgengine/magicsock/endpoint.go:1182",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "The diff replaces de.addrForSendLocked(now, forceMirror) from base commit ee54083 with de.addrForSendLocked(now), breaking compilation against the two-argument declaration at line 697 and severing hybrid-handshake DERP mirroring wired from magicsock.go:1545-1560."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

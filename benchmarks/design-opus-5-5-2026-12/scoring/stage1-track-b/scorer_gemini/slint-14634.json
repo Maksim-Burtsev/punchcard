@@ -1,0 +1,153 @@
+{
+  "slug": "slint-14634",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "slint-14634__R01",
+      "key_hits": {
+        "S14634-B1": {
+          "hit": 1,
+          "placement": "out_of_scope",
+          "severity": "UNLABELED",
+          "evidence": "Out of lens line explicitly states that `should_terminate` at `internal/backends/winit/macos.rs:82` returns `NSTerminateCancel` for every termination request while a loop is active, causing a system logout or shutdown to be cancelled at the session level (contrasts with `NSTerminateLater` / `replyToApplicationShouldTerminate:` rather than `kAEQuitReason` + `TerminateNow`, but identifies the exact defect mechanism)."
+        },
+        "S14634-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card #2 critiques `native_quit_active` as duplicating `EventLoopState::pump_run_active` in `event_loop.rs` and proposes keeping a `Cell<bool>` on `SharedBackendData`; it does not identify that the `thread_local` backend weak reference and `native_quit_active` duplicate `NSApplication::isRunning()` and `quit_event_loop()`."
+        },
+        "S14634-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card #1 identifies that `internal/backends/winit/macos.rs:89-95` adds a second runtime `class_addMethod` patch onto `WinitApplicationDelegate` separate from `disable_macos_automatic_shortcut_localization` at `internal/backends/winit/lib.rs:608-627`, scattering the temporary winit-0.30 workaround across two files (and placing it in a module marked for deletion once wgpu is fixed)."
+        },
+        "S14634-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Does not mention hand-written numeric `NSTerminateCancel`/`NSTerminateNow` constants vs `NSApplicationTerminateReply` or the undeclared `objc2-app-kit` `NSApplication` Cargo feature."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "`native_quit_active` in `lib.rs` mirrors loop-lifecycle state (`pump_run_active` and `not_running_event_loop`) already owned by `EventLoopState` in `event_loop.rs`.",
+          "location": "internal/backends/winit/lib.rs:1006",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Accurately quotes `lib.rs:1005-1011` and `event_loop.rs:369-388` to show `Backend` re-derives pump activity into `native_quit_active` from outside `EventLoopState`, creating a drift hazard if `pump_events` lifecycle logic changes."
+        }
+      ],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "slint-14634__R02",
+      "key_hits": {
+        "S14634-B1": {
+          "hit": 1,
+          "placement": "out_of_scope",
+          "severity": "UNLABELED",
+          "evidence": "Out of lens line states that `macos.rs:82` returns `NSTerminateCancel` instead of `NSTerminateLater` + `replyToApplicationShouldTerminate:` and that this blocks logout or shutdown (though narrowly scoped to 'whenever the app keeps running after `run()` returns', understating that `NSTerminateCancel` aborts session logout even if the app exits)."
+        },
+        "S14634-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card #1 critiques `native_quit_active` as duplicating `EventLoopState`'s `pump_run_active`/generation tracking (and suggests a shared `request_exit()` helper with `Proxy::quit_event_loop`), while Card #2 explicitly states the `QUIT_BACKEND` `thread_local` can stay; does not identify `NSApplication::isRunning()` or that the `thread_local` + flag duplicate `NSApplication::isRunning()` + `quit_event_loop()`."
+        },
+        "S14634-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card #2 compares `macos.rs` only against `tools/editor/open_documents.rs` and misses `disable_macos_automatic_shortcut_localization` in `internal/backends/winit/lib.rs` entirely; does not identify that two winit-0.30 `class_addMethod` hacks in `internal/backends/winit` are scattered across two files or propose consolidating them."
+        },
+        "S14634-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Does not mention hand-written numeric `NSTerminateCancel`/`NSTerminateNow` constants vs `NSApplicationTerminateReply` or the undeclared `objc2-app-kit` `NSApplication` Cargo feature."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "The repo already adds a method to winit's delegate in one place (`tools/editor/open_documents.rs`), using the live `NSApplication` delegate and warning on collision, making `macos.rs` the second copy and a departure from that single pattern.",
+          "is_blocker": false,
+          "reason": "Factually incorrect: `internal/backends/winit/lib.rs:607-627` (`disable_macos_automatic_shortcut_localization`) already patches `WinitApplicationDelegate` in the same crate using the exact same `AnyClass::get(c\"WinitApplicationDelegate\")` + `instance_method(sel).is_none()` + `class_addMethod` pattern."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "`native_quit_active` in `Backend` duplicates `EventLoopState`'s loop-running lifecycle (`pump_run_active`/generation bump) across two call sites, and `should_terminate` duplicates `Proxy::quit_event_loop`'s generation-load + `Exit` send.",
+          "location": "internal/backends/winit/lib.rs:481",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Grounded in quoted code (`lib.rs:1005-1011`, `event_loop.rs:369-389`, `lib.rs:1037-1039`, `macos.rs:76-80`); legitimately flags single-source-of-truth duplication of pump lifecycle state and exit-event sending."
+        },
+        {
+          "claim": "Looking up winit's private `WinitApplicationDelegate` class by string name and silently doing nothing on lookup miss or selector collision risks silent breakage on winit upgrades; get the class from `NSApplication::sharedApplication(mtm).delegate()` and log a warning when `class_addMethod` fails.",
+          "location": "internal/backends/winit/macos.rs:91",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Although its premise misstates repo precedent by missing `disable_macos_automatic_shortcut_localization` in `lib.rs`, the underlying robustness point (avoiding a hardcoded private class name and silent no-op on collision by inspecting the live delegate and warning on failure, as in `tools/editor/open_documents.rs`) is defensible."
+        }
+      ],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "slint-14634__R03",
+      "key_hits": {
+        "S14634-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card #1 notes that `TERMINATE_CANCEL` cancels every `terminate:` request (including logout/shutdown) into a non-vetoable `Exit` and notes commit 977a79f7 left logout/shutdown untested, but never identifies that returning `NSTerminateCancel` causes macOS to abort/block system logout, restart, or shutdown; its Alternative recommends keeping the delegate code and only updating docs/PR description and getting maintainer sign-off."
+        },
+        "S14634-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card #2 critiques `native_quit_active` as duplicating `EventLoopState::pump_run_active` in `event_loop.rs` and proposes moving `pump_run_active` into `SharedBackendData` as a `Cell<bool>`; does not identify that the `thread_local` backend weak reference and `native_quit_active` duplicate `NSApplication::isRunning()` and `quit_event_loop()`."
+        },
+        "S14634-D2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card #3 identifies that `internal/backends/winit/macos.rs:91` duplicates the `WinitApplicationDelegate` `class_addMethod` + `transmute` injection already in `disable_macos_automatic_shortcut_localization` at `internal/backends/winit/lib.rs:607`, with the winit-upgrade TODO pointing at only one copy, and proposes consolidating both behind one helper."
+        },
+        "S14634-D3": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Does not mention hand-written numeric `NSTerminateCancel`/`NSTerminateNow` constants vs `NSApplicationTerminateReply` or the undeclared `objc2-app-kit` `NSApplication` Cargo feature."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "Process-wide `applicationShouldTerminate:` policy intercepting all `terminate:` sources with no app hook/opt-out and untested logout/shutdown is shipped under a stale PR description that describes a muda menu change and declares Dock/system termination out of scope.",
+          "location": "internal/backends/winit/macos.rs:82",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Substantive process/design-scope critique grounded in the diff, test (`default_quit.rs:71`), and commit `977a79f7`; legitimately calls out the unreviewed process-wide scope change and stale PR rationale (though it misses the actual macOS logout-blocking defect)."
+        },
+        {
+          "claim": "`native_quit_active` in `lib.rs` re-derives and mirrors loop-activity state (`pump_run_active`) already owned by `EventLoopState` in `event_loop.rs`, risking silent drift.",
+          "location": "internal/backends/winit/lib.rs:1009",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Accurately quotes `lib.rs:1009` and `event_loop.rs:369` to flag duplicated loop-activity state and proposes unifying it into a single `Cell<bool>` written only in `EventLoopState`."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

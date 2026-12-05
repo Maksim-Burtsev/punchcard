@@ -17,11 +17,12 @@ mode. No argument: uncommitted work (`git diff HEAD`), or the current branch
 against the repository's default branch.
 
 Follow `skills/punchcard-design/SKILL.md` completely — including its read-only
-discipline (no worktrees, no builds, no tests, no subagents), all five
-architectural lenses, full-chapter constitution reads before judging, the
-five-point design gate, verified `path:line` snippets, canonical book/principle
-citations, and verdict ladder. Do not post into the PR/MR unless explicitly
-asked.
+discipline (no worktrees, no builds, no tests, no subagents), revision-pinned
+acquisition for branches and PR/MR URLs, all five architectural lenses,
+full-chapter constitution reads before judging, the five-point design gate,
+verified `path:line` snippets, canonical book/principle citations, and verdict
+ladder. Render in the conversation (or write to `--output <path>` in File
+mode); this command does not post into a PR/MR.
 
 Reply in the language of the user's message around this command, keeping the
 verdict headings (`Right shape.`, `Reshape …`, `Wrong shape. Talk before more

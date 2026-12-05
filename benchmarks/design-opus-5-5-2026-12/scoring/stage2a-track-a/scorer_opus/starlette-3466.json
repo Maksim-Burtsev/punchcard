@@ -1,0 +1,175 @@
+{
+  "slug": "starlette-3466",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 0.8604,
+  "scores": [
+    {
+      "blind_id": "starlette-3466__R01",
+      "key_hits": {
+        "S-B1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 (RESHAPE, starlette/routing.py:679): the Router sorts routes into groups using isinstance checks and each route's declared `path`. Quote: 'Before this change they could override `matches()` freely. Now, a subclass that matches more than its declared `path` (case-insensitive matching, alias paths, a custom `path_regex`) is silently never offered requests outside its index bucket.' It treats the new docs/routing.md:279-281 rule as an admission of the problem and notes that the affected subclasses live in downstream packages. The mechanism matches: an index keyed on path skips the overridden matches(), so the request silently misses or 404s. Caveat: the proposed per-route key hook would still let an existing subclass that overrides matches() inherit Route's static key unless it opts in, so this alternative alone does not restore backward compatibility."
+        },
+        "S-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Does not discuss in-place route mutation, the staleness snapshot or index invalidation. 'a custom path_regex' appears only as an example of a subclass override, which belongs to S-B1."
+        },
+        "S-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Does not mention is_stale or the O(N) staleness comparison on every request."
+        },
+        "S-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "No discussion of test coverage. The add_prefix fallback branch for segments containing '{' comes up only as duplicated template parsing."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The Router sorts routes into exact, prefix and fallback groups using isinstance checks against the concrete Route, WebSocketRoute and Mount classes. This duplicates match-set knowledge outside the route, so every new path-routed class needs a Router edit or silently ends up in the fallback group that is checked on every request.",
+          "location": "starlette/routing.py:678-687 (card 1)",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Accurate point about duplicated knowledge and closed extension (OCP). For route types that are not subclasses, the cost is only performance because the fallback is safe; the correctness impact is covered by S-B1."
+        },
+        {
+          "claim": "RouteIndex.add_prefix parses the path-template syntax a second time with a raw '{' in segment check, alongside compile_path/PARAM_REGEX.",
+          "location": "starlette/_route_index.py:23-24 (card 1)",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Accurate duplicated knowledge. Today the two parsers only differ in the safe direction (the route goes to fallback), but a change to the template syntax would need matching edits in both places."
+        },
+        {
+          "claim": "Router._candidate_routes takes a shortcut by checking the type and length of RouteIndex's result (isinstance(candidates, Sequence) and len(candidates) == len(routes)), so the Router depends on how the index stores its candidates.",
+          "location": "starlette/routing.py:690 (card 1)",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Accurate coupling note. It is not a correctness bug, because indices are unique and ordered, which makes the length check sound. Low impact since the module is private."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "starlette-3466__R02",
+      "key_hits": {
+        "S-B1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 (RESHAPE, starlette/routing.py:679). Quote: 'any subclass of `Route`, `WebSocketRoute` or `Mount` is filtered by its declared `path` string before its own `matches()` runs ... a subclass that matches more widely than its template (case-insensitive paths, aliases, rewrites) now falls through to a 404 with no error.' It names the docs/routing.md:280 rule as the only protection and cites an existing Route subclass in the repo that overrides matches() (tests/middleware/test_opentelemetry.py:191). It proposes sending subclasses with an overridden matches() to the fallback group. Exact mechanism."
+        },
+        "S-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Mentions 'the staleness snapshot' and 'the lazy rebuild after mutations to `Router.routes`' only as behaviour to keep. It never says that index keys come from the mutable `.path` or that in-place route mutation gets past the stale check."
+        },
+        "S-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Does not criticise the O(N) cost of the staleness check on every request."
+        },
+        "S-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Does not discuss test coverage for the fallback branch for Mounts whose path starts with a parameter."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "RouteIndex is a shallow module. The Router owns the build policy: it knows the exact, prefix and fallback groups and fills them with add_* calls in its own isinstance loop. Changing the grouping scheme (for example the trie direction from #3339) would need matching edits in both files.",
+          "location": "starlette/_route_index.py:22 / starlette/routing.py:679 (card 2)",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Accurate information-hiding critique. It affects maintainability only, and the review correctly treats it as non-blocking because the module is private."
+        },
+        {
+          "claim": "RouteIndex.add_prefix works out which segments are dynamic with a raw '{' scan, a second definition next to compile_path/PARAM_REGEX.",
+          "location": "starlette/_route_index.py:22-24 (card 2)",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Accurate duplicated knowledge. The two definitions currently differ only in the safe direction (fallback)."
+        },
+        {
+          "claim": "The Router interprets the shape of RouteIndex.match()'s result (a list versus a heapq.merge iterator, via isinstance Sequence and len == len(routes)) to pick a fast path over the full list.",
+          "location": "starlette/routing.py:689-690 (card 2)",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Accurate coupling note. Not a correctness bug."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "starlette-3466__R03",
+      "key_hits": {
+        "S-B1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 (RESHAPE, starlette/routing.py:679). Quote: 'anyone with an existing `Route`, `WebSocketRoute` or `Mount` subclass whose `matches()` accepts paths outside its literal `path`. Their routes will stop being consulted for those paths, with no error.' The code annotation says 'declared string, not matches(), decides reachability', and the card shows that Route.matches uses path_regex rather than path. It proposes indexing a route only when type(route).matches is the built-in implementation and sending anything else to add_fallback. Exact mechanism."
+        },
+        "S-D1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Notes that Route.matches uses `self.path_regex`, not `self.path`, but only to support the subclass-override point (S-B1). Does not discuss in-place mutation, staleness detection, or a stale index stranding a route."
+        },
+        "S-D2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "The alternative says the router 'asks whether the index is stale, rebuilds it if so', but never identifies an O(N) cost on every request."
+        },
+        "S-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "No discussion of test coverage. The '{' fallback branch is discussed only as duplicated parsing."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The classification logic is split between Router and RouteIndex. The Router makes the exact/prefix/fallback decision with isinstance, calls add_* in registration order and swaps in self._route_index itself. Neither side owns the indexing rule, so changing the grouping means editing both.",
+          "location": "starlette/routing.py:678-691 / starlette/_route_index.py (card 2)",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Accurate information-hiding critique. It affects maintainability only and is correctly labelled non-blocking."
+        },
+        {
+          "claim": "RouteIndex.add_prefix parses path-parameter syntax again with '{' in segment, repeating knowledge that PARAM_REGEX in compile_path already holds.",
+          "location": "starlette/_route_index.py:22-27 (card 2)",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Accurate duplicated knowledge. Today the two differ only in the safe direction (fallback)."
+        },
+        {
+          "claim": "The 'scan every route' signal is inferred from the result's type (list versus heapq.merge) and from len(candidates) == len(routes). It should be an explicit sentinel such as None.",
+          "location": "starlette/routing.py:689-691 (card 2)",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Accurate point about coupling and an implicit contract. Calling it a 'length coincidence' overstates the fragility: unique, ordered indices make the check sound, so it is not a correctness bug."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

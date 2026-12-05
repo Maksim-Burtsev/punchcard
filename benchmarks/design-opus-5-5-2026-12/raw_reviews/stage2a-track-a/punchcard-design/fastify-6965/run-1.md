@@ -1,0 +1,8 @@
+## 🟢 Right shape.
+
+Merge as is. None of the candidates from the five lenses survived the design gate.
+
+- **The fix is in the module that has the fault.** The stale snapshot was made in `fourOhFour.setContext` at `lib/four-oh-four.js:85`. That is also where the fix lands. `notFound` in `lib/reply.js:1046` and the per-route `preReady` hook in `lib/route.js:406` were not changed, and no caller had to adjust for registration order.
+- **The copy of 404 state is gone, and the live context is the only source.** The old `Object.assign({}, instance[kFourOhFourContext])` copied lifecycle hooks that are filled in later, in the `preReady` callback at `lib/four-oh-four.js:155-166`. `Object.create(...)` reads those hooks from the live context instead. It also picks up the in-place `Object.assign(this[kFourOhFourContext], context)` that happens when the root 404 handler is replaced (`lib/four-oh-four.js:169`). The route's own value is still kept: `onSend` stays as the only explicit own property (`lib/four-oh-four.js:86`).
+- **No new abstraction, setting or module-level state.** The diff changes one expression and adds a comment. The `Context` constructor (`lib/context.js:22-82`) and how other code uses `kFourOhFourContext` (`lib/reply.js:1040`, `lib/handle-request.js:167`) are unchanged.
+- **The change does one thing.** It covers two commits in a single module, with no refactoring mixed in. The added test sits next to the existing `preHandler option for setNotFoundHandler` subtests in `test/404s.test.js` and follows their style.

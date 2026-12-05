@@ -1,0 +1,99 @@
+{
+  "slug": "requests-7520",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "requests-7520__R01",
+      "key_hits": {
+        "R-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "R-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 1 ('Two new scanners each carry their own copy of the quoted-string rules') identifies that _parse_header_links_params and _split_link_header_entries duplicate the quote/backslash-escape state machine (in_quotes/escaped) and recommends extracting a single _split_outside_quotes helper."
+        },
+        "R-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "requests-7520__R02",
+      "key_hits": {
+        "R-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Card 1 mentions 'an unterminated quote' only in passing as a hypothetical future rule fix to illustrate duplication risk, without identifying the regression mechanism where an unterminated quote stays in quoted state and collapses subsequent Link header entries that main recovered."
+        },
+        "R-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 1 ('Quote/escape scanning loop exists twice in adjacent helpers', labeled DESIGN NOTE) identifies the duplicated quote/backslash-escape state machine across _parse_header_links_params and _split_link_header_entries and proposes merging them into one _split_outside_quotes helper."
+        },
+        "R-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "PR description declares only a one-line split('=', 1) fix while HEAD ships two unmentioned commits adding quote-aware entry and parameter tokenizers",
+          "location": "src/requests/utils.py:1036",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Notes that the PR description only covers the first commit (param.split('=', 1) and '6 passed') and omits commits b5365206 and 50064fd3 that replace entry and parameter splitting in public parse_header_links with quote-aware scanners, recommending updating the description with scope boundaries or splitting into two PRs."
+        }
+      ],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "requests-7520__R03",
+      "key_hits": {
+        "R-B1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "R-D1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Card 1 ('Quoted-string scanning is copied into two helpers instead of shared') identifies that _parse_header_links_params and _split_link_header_entries duplicate the quote/backslash-escape scanning loop and proposes extracting a single _iter_unquoted helper."
+        },
+        "R-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": true,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

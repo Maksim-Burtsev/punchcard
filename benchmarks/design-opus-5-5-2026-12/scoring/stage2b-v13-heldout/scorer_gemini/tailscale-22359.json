@@ -1,0 +1,117 @@
+{
+  "slug": "tailscale-22359",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "tailscale-22359__R01",
+      "key_hits": {
+        "tailscale-22359-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "tailscale-22359-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 (RESHAPE) points out that send() splits send-address selection across two selectors, addrForSendLocked and altAddrForSendLocked (endpoint.go:1182-1183, :215), citing the existing TODO(val) on addrForSendLocked, and proposes in both the summary and alternative having addrForSendLocked return the alternate address so one function decides send targets."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "altAddr/altAddrUntil creates a parallel path-trust record outside bestAddr/trustBestAddrUntil and endpointState that is invisible to other readers and left stale by deleteEndpointLocked",
+          "location": "wgengine/magicsock/endpoint.go:207,609-624",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Beyond the addrForSendLocked split, Card 1 shows that altAddr/altAddrUntil duplicates path-trust state outside trustBestAddrUntil and endpointState, is invisible to heartbeat and debughttp, and is never cleared by deleteEndpointLocked when an endpoint other than bestAddr is deleted."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "tailscale-22359__R02",
+      "key_hits": {
+        "tailscale-22359-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "tailscale-22359-k2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "altAddr/altAddrUntil duplicates bestAddr's trust state and expiry outside existing path-trust readers",
+          "location": "wgengine/magicsock/endpoint.go:102",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Shows that altAddr/altAddrUntil adds a parallel trust window with three manual clear sites invisible to wantFullPingLocked, wantUDPRelayPathDiscoveryLocked, discoPing, and debughttp instead of reusing trustBestAddrUntil (as changedActiveDiscoLocked does), and notes unmeasured double UDP traffic for up to 6.5 s."
+        },
+        {
+          "claim": "Duplicate sendUDPBatch call to altAddr skips IPv4/IPv6/VNI outbound metrics and connCounter flow accounting",
+          "location": "wgengine/magicsock/endpoint.go:1256",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Identifies that the duplicate sendUDPBatch call at endpoint.go:1252-1257 omits outbound address-family/VNI metrics and connCounter updates tied to the primary send, and recommends a shared send-and-account helper."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "tailscale-22359__R03",
+      "key_hits": {
+        "tailscale-22359-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": ""
+        },
+        "tailscale-22359-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 (RESHAPE, 'Second trust window and send decision outside addrForSendLocked', endpoint.go:1183) explicitly identifies that the PR adds a parallel selector altAddrForSendLocked instead of extending addrForSendLocked (citing its TODO(val)), and proposes returning the alternate direct address from addrForSendLocked alongside udpAddr/derpAddr."
+        }
+      },
+      "false_claims": [
+        {
+          "claim": "Dropping forceMirror in de.addrForSendLocked(now) at endpoint.go:1182 silently reverts the DERP-mirror wiring and changes ee54083's behavior",
+          "is_blocker": false,
+          "reason": "As R03's own quoted signature shows, addrForSendLocked declares a non-variadic second parameter (forceMirror bool); in Go, calling de.addrForSendLocked(now) is a hard compile error rather than a silent reversion that changes runtime behavior."
+        }
+      ],
+      "novel_claims": [
+        {
+          "claim": "altAddrUntil duplicates trustBestAddrUntil across three manual clear sites and bestAddrAt misses WireGuard liveness refreshed by noteRecvActivity",
+          "location": "wgengine/magicsock/endpoint.go:194,206-207,656-657",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Beyond the addrForSendLocked split, Card 1 notes that altAddrUntil introduces a second expiry clock requiring three synchronized clear paths and that checking bestAddrAt ignores noteRecvActivity (which refreshes trustBestAddrUntil without updating bestAddrAt) rather than using endpointState.recentPongs."
+        },
+        {
+          "claim": "Merge commit c76cc74 dropped the forceMirror argument from de.addrForSendLocked(now) at endpoint.go:1182",
+          "location": "wgengine/magicsock/endpoint.go:1182",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Catches a real bad merge-conflict resolution in c76cc74 that dropped forceMirror from the addrForSendLocked call in send(), although it mischaracterizes this Go compile error as a silent runtime behavioral reversion."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

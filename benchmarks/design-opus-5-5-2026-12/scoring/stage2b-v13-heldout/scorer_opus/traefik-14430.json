@@ -1,0 +1,34 @@
+{
+  "slug": "traefik-14430",
+  "scorer": "claude-opus-5-5-high",
+  "cost_usd": 0.0409,
+  "scores": [
+    {
+      "blind_id": "traefik-14430__R01",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "traefik-14430__R02",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "traefik-14430__R03",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

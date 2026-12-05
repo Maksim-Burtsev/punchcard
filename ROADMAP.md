@@ -101,13 +101,15 @@
 - [x] **13. Standalone design review (`/punchcard:design`).** Adding design
   search inside `/punchcard`'s regression pipeline lost every v2.0 benchmark
   (fourth design finder, static leads, constitution router, description-audit
-  edit all regressed). Moving architecture review into a dedicated, strictly
-  read-only skill (`skills/punchcard-design/SKILL.md`) with five
-  constitution-driven lenses, full-chapter reads, a five-point gate, folded
-  `<details>` evidence, and classic book citations beat `/code-review` on
-  both Track B (`13.5–14.5/30` vs `11.5/30`) and six brand-new held-out PRs
-  (Stage 2B v1.3: `11.0/21` vs `7.5/21`, 5.5/6 vs 0/6 on pure architectural
-  rejections, 0 fake `🔴` in 131 runs, 14× less noise, `$0.50` / `62 s`).
-  Shipped in v2.1.0 with its open caveats (`uv#23528` control strictness,
-  unbenchmarked live fixer loop) on the record
-  (`benchmarks/design-v1.3-opus-5-5-2026-12.md`).
+  edit all regressed). Moving architecture review into a separate, opt-in
+  read-only skill (`skills/punchcard-design/SKILL.md`, reading
+  `../punchcard/constitution/`) with five constitution-driven lenses,
+  full-chapter reads, a five-point gate, folded `<details>` evidence, and
+  classic book citations beat `/code-review` on true held-out Stage 2B
+  (v1.2: `9.5/21` vs `7.5/21`, `5.5/9` vs `0/9` on `pytest` + `tailscale`,
+  ~7× less noise, `$0.52` / `66 s`) and on in-sample Track B dev (`13.5–14.5/30`
+  vs `11.5/30`), with 0 fake `🔴` across 120 scored runs. Shipped in v2.1.0
+  with raw data published and its failed strict gates and open limits on the
+  record (`uv#23528` control strictness, Track A recall `9.0/27` equal to
+  bare Opus, unbenchmarked live fixer loop;
+  `benchmarks/design-opus-5-5-2026-12.md`).

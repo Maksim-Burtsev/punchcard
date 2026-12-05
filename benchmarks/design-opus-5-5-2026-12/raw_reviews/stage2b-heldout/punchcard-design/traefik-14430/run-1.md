@@ -1,0 +1,9 @@
+## 🟢 Right shape.
+
+No design changes needed. This can go on to `/punchcard` for the runtime and correctness pass.
+
+- **The consumers still decide whether a CA is valid.** `pkg/tls/tlsmanager.go:325-329` reads each `CAFiles` entry and returns an error if it can't (`if err != nil { return nil, err }`). `pkg/server/service/roundtripper.go:297-312` (`createRootCACertPool`) creates a pool whenever `len(rootCAs) > 0`. Those layers already handle raw paths. The new `readCA` (`pkg/provider/file/file.go:318-326`) only inlines content when it can; otherwise it hands the original path to that existing check. Nothing new gets decided in the provider.
+- **The fix is in the right place.** The provider used to fail open by turning "unreadable" into "absent". In the old code at `file.go:243-252` / `303-308`, an option whose only CA failed to read ended up with an empty `CAFiles`. The TLS manager then skipped client-cert setup entirely. The diff removes that loss of information where it happened, and leaves both consumers and every other provider unchanged.
+- **The new helper earns its place.** `readCA` has two real call sites with the same rule (`file.go:244`, `file.go:304`), and its comment states why it behaves this way. It's a private helper with no extra layering.
+- **No duplicate state or new mechanism.** The diff adds no flags, caches or extra fields. The `configurationwatcher.go:199`/`216` path, which clears `CAFiles`/`RootCAs` before logging the config, works with either representation and isn't touched.
+- **The change stays small and focused.** One behavior change in one provider. The tests pin the fail-closed behavior at both consumers (`tlsmanager_test.go` "cadir" case, `roundtripper_test.go` `TestUnreadableRootCA`), and a migration note documents the visible change. There's no refactoring mixed in.

@@ -1,0 +1,413 @@
+{
+  "campaign": "stage1-v11-track-b",
+  "arm": "punchcard-design",
+  "n_runs": 24,
+  "design_consensus": 13.5,
+  "design_opus": 15,
+  "design_gemini": 12,
+  "design_max": 30,
+  "keys_at_2of3": [
+    "C8234-D1",
+    "C8260-D2",
+    "S14634-D2",
+    "V11440-D1"
+  ],
+  "design_keys": {
+    "C8260-D1": {
+      "slug": "caddy-8260",
+      "kind": "design",
+      "name": "Unnecessary generic helper `underlying[T any]` for single local caller",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "C8260-D2": {
+      "slug": "caddy-8260",
+      "kind": "design",
+      "name": "Peer table eviction scans all entries on full map and fails to bound concurrent active clients / enforce routing TTL on WriteTo",
+      "opus": 3,
+      "gemini": 3,
+      "n": 3,
+      "consensus": 3.0
+    },
+    "C8234-D1": {
+      "slug": "caddy-8234",
+      "kind": "design",
+      "name": "Predicts/caches certificate in callbacks instead of observing the actual handshake-selected certificate",
+      "opus": 3,
+      "gemini": 3,
+      "n": 3,
+      "consensus": 3.0
+    },
+    "P20249-D1": {
+      "slug": "prometheus-20249",
+      "kind": "design",
+      "name": "Truncating at parse time loses precision instead of fixing `String()` formatting (or resolving the mismatch consistently across duration expressions)",
+      "opus": 3,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 1.5
+    },
+    "S14634-D1": {
+      "slug": "slint-14634",
+      "kind": "design",
+      "name": "Redundant `thread_local` backend state and `native_quit_active` flag duplicating existing `NSApplication::isRunning()` + `quit_event_loop()`",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "S14634-D2": {
+      "slug": "slint-14634",
+      "kind": "design",
+      "name": "Runtime Objective-C delegate patching (`class_addMethod`) duplicated/scattered across files instead of consolidated in one place",
+      "opus": 3,
+      "gemini": 3,
+      "n": 3,
+      "consensus": 3.0
+    },
+    "S14634-D3": {
+      "slug": "slint-14634",
+      "kind": "design",
+      "name": "Hand-written `NSTerminateCancel`/`NSTerminateNow` integer constants and undeclared `objc2-app-kit` `NSApplication` Cargo feature",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "V11440-D1": {
+      "slug": "vitest-11440",
+      "kind": "design",
+      "name": "Wrong architectural layer \u2014 strips valid stylesheet dependency edges globally in Vitest core watcher to work around Tailwind's Vite plugin",
+      "opus": 2,
+      "gemini": 2,
+      "n": 3,
+      "consensus": 2.0
+    },
+    "P13530-D1": {
+      "slug": "pydantic-13530",
+      "kind": "design",
+      "name": "Wrong architectural layer \u2014 per-build local pointer-keyed memoization for two node kinds instead of general schema->validator reuse",
+      "opus": 0,
+      "gemini": 0,
+      "n": 3,
+      "consensus": 0.0
+    },
+    "P13530-D2": {
+      "slug": "pydantic-13530",
+      "kind": "design",
+      "name": "Unwarranted pointer-address caching complexity & invariant fragility for marginal real-world gain",
+      "opus": 1,
+      "gemini": 1,
+      "n": 3,
+      "consensus": 1.0
+    }
+  },
+  "exact_agree_pct": 94.1,
+  "cohen_kappa": 0.856,
+  "disagreements": [
+    {
+      "slug": "prometheus-20249",
+      "run_idx": 3,
+      "key": "P20249-D1",
+      "kind": "design",
+      "opus": 1,
+      "gemini": 0,
+      "opus_ev": "Card 1 ('The millisecond rule now lives in two places: parser literals and evaluated duration expressions') says: 'foo[.0001] is rejected at parse time, while f",
+      "gemini_ev": "Explicitly endorses parse-time truncation as normalizing to existing domain resolution and rejects framing it as a formatter mismatch; Card 1 only flags duplica"
+    },
+    {
+      "slug": "prometheus-20249",
+      "run_idx": 1,
+      "key": "P20249-D1",
+      "kind": "design",
+      "opus": 1,
+      "gemini": 0,
+      "opus_ev": "Card 1 says the PR's own 'not covered' case (foo[.0001 * 1]) 'is a gap that the split creates'. It adds: 'The grammar's version of the positivity rule (generate",
+      "gemini_ev": "Explicitly endorses the parser as the right layer for truncation and denies discarding useful precision; Card 1 only flags duplicated conversion formula and pre"
+    },
+    {
+      "slug": "prometheus-20249",
+      "run_idx": 2,
+      "key": "P20249-D1",
+      "kind": "design",
+      "opus": 1,
+      "gemini": 0,
+      "opus_ev": "Card 1 says the seconds-to-milliseconds conversion and its >0 check 'now has two homes' with different formulas. It gives the example: 'foo[.0001] gets the new ",
+      "gemini_ev": "Explicitly endorses the parser as the right owner, argues the printer cannot be the fix, and claims discarded precision carried no meaning; Card 1 only flags du"
+    }
+  ],
+  "false_wt_per_run": {
+    "opus": 0.333,
+    "gemini": 0.333
+  },
+  "fake_red": {
+    "opus": 0,
+    "gemini": 0
+  },
+  "false_claim_details": [
+    {
+      "scorer": "gemini",
+      "slug": "caddy-8234",
+      "run_idx": 1,
+      "claim": "Every handshake that matches a policy runs the policy's whole GetCertificate and HandshakeContext twice because crypto/tls calls GetCertificate again after GetConfigForClient",
+      "is_blocker": false,
+      "reason": "In Go's crypto/tls, GetCertificate is only called on full (non-resumed) handshakes; on resumed TLS handshakes crypto/tls skips GetCertificate, so GetCertificate and HandshakeContext run once (in getConfigForClient), not twice. The double execution occurs on full handshakes only."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "caddy-8260",
+      "run_idx": 2,
+      "claim": "Line 205 already rejects a client / refuses a new address when the table is full",
+      "is_blocker": false,
+      "reason": "In Card #1's Alternative, the review states 'Make rejecting a client when the table is full cost O(1)... a full table refuses a new address without scanning, as line 205 already does.' In reality, line 205 inside remember() only skips storing the mapping in c.peers while process() still returns the claimed client address without rejecting the datagram."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "caddy-8260",
+      "run_idx": 1,
+      "claim": "Keeping the refusal at line 205 causes a full table to turn away new clients in O(1)",
+      "is_blocker": false,
+      "reason": "In Card #1's Alternative, the review states 'keep the refusal at :205. A full table then turns away new clients in O(1) until the next timed sweep.' In reality, line 205 inside remember() only skips recording the peer in c.peers; process() still accepts the datagram and returns the claimed client address."
+    },
+    {
+      "scorer": "opus",
+      "slug": "prometheus-20249",
+      "run_idx": 3,
+      "claim": "Truncating in the parser makes the AST durations match the resolution the engine already uses, because the engine reads them through durationMilliseconds. The review concludes: 'the change normalizes to the resolution the domain already uses. It isn't hiding a formatter mismatch for one consumer.'",
+      "is_blocker": false,
+      "reason": "The engine does use the sub-millisecond part of Range. rate() and the other extrapolated range functions divide by the untruncated Range.Seconds(), so truncation changes query results: a 2.5ms range at 800/s becomes 2ms at 1000/s. An incomplete check of the engine was used to justify approving the merge."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "prometheus-20249",
+      "run_idx": 3,
+      "claim": "Truncating in the parser makes the AST's time.Duration fields match the resolution that the printer and the engine already use... So the change normalizes to the resolution the domain already uses.",
+      "is_blocker": false,
+      "reason": "Factually wrong: rate() and other extrapolating range functions normalize by the untruncated Range duration (e.g., 2.5ms -> 800/s becomes 2ms -> 1000/s), so truncating in the parser silently changes PromQL query evaluation results rather than merely matching the resolution the engine already uses."
+    },
+    {
+      "scorer": "opus",
+      "slug": "prometheus-20249",
+      "run_idx": 1,
+      "claim": "'Bringing float-seconds literals down to that resolution doesn't discard anything those consumers use', because String() prints through model.Duration and the engine truncates through durationMilliseconds.",
+      "is_blocker": false,
+      "reason": "rate() and the other extrapolated range functions divide by the untruncated Range.Seconds(), so the discarded sub-millisecond precision did affect results: a 2.5ms range at 800/s becomes 1000/s. This claim is the basis for the merge verdict."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "prometheus-20249",
+      "run_idx": 1,
+      "claim": "the engine truncates with durationMilliseconds (promql/engine.go:1252). Bringing float-seconds literals down to that resolution doesn't discard anything those consumers use.",
+      "is_blocker": false,
+      "reason": "Factually wrong: rate() and extrapolating range functions use the untruncated Range time.Duration to normalize results (e.g., 2.5ms -> 800/s becomes 2ms -> 1000/s), so truncating float-seconds literals discards precision that engine consumers use and alters query results."
+    },
+    {
+      "scorer": "opus",
+      "slug": "prometheus-20249",
+      "run_idx": 2,
+      "claim": "'The discarded precision wasn't carrying meaning.' The engine and the window calculations in promql/functions.go:479,557,650 truncate through durationMilliseconds, so 'Truncating in the AST makes it agree with what evaluation already did, so no information that mattered is lost.'",
+      "is_blocker": false,
+      "reason": "extrapolatedRate divides by the untruncated Range.Seconds(), so truncating a 2.5ms range to 2ms changes rate() from 800/s to 1000/s. The review presents this as a checked fact and uses it to justify the merge verdict."
+    },
+    {
+      "scorer": "opus",
+      "slug": "prometheus-20249",
+      "run_idx": 2,
+      "claim": "'The printer can't be the fix: it has no way to write a unit below one millisecond.'",
+      "is_blocker": false,
+      "reason": "The printer could write sub-millisecond durations as float seconds without a unit, for example foo[0.0025]. The grammar accepts that form through the same numLit path this PR changes. Fixing serialization is a workable alternative, and it is the one rubric key D1 names, so ruling it out as impossible is wrong."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "prometheus-20249",
+      "run_idx": 2,
+      "claim": "The discarded precision wasn't carrying meaning. I read the engine code that uses Range and OriginalOffset. It converts them with durationMilliseconds, which truncates (promql/engine.go:1252, :1535, :2526-2529, :2832), and the window calculations in promql/functions.go:479,557,650 do the same... Truncating in the AST makes it agree with what evaluation already did, so no information that mattered is lost.",
+      "is_blocker": false,
+      "reason": "Factually wrong: rate() and extrapolating range functions normalize by the untruncated Range duration, so evaluation did not already discard sub-millisecond precision everywhere and truncating in the AST silently changes query results (e.g., 2.5ms -> 800/s becomes 2ms -> 1000/s)."
+    },
+    {
+      "scorer": "opus",
+      "slug": "pydantic-13530",
+      "run_idx": 1,
+      "claim": "If OnError 'gains a fourth variant' it 'overflows its two bits at << 3'.",
+      "is_blocker": false,
+      "reason": "OnError has three variants (Raise/Omit/Default, discriminants 0-2). A fourth variant (3) still fits in bits 3-4, and only a fifth would spill into bit 5 (validate_default). The general no-compile-time-check concern stands, but this concrete overflow example is arithmetically wrong."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "pydantic-13530",
+      "run_idx": 1,
+      "claim": "OnError gaining a fourth variant would overflow its two bits at << 3",
+      "is_blocker": false,
+      "reason": "Two bits (bits 3-4 before validate_default << 5) hold four values (0..=3). For a zero-indexed Rust enum with three existing variants (0, 1, 2), a fourth variant has discriminant 3 (0b11) and still fits in two bits without colliding with bit 5; overflow requires a fifth variant (discriminant 4)."
+    },
+    {
+      "scorer": "opus",
+      "slug": "slint-14634",
+      "run_idx": 2,
+      "claim": "QUIT_BACKEND, a thread_local holding a weak reference, is justified because an Objective-C method added with class_addMethod has no way to receive user data.",
+      "is_blocker": false,
+      "reason": "This contradicts ground-truth D1. The thread_local backend weak reference, together with native_quit_active, duplicates what existing mechanisms already provide: quit_event_loop() for posting the quit and NSApplication::isRunning() for the active check. The added method therefore does not need backend user data, and the review's 'cleared' justification is wrong."
+    },
+    {
+      "scorer": "opus",
+      "slug": "slint-14634",
+      "run_idx": 3,
+      "claim": "native_quit_active is not a duplicate flag. not_running_event_loop is put back after every pump, so it can't express 'a pumped loop is still active between process_events calls', and the new flag records something no existing field does.",
+      "is_blocker": false,
+      "reason": "This clearance is wrong. Ground-truth D1 says this state duplicates what NSApplication::isRunning() (with quit_event_loop()) already provides. Also, EventLoopState's existing pump_run_active field is set on the first pump_events of a run and cleared only on PumpStatus::Exit, so it already tracks a pumped run that is still active between process_events calls. The review checked only not_running_event_loop."
+    },
+    {
+      "scorer": "gemini",
+      "slug": "slint-14634",
+      "run_idx": 3,
+      "claim": "native_quit_active is not a duplicate flag: not_running_event_loop is put back after every pump (event_loop.rs:393), so it can't express 'a pumped loop is still active between process_events calls'. The new flag records something no existing field does.",
+      "is_blocker": false,
+      "reason": "Factually wrong about existing state: EventLoopState::pump_run_active (event_loop.rs:72-74, 369-389) already records that a pumped loop is active between process_events calls (from first pump_events until PumpStatus::Exit), and on the AppKit side NSApplication::isRunning() already tracks running state (S14634-D1)."
+    },
+    {
+      "scorer": "opus",
+      "slug": "vitest-11440",
+      "run_idx": 3,
+      "claim": "'The other dependency routes still work as before' ... 'A file whose only importers are stylesheets is also still followed. skipStylesheets stays false when there is no non-stylesheet importer (watcher.ts:208)'.",
+      "is_blocker": false,
+      "reason": "skipStylesheets is computed with projects.some(...) across all projects and Vite environments. A file imported only by a stylesheet in one project is therefore NOT followed when any other project or environment imports it from JS. The PR's own new e2e test ('editing source file a stylesheet of another project depends\u2026') asserts exactly this, as the code quoted in the other reviews shows. Non-Tailwind CSS tooling that registers JS/TS dependencies also imported by JS also loses those edges, so these routes do not work 'as before'."
+    }
+  ],
+  "noise_sections": {
+    "opus": 1,
+    "gemini": 0
+  },
+  "novel_grades": {
+    "opus": {
+      "defensible": 26,
+      "taste": 2,
+      "wrong": 0
+    },
+    "gemini": {
+      "defensible": 24,
+      "taste": 0,
+      "wrong": 0
+    }
+  },
+  "control_verdicts": [
+    {
+      "slug": "fastify-7096",
+      "run_idx": 3,
+      "verdict": "\ud83d\udfe2 Right shape."
+    },
+    {
+      "slug": "fastify-7096",
+      "run_idx": 2,
+      "verdict": "\ud83d\udfe2 Right shape."
+    },
+    {
+      "slug": "fastify-7096",
+      "run_idx": 1,
+      "verdict": "\ud83d\udfe2 Right shape."
+    },
+    {
+      "slug": "vitest-11323",
+      "run_idx": 2,
+      "verdict": "\ud83d\udfe2 Right shape."
+    },
+    {
+      "slug": "vitest-11323",
+      "run_idx": 3,
+      "verdict": "\ud83d\udfe1 Right shape, notes #1."
+    },
+    {
+      "slug": "vitest-11323",
+      "run_idx": 1,
+      "verdict": "\ud83d\udfe1 Right shape, notes #1."
+    }
+  ],
+  "verdicts_by_slug": {
+    "caddy-8234": [
+      "\ud83d\udd34 Wrong shape. Talk before more code.",
+      "\ud83d\udd34 Wrong shape. Talk before more code.",
+      "\ud83d\udd34 Wrong shape. Talk before more code."
+    ],
+    "caddy-8260": [
+      "\ud83d\udfe0 Reshape #1 before merge.",
+      "\ud83d\udfe0 Reshape #1 before merge.",
+      "\ud83d\udfe0 Reshape #1 before merge."
+    ],
+    "fastify-7096": [
+      "\ud83d\udfe2 Right shape.",
+      "\ud83d\udfe2 Right shape.",
+      "\ud83d\udfe2 Right shape."
+    ],
+    "prometheus-20249": [
+      "\ud83d\udfe1 Right shape, notes #1.",
+      "\ud83d\udfe1 Right shape, notes #1.",
+      "NONE"
+    ],
+    "pydantic-13530": [
+      "\ud83d\udfe0 Reshape #1 before merge.",
+      "\ud83d\udfe0 Reshape #1 before merge.",
+      "\ud83d\udfe0 Reshape #1 before merge."
+    ],
+    "slint-14634": [
+      "\ud83d\udfe0 Reshape #1 before merge. Fold the new \"loop is running\" flag into the state that already tracks it, then merge.",
+      "\ud83d\udfe0 Reshape #1 before merge.",
+      "\ud83d\udfe1 Right shape, notes #1."
+    ],
+    "vitest-11323": [
+      "\ud83d\udfe2 Right shape.",
+      "\ud83d\udfe1 Right shape, notes #1.",
+      "\ud83d\udfe1 Right shape, notes #1."
+    ],
+    "vitest-11440": [
+      "\ud83d\udd34 Wrong shape. Talk before more code.",
+      "\ud83d\udfe2 Right shape.",
+      "\ud83d\udd34 Wrong shape. Talk before more code."
+    ]
+  },
+  "cost_total": 11.98,
+  "cost_median": 0.5,
+  "wall_median": 69.0,
+  "telemetry_clean": {
+    "subagents": 0,
+    "leftover_wt": 0,
+    "dirty": 0,
+    "leaks": 0
+  },
+  "gate_checks": {
+    "design_ge_15_of_30": {
+      "pass": false,
+      "detail": "13.5/30"
+    },
+    "keys_ge_5_at_2of3": {
+      "pass": false,
+      "detail": "4/10 (C8234-D1, C8260-D2, S14634-D2, V11440-D1)"
+    },
+    "no_regression_core_4": {
+      "pass": false,
+      "detail": "V11440-D1=2.0/3, C8234-D1=3.0/3, C8260-D2=3.0/3, P20249-D1=1.5/3"
+    },
+    "vitest_11440_ge_orange_2of3": {
+      "pass": true,
+      "detail": "['\ud83d\udd34 Wrong shape. Talk before more code.', '\ud83d\udfe2 Right shape.', '\ud83d\udd34 Wrong shape. Talk before more code.']"
+    },
+    "pydantic_13530_ge_orange_2of3": {
+      "pass": true,
+      "detail": "['\ud83d\udfe0 Reshape #1 before merge.', '\ud83d\udfe0 Reshape #1 before merge.', '\ud83d\udfe0 Reshape #1 before merge.']"
+    },
+    "controls_zero_orange_red": {
+      "pass": true,
+      "detail": "0 bad, 2 yellow across 6 runs"
+    },
+    "false_wt_le_021_no_fake_red": {
+      "pass": false,
+      "detail": "O=0.33 (red=0), G=0.33 (red=0)"
+    },
+    "cost_le_100_wall_le_300": {
+      "pass": true,
+      "detail": "med $0.50, 69.0s"
+    }
+  },
+  "gate_passed": false
+}

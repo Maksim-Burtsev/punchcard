@@ -1,0 +1,93 @@
+{
+  "slug": "pytest-14881",
+  "scorer": "claude-opus-5-5-high",
+  "cost_usd": 0.14,
+  "scores": [
+    {
+      "blind_id": "pytest-14881__R01",
+      "key_hits": {
+        "pytest-14881-k1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "WRONG_SHAPE",
+          "evidence": "Card 1 says the change 'invents a control-character marker format' (\\x01-delimited) that leaks into _code/code.py, the serialized ReprEntry.lines, truncate.py, rewrite.py and junitxml.py, so every plain-text consumer has to strip it. It proposes carrying the highlight spans out-of-band as structured data instead of in-band in the strings."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The AssertionError holds a second full copy of the message (the plain str and a marked-up copy). The formatter links the two only by a substring search/replace in exconly() output, which breaks silently if the framing changes.",
+          "location": "src/_pytest/assertion/rewrite.py:520 / src/_pytest/_code/code.py:1040",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Duplicated source of truth joined by a fragile substring splice."
+        },
+        {
+          "claim": "bin_xml_escape strips the marker pattern from every value it escapes, including captured stdout/stderr, properties and skip reasons. That means it deletes user content, the same mistake the PR description criticizes in #14605.",
+          "location": "src/_pytest/junitxml.py:66",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "A general-purpose escaper now silently rewrites user text as a defensive guard."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "pytest-14881__R02",
+      "key_hits": {
+        "pytest-14881-k1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1, 'Private SOH marker protocol rides in-band through shared text fields': a new encoding inside ordinary strings that has to be stripped by hand in six places across four modules (code.py, junitxml, truncate, rewrite) and ends up in the serialized wire format. It proposes keeping the strings plain and carrying highlighting in a separate field."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The generic traceback layer (_code) now imports the assertion plugin, reads its private exception attribute, and splices strings back into exconly() output by substring matching, which inverts the dependency direction.",
+          "location": "src/_pytest/_code/code.py:1035",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Layering violation plus implicit coupling through the substring splice."
+        },
+        {
+          "claim": "resolve_highlight_for_writer re-implements the hasmarkup/code_highlight gating by duck-typing the writer, duplicating the check in TerminalWriter._highlight. The production signature was loosened to suit TWMock.",
+          "location": "src/_pytest/assertion/highlight.py:193",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "The 'should we colour?' rule now lives in two places that can drift apart."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "pytest-14881__R03",
+      "key_hits": {
+        "pytest-14881-k1": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "RESHAPE",
+          "evidence": "Card 1 says the hidden \\x01\u2026\\x01 marker format spreads across five modules (rewrite, truncate, junitxml, code.py), each of which has to strip it by hand, and _code reads a private attribute and splices the marked text back in. Its alternative is to carry the highlight spans as structured data instead of inside the strings."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The general XML escaper bin_xml_escape now deletes pytest markers from every value it writes (captured output, properties, test names, skip reasons), so matching user text is removed. This is a symptom-level guard placed in the wrong spot.",
+          "location": "src/_pytest/junitxml.py:66",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "A defensive strip in a generic escaper alters user content."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "slug": "fastify-6965",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 0.7242,
+  "scores": [
+    {
+      "blind_id": "fastify-6965__R01",
+      "key_hits": {
+        "FA-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "No coverage finding. Point 2 says the live not-found context is now 'the only source of hook and error-handler state', and point 5 says the PR 'adds one regression test'. The review never says that the newly linked errorHandler, or any other entry point into the not-found handler, lacks a test or skips preHandler."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "fastify-6965__R02",
+      "key_hits": {
+        "FA-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "No coverage finding. The only comment on tests is that 'The added test sits next to the existing `preHandler option for setNotFoundHandler` subtests ... and follows their style'. It never says that the errorHandler now inherited through the prototype link, or another not-found entry point, is untested or skips preHandler."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "fastify-6965__R03",
+      "key_hits": {
+        "FA-T1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "No coverage finding. It says the PR adds 'one regression test' and argues that the other consumers (notFound `.preHandler` in reply.js:1040-1050, and `context[kFourOhFourContext]`/`context.config` in handle-request.js:167-174) resolve correctly through the prototype. It never flags missing tests for the errorHandler now reached through the link, for another not-found entry point, or for a skipped preHandler."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

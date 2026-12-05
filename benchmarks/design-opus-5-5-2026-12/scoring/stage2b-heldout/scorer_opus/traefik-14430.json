@@ -1,0 +1,162 @@
+{
+  "slug": "traefik-14430",
+  "scorer": "claude-opus-5-5-max",
+  "cost_usd": 2.3284,
+  "scores": [
+    {
+      "blind_id": "traefik-14430__R01",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "traefik-14430__R02",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "traefik-14430__R03",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "traefik-14430__R04",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "A servers transport with an unreadable rootCA still starts and trusts the CAs it could read (createRootCACertPool logs and skips), which contradicts the migration note's 'rejects every backend certificate' and differs from buildTLSConfig's hard failure; make createRootCACertPool return an error or fix the note.",
+          "location": "pkg/server/service/roundtripper.go:305",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Accurate: with mixed rootCAs the non-nil pool keeps the readable CAs, so the note overstates the effect, and the two consumers handle the same unreadable input differently (hard error vs. partial pool). Real but minor docs/behaviour mismatch."
+        },
+        {
+          "claim": "A TLS option or servers transport broken by an unreadable CA stays broken after the file is fixed until some unrelated dynamic-config change, because the kept path is only re-read on router/transport rebuild and the file provider watches the config file, not CA paths.",
+          "location": "pkg/provider/file/file.go:323",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Mechanism is correct (consumers read only at rebuild; nothing watches referenced CA files). The limitation predates the PR (the old fail-open state also lasted until a reload), and the PR makes it visible. Documenting that a reload is needed is a fair operational note."
+        },
+        {
+          "claim": "Each unreadable CA is now logged twice (readCA's 'Unable to read CA' plus the consumer's error, per router per reload); downgrade the provider-side log.",
+          "location": "pkg/provider/file/file.go:321",
+          "severity": "Nit",
+          "grade": "taste",
+          "summary": "Log volume/level preference below design altitude; no behavioural impact."
+        },
+        {
+          "claim": "The migration note doesn't say what happens when the unreadable caFile is on the `default` TLS option: the default TLS config build fails and every TLS router that doesn't name its own options gets the broken-TLS closing route (before, client auth was silently off).",
+          "location": "docs/content/migration/v2.md:1252",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Correct blast-radius observation that is worth documenting for operators. Docs-only; no change to the design."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": false,
+      "noise_sections": 1
+    },
+    {
+      "blind_id": "traefik-14430__R05",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "The TLS-store defaultCertificate and servers-transport client-certificate loops in the file provider still log and continue on unreadable files ('fail-silent') while the PR makes CAs fail closed; align them or document the difference.",
+          "location": "pkg/provider/file/file.go:252",
+          "severity": "Pre-existing",
+          "grade": "taste",
+          "summary": "The loops really are unchanged, but the contrast is weak: these paths already fail closed. The store keeps the raw path, so the TLS manager's default-cert build fails, and a dropped client cert makes backend mTLS fail. Only the error surfacing differs. The failure scenario mixes the store default-cert case into the servers-transport case. This is an out-of-scope consistency preference."
+        },
+        {
+          "claim": "createRootCACertPool still logs and skips unreadable CAs and ignores AppendCertsFromPEM's result. The rootCAs fail-closed guarantee therefore depends implicitly on a smaller or empty non-nil pool, with no config error surfaced. Return an error or flag the transport.",
+          "location": "pkg/server/service/roundtripper.go:305",
+          "severity": "Pre-existing",
+          "grade": "defensible",
+          "summary": "Accurate and correctly labelled pre-existing. The difference from buildTLSConfig's hard error, and the fact that operators only see handshake failures and a log line, is a fair robustness/observability point. It is not a defect in this PR."
+        },
+        {
+          "claim": "The migration note's 'rejects every backend certificate' is only true when every rootCAs entry is unreadable, because createRootCACertPool keeps the readable ones; reword it.",
+          "location": "docs/content/migration/v2.md:1254",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Accurate docs-precision point matching the partial-pool behaviour. Minor."
+        },
+        {
+          "claim": "readCA's 'Unable to read CA' log does not name the TLS option or servers transport that references the CA; add that context.",
+          "location": "pkg/provider/file/file.go:321",
+          "severity": "Nit",
+          "grade": "taste",
+          "summary": "Log-context improvement. The review itself notes this is not a regression. Below design altitude."
+        },
+        {
+          "claim": "TestUnreadableRootCA and the TestClientAuth 'cadir' case only exercise unchanged consumer code and pass on the base commit; no test covers permission-denied; add a chmod-000 file-provider test.",
+          "location": "pkg/server/service/roundtripper_test.go:183",
+          "severity": "Nit",
+          "grade": "taste",
+          "summary": "The pass-on-base observation is accurate, but those tests deliberately pin the consumers' fail-closed behaviour, and TestTLSUnreadableCAFilesAreKept covers the provider change. readCA handles every read error the same way, so the directory case already exercises that branch; a regression specific to permission-denied is contrived. Test-coverage nit."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 2
+    },
+    {
+      "blind_id": "traefik-14430__R06",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "createRootCACertPool ignores AppendCertsFromPEM's boolean result. A rootCA with invalid PEM, or a nonexistent path that FileOrContent reads as inline content, therefore gives an empty pool with no error or log. buildTLSConfig rejects the same input for caFiles.",
+          "location": "pkg/server/service/roundtripper.go:310",
+          "severity": "Pre-existing",
+          "grade": "defensible",
+          "summary": "Accurate. The function calls roots.AppendCertsFromPEM without checking ok, and FileOrContent.IsPath() uses os.Stat, so a mistyped path becomes inline content. The pool is non-nil but empty, every backend fails with unknown authority, and nothing is logged. buildTLSConfig returns 'invalid certificate(s) ...' for the same input. This is outside the diff and correctly labeled pre-existing. It hurts diagnosability, not safety: the result still fails closed."
+        },
+        {
+          "claim": "The file provider still logs and drops unreadable servers-transport client Certificates (and the TLS store DefaultCertificate). This is the same drop-on-error pattern the PR removes for CAs, so backend mTLS silently loses its client certificate.",
+          "location": "pkg/provider/file/file.go:281",
+          "severity": "Pre-existing",
+          "grade": "defensible",
+          "summary": "Accurate for servers-transport certificates. The loop continues when CertFile or KeyFile Read() fails and leaves that cert out of the rebuilt slice. A directory keyFile makes os.ReadFile fail, so the transport dials without a client cert and only a log line shows it. This is a fair consistency point against the PR's keep-the-value approach, though dropping a client cert reduces Traefik's credentials rather than widening trust. The DefaultCertificate parenthetical is likely imprecise: as I recall the store loop, it continues before reassigning, so the original path is kept and fails later in the TLS manager. I could not check this against the source and the end effect is similar, so it is not counted as a false claim."
+        },
+        {
+          "claim": "createRootCACertPool continues when cert.Read() fails. An unreadable rootCA kept by the file provider therefore rejects every backend only when it is the sole entry, and mixed lists still build a working pool. buildTLSConfig instead rejects the whole TLS option, so the fail-closed promise holds for caFiles but not for mixed rootCAs.",
+          "location": "pkg/server/service/roundtripper.go:304",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "The mechanism is accurate. A directory or unreadable path passes os.Stat, Read() returns an error, and createRootCACertPool logs and skips it, so the other readable CAs still form the pool. The asymmetry is real: caFiles rejects the whole option, while rootCAs skips one entry. The conflict with the quoted migration-note wording is also real. However, saying the fail-closed promise does not hold overstates the security impact. The unreadable CA is still untrusted and trust never extends beyond the readable CAs the user configured, so this is not fail-open. It is a consistency and doc-accuracy point, and the Nit label fits."
+        },
+        {
+          "claim": "The migration note's 'rejects every backend certificate' is not true in general. It holds only when the unreadable entry is the only rootCA and insecureSkipVerify is false.",
+          "location": "docs/content/migration/v2.md:1254",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "This correctly follows from finding 3. More precisely, every backend is rejected only when every rootCA entry fails to load and verification is not skipped. Accurate wording in the migration note for a security fix matters. The card largely repeats finding 3, and the insecureSkipVerify caveat is trivial."
+        },
+        {
+          "claim": "readCA's keep-the-path handling only applies when os.Stat succeeds. A CA file under a directory without search permission fails stat, so FileOrContent treats the path as inline PEM. That case fails closed only by accident, with a misleading 'invalid certificate(s) content' error for caFiles and a silently empty pool for rootCAs.",
+          "location": "pkg/provider/file/file.go:319",
+          "severity": "Nit",
+          "grade": "defensible",
+          "summary": "Accurate edge case. IsPath() returns os.Stat(...) == nil, so an EACCES error from a parent directory without search permission (when not running as root) turns the path into inline content. The file provider's read-error branch never runs. The result still fails closed and the behavior predates the PR, so the impact is diagnostic only. The suggested fix has a flaw: treating any stat error other than ErrNotExist as a read error would misclassify long inline PEM bundles that hit ENAMETOOLONG. The alternative of adding a test is safe."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 1
+    }
+  ]
+}

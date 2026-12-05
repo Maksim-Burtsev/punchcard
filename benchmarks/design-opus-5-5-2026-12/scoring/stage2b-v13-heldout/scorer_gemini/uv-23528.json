@@ -1,0 +1,79 @@
+{
+  "slug": "uv-23528",
+  "scorer": "gemini-4-neon-xhigh",
+  "cost_usd": 0.0,
+  "scores": [
+    {
+      "blind_id": "uv-23528__R01",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "HashComparison::compare duplicates the registry hash-matching rule instead of going through ArchiveHashPolicy::matches",
+          "location": "crates/uv-resolver/src/prioritized_distribution.rs:424",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Grounded architectural critique: the PR bypasses ArchiveHashPolicy::matches (which all four resolver call sites previously used and registry_wheel_index still uses) and re-encodes the Any-digest check against raw slices in uv-resolver. Defensible single-source-of-truth point, though heavy as a pre-merge RESHAPE given that the Any check for package-level hashes is a trivial one-liner and the alternative's claim of 'four identical call sites' slightly glosses over the version_map vs. flat_index empty-required-hash split noted in Card 2."
+        },
+        {
+          "claim": "Public hashes_for_package returns an overloaded Some(&[]) sentinel for 'required but undeclared' that callers must decode",
+          "location": "crates/uv-types/src/hash.rs:240",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Defensible cross-crate API design critique: exposing lookup_for_verification's Some(&[]) sentinel through a public Option<&[HashDigest]> method forces version_map.rs to strip empty slices with .filter(|hashes| !hashes.is_empty()) while flat_index.rs passes them through. Accurately acknowledges that the behavioral split existed before the PR and scopes the critique appropriately as a non-blocking design note."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "uv-23528__R02",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "HashComparison::compare duplicates the registry hash-matching rule instead of going through ArchiveHashPolicy::matches",
+          "location": "crates/uv-resolver/src/prioritized_distribution.rs:424",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Grounded architectural critique: pulling raw digests out of HashStrategy via hashes_for_package drops VersionId/ArchiveHashPolicy and creates a second copy of the Any-digest rule in uv-resolver separate from ArchiveHashPolicy::matches used by registry_wheel_index. Defensible trade-off point, though debatable as a pre-merge RESHAPE on a clean refactor PR since package-level hash matching is inherently Any."
+        },
+        {
+          "claim": "Public hashes_for_package leaks an empty-slice sentinel across crate boundaries that callers decode inconsistently",
+          "location": "crates/uv-types/src/hash.rs:240",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Defensible cross-crate interface critique: exposing Some(&[]) from HashStrategy::hashes_for_package forces version_map.rs to re-interpret the sentinel with .filter(|hashes| !hashes.is_empty()) while flat_index.rs leaves it intact. Accurately notes the split pre-existed and cleanly reconciles Card 1's alternative by suggesting a named method on the policy if version_map truly needs different behavior."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "uv-23528__R03",
+      "key_hits": {},
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "HashComparison::compare adds a second copy of the registry hash-match rule instead of delegating to ArchiveHashPolicy::matches",
+          "location": "crates/uv-resolver/src/prioritized_distribution.rs:424",
+          "severity": "RESHAPE",
+          "grade": "defensible",
+          "summary": "Grounded architectural critique: resolver ranking now encodes its own Any-digest check instead of calling ArchiveHashPolicy::matches as the four sites previously did and as registry_wheel_index still does. Defensible single-source-of-truth point, though slightly heavy-handed as a pre-merge RESHAPE (framing ranking as a security path even though install-time verification still uses ArchiveHashPolicy, and Card 1's proposed requires_validation() + matches() replacement glosses over the version_map vs. flat_index empty-required-hash split noted in Card 2)."
+        },
+        {
+          "claim": "hashes_for_package exposes a three-state Option/empty-slice sentinel that callers must interpret separately",
+          "location": "crates/uv-types/src/hash.rs:240",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Defensible interface design critique: leaking lookup_for_verification's Some(&[]) sentinel across the uv-types -> uv-resolver boundary shifts the pre-existing version_map vs. flat_index split from named policy methods into call-site .filter(|hashes| !hashes.is_empty()) decoding. Accurately notes the pre-existing split and keeps it at DESIGN_NOTE severity."
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}

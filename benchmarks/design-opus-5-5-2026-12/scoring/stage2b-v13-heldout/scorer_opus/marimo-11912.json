@@ -1,0 +1,81 @@
+{
+  "slug": "marimo-11912",
+  "scorer": "claude-opus-5-5-high",
+  "cost_usd": 0.1005,
+  "scores": [
+    {
+      "blind_id": "marimo-11912__R01",
+      "key_hits": {
+        "marimo-11912-k1": {
+          "hit": 0,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Says the island's identity is stored in two places, a module WeakSet and a DOM attribute. But it then says 'the issue isn't the storage choice' and proposes keeping state in a WeakMap cache. It never says a stateless structural DOM lookup (editor as a direct child of the island) would remove the tracking state altogether."
+        },
+        "marimo-11912-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "'findIslandCodeEditor uses one rule before trackIslandCodeEditor has run ... and a different rule after it'. It also notes that the ordering at web-components.tsx:196 is enforced only by a comment, and that the materializeIslandPayload and extractIslandCodeFromEmbed callers get phase-dependent answers. This is the hidden call-order dependency."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [
+        {
+          "claim": "extractRenderConfig looks up the editor twice more after tracking and discards the editor that trackIslandCodeEditor returns",
+          "location": "frontend/src/core/islands/components/web-components.tsx:196-204,290",
+          "severity": "DESIGN_NOTE",
+          "grade": "defensible",
+          "summary": "Redundant lookups and an ignored return value, a minor cleanup point inside the temporal-coupling card"
+        }
+      ],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "marimo-11912__R02",
+      "key_hits": {
+        "marimo-11912-k1": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Endorses the module-level WeakSet as matching existing patterns and calls the marker attribute 'a derived copy and not a second, independent record'. It does not flag the avoidable state."
+        },
+        "marimo-11912-k2": {
+          "hit": 0,
+          "placement": "none",
+          "severity": "NONE",
+          "evidence": "Does not mention the order dependency between trackIslandCodeEditor in extractRenderConfig and findIslandCodeEditor."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    },
+    {
+      "blind_id": "marimo-11912__R03",
+      "key_hits": {
+        "marimo-11912-k1": {
+          "hit": 0,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "Criticizes the 'three facts that must agree' (the WeakSet entry, the attribute, and attribute-preserving rendering). But its alternative keeps the marking and recording inside findIslandCodeEditor. It never says a stateless structural selector removes the WeakSet and the marker. The key's mechanism is not identified."
+        },
+        "marimo-11912-k2": {
+          "hit": 1,
+          "placement": "card",
+          "severity": "DESIGN_NOTE",
+          "evidence": "'findIslandCodeEditor only gives the right answer after rendering if something called trackIslandCodeEditor first, and nothing in the API enforces that order'. It describes the ambient mode flag set only by trackIslandCodeEditor at web-components.tsx:196."
+        }
+      },
+      "false_claims": [],
+      "novel_claims": [],
+      "wrong_clean_bill": false,
+      "explicit_verdict": true,
+      "noise_sections": 0
+    }
+  ]
+}
