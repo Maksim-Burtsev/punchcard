@@ -1,6 +1,6 @@
 ---
 name: punchcard-design
-description: "Dedicated read-only architectural and software-design review of a diff, branch, or PR/MR grounded in thirty classic software engineering books: owning layer, symptom-vs-fault placement, module depth, indirection rent, single source of truth, measured complexity, and clean change shape. Strictly read-only — no builds, no test runs, no runtime proofs (that belongs to /punchcard). Use ONLY when the user invokes /punchcard:design, explicitly asks for a read-only design-only or architecture-only review without running code, or runs a pre-review design gate."
+description: "Dedicated read-only architectural and software-design review of a diff, branch, or PR/MR grounded in thirty classic software engineering books: owning layer, symptom-vs-fault placement, module depth, indirection rent, single source of truth, measured complexity, and clean change shape. Strictly read-only — no builds, no test runs, no runtime proofs (that belongs to /punchcard). Use ONLY when the user invokes /punchcard:design, explicitly asks for a read-only design-only or architecture-only review without running code, or runs a bounded pre-review / pre-verify design gate."
 license: MIT
 compatibility: "Needs git and a shell; gh/glab only when opening a remote PR/MR URL. Requires the sibling constitution directory `../punchcard/constitution/` next to this skill directory (installed automatically by the plugin and by `npx skills add Maksim-Burtsev/punchcard` when all skills are installed). Strictly read-only: no worktrees, no builds, no test execution, no subagents."
 ---
@@ -37,9 +37,9 @@ architectural shape, strictly read-only:**
 ## Read-only discipline
 
 - Never create worktrees, never run `git checkout`/`switch`/`stash`/`reset`/
-  `restore`, never edit tracked repository files (File mode may write **only**
-  the user-requested `--output <path>` file), never run builds or tests, and
-  never spawn subagents.
+  `restore`, never edit tracked repository files (File mode / `--review` may
+  write **only** the single user-requested review file), never run builds or
+  tests, and never spawn subagents.
 - Read only the diff, description, touched/neighboring files at the reviewed
   revision, `CLAUDE.md`/`AGENTS.md`, package manifests, and targeted `git log`
   when Lens 3 suspects repeated patching. Every `path:line` and snippet comes
@@ -119,7 +119,10 @@ duplicated knowledge and divergent house patterns are defects (`1.4`, `1.7`,
   (2) a **broader sibling reuse/caching seam** on the same struct bypassed by a
   narrow hack; (3) a **duplicated workaround, runtime patch, or encoding**
   scattered across files (`1.4`, `1.7`); (4) **hand-rolled duplicates** of
-  verified repo/dependency primitives (`1.7`, `3.4` — never guess unread deps).
+  verified repo/dependency primitives (`1.7`, `3.4` — never guess unread deps);
+  (5) **direct OS, `env`, `temp_dir`/filesystem, `process`, `thread`, or `clock`
+  calls** that bypass the repo's platform seam module or `AGENTS.md`
+  build-target rules on a reachable target (e.g., WASM/browser builds).
 - Optional hotspot check (only when repeated patching is suspected):
   `git log -n 10 --oneline -- <file>`.
 
@@ -229,7 +232,9 @@ do next:
   hazard that must be fixed before merge: e.g., an O(N) lock-held scan under
   traffic, a silent drift/broken-invariant hazard, a leaked cross-module
   protocol, or a duplicated workaround/shadow state whose copies can diverge.
-  Safe for one bounded autonomous reshape pass before `/punchcard`.
+  Safe for one bounded autonomous reshape pass before the next regression check
+  (never after the last check — treat as report-only if no `/punchcard` or
+  `/punchcard:verify` follows).
 - `## 🔴 Wrong shape. Talk before more code.` — wrong architectural layer,
   external symptom patched in a generic core, premature information loss, or
   fragile central mechanism unjustified by real measurements. **In an
@@ -237,6 +242,21 @@ do next:
 
 Card severity tags: `🔴 **WRONG SHAPE**` (triggers `🔴`), `🟠 **RESHAPE**`
 (triggers `🟠`), `🟡 **NOTE**` (triggers `🟡`).
+
+**Closing `Next:` line (always last, always English):** End every review (full
+read and re-read, conversation and File mode) with one exact `Next:` line as the
+final line so an autonomous pipeline can branch without parsing prose (cross-
+session round tracking `0/2 → 2/2` requires File mode; conversation-only runs
+default to `<r> = 2` on a full read):
+
+- On `🟢` or `🟡`: `Next: proceed.`
+- On `🟠`: `Next: reshape #N, then proceed (<r> of 2 re-reads left).` — `#N`
+  lists every `🟠` card number (e.g. `#1 and #3`), and `<r>` is the remaining
+  re-read budget (`2` on the full read `0/2`, `1` on re-read `1/2`, `0` on
+  re-read `2/2`). Make one bounded reshape pass (at most one commit per `🟠`
+  card, one concern per commit); never commit a reshape if no regression check
+  follows.
+- On `🔴`: `Next: stop — hand to a human.`
 
 ## Review layout & card format
 
@@ -267,7 +287,7 @@ structural facts, zero behavioral claims) plus an optional 3–7 line verbatim
 ````markdown
 ## 🟢 Right shape.
 
-Ready for `/punchcard` — both loaders share one helper and downstream builders keep ownership of missing entries.
+Ready for the next regression check — both loaders share one helper and downstream builders keep ownership of missing entries.
 
 | # | Check | Assessment | Location |
 |---|---|---|---|
@@ -285,6 +305,8 @@ func readEntry(ctx context.Context, src Entry) Entry {
     return Entry(content)
 }
 ```
+
+Next: proceed.
 ````
 
 Separate cards with `---`. Each card has **three open elements** (card #2 above):
@@ -354,11 +376,136 @@ Card rules:
   - Verify compiler, arithmetic, and language rules before citing them (e.g.,
     exhaustive `match`/`switch`, exact bit widths).
 
-## File mode (`--output <path>`)
+## File mode & bounded re-reads (`0/2` → `2/2`)
 
-- Writing **only** `<path>` is the sole exception to read-only (create parent dirs; no probes dir).
-- Line 1: `<!-- punchcard design sha=<head> base=<base> -->` (uncommitted: `sha=working-tree base=<HEAD-sha>`), followed verbatim from `## `.
-- Reply only with the written path and verdict line (conversation language; English verdict headings).
+Writing **only** the single requested review file (`--output <path>`, or updating
+`--review <path>` in place when `--output` is omitted) is the sole exception to
+read-only (create parent dirs; no probes dir). If both `--review <old>` and
+`--output <new>` are given, read state from `<old>` and write the updated review
+to `<new>`. **Guard against clobbering `/punchcard` files:** if the target
+file already exists and line 1 starts with `<!-- punchcard verify` or
+`<!-- punchcard -->` (not `<!-- punchcard design`), refuse to overwrite it and
+stop in one line naming the path.
+
+Line 1 is a hidden marker carrying the round and full SHAs so interleaved loops
+(`D 0/2 → /punchcard → D 1/2 → verify 1/2 → D 2/2 → verify 2/2`) stay bounded
+across sessions:
+
+```markdown
+<!-- punchcard design <round>/2 sha=<head> base=<base> -->
+```
+
+The full read writes `0/2`; the first re-read writes `1/2`; the second writes
+`2/2`. Never a fourth read. An older marker with no round (`<!-- punchcard design
+sha=… base=… -->`) counts as `0/2`. Uncommitted work writes
+`sha=working-tree base=<HEAD-sha>` and always runs a fresh full read (`0/2`).
+
+### When re-read mode runs
+
+Re-read mode activates when `--output <path>` (or `--review <path>`) already
+exists with a `<!-- punchcard design … -->` marker on line 1 (unless the caller
+passes `full`, which starts over at `0/2`). If `--review <path>` is missing or
+lacks a readable design marker on line 1 (e.g., stray text above it), say so in
+one line and run a fresh full read at `0/2`.
+
+1. **Check state first (first match wins; do zero review work when stopped; zero preamble):**
+   - `<head>` equals the marker's `sha` (and is not `working-tree`): nothing
+     moved. Write nothing, emit no `Next:` line (the stored render's `Next:`
+     still stands), and reply with ONLY this one line:
+     ```markdown
+     `<head>` is unchanged since the last design read.
+     ```
+   - Marker round is `2/2`: no fourth read, ever. Write nothing; read the stored
+     file's last line and reply with ONLY these two lines:
+     - If `Next: stop — hand to a human.`:
+       ```markdown
+       🔴 Two of two design re-reads spent; #N still blocks at `<sha>`.
+       Next: stop — hand to a human.
+       ```
+     - Otherwise:
+       ```markdown
+       Two of two design re-reads spent; commits after `<sha>` were not design-read (a human can pass `full` to start over at `0/2`).
+       Next: proceed.
+       ```
+   - Otherwise this run is re-read `<k+1>/2`.
+
+2. **Pin the delta (strictly read-only):** `<reviewed>` is the marker's `sha`,
+   `<base>` its `base`, and `<new base>` the merge-base of `<head>` with the
+   target branch.
+   - If `git cat-file -e <reviewed>^{commit}` succeeds and `<new base> == <base>`:
+     the delta is `git diff <reviewed> <head>` — even if history was amended or
+     squashed (note `history rewritten` on the re-read line when
+     `! git merge-base --is-ancestor <reviewed> <head>`).
+   - If `<new base> != <base>` and the upstream files
+     (`git diff --no-renames --name-only <base> <new base>`) do **not** overlap
+     the PR's files (`<base>..<reviewed>` and `<new base>..<head>`): the delta
+     is `git diff <reviewed> <head> -- <the PR's files>`.
+   - Otherwise (`<reviewed>` missing, or `<new base>` moved under the PR's own
+     files): read `<new base>..<head>` as fallback **but still advance the round
+     to `<k+1>/2`** (never reset the budget on a rebase), note `history
+     rewritten` or `base moved` on the re-read line, and still refuse new
+     `🟠`/`🔴` cards on lines unchanged since `<reviewed>` whenever `<reviewed>`
+     is readable.
+
+3. **Answer two questions only — with anti-churn guards:**
+   When the caller attaches the `/punchcard` review cards that the fix delta
+   answered, read them alongside the fix commit messages so every reshape
+   preserves each fix's invariant.
+   - **Q1. Did each earlier `🟠`/`🔴` card resolve?** Re-open the touched module
+     at `<head>` and verify the underlying structural claim itself (even if
+     fixes shifted line numbers). Mark each earlier `🟠`/`🔴` card `✅ resolved`
+     or `❌ still open`, keeping original card numbers. **A `❌ still open` card
+     keeps its original severity and counts toward the verdict and `Next:`**;
+     the anti-churn guards below apply to **new** delta cards only. A still-open
+     `🔴` always ends on `Next: stop — hand to a human.` A still-open `🟠` gets
+     at most one retry at `1/2` if a regression check follows; if it is still
+     `❌ still open` at `2/2`, do not ask for a third reshape — keep it listed
+     in the status table and card as unresolved, and end on `Next: proceed.`
+     (unless a `🔴` or new `2/2` `🟠` governs `Next:`).
+   - **Q2. Did the delta introduce or worsen a structural hazard?** Run the five
+     lenses on the **delta only**. Inspect **every** direct OS, `env`,
+     `temp_dir`/filesystem, `process`, `thread`, or `clock` call the delta adds
+     against the repo's platform seam module and `AGENTS.md` build-target rules,
+     tracing which targets reach the touched function (do not stop after the
+     first call on a line).
+   - **Introduced or worsened only (new cards):** Never raise a new `🟠`/`🔴` on
+     pre-existing code the delta did not introduce or worsen, or on pre-existing
+     gaps the fix commit explicitly deferred (in re-read mode, an explicitly
+     deferred *pre-existing* gap is not treated as new evidence against the
+     delta). Anything noticed on untouched code is at most one closing line
+     before `Next:` — `Not part of this re-read: …` — never a card and never
+     moving the verdict.
+   - **Scope new `🟠` targets to the delta:** A re-read `🟠` card's
+     `🟢 TARGET SHAPE (sketch)` may edit **only functions the delta touched**,
+     plus at most one new helper beside them (one concern per reshape commit).
+     Spreading a rule across untouched sibling files or shared subsystems stays
+     `🟡` (a follow-up issue), never an in-PR reshape.
+   - **Never remove a defect fix:** A reshape may relocate or restructure a fix
+     while preserving its invariant, and must not widen behavioral changes to
+     untouched call sites.
+   - **Tight `🟠` vs `🟡` line on new delta cards:** Escalate a new delta
+     finding to `🟠` only when the delta (a) bypasses a documented
+     platform/house seam on a reachable target (e.g., raw `std::env::temp_dir` /
+     `std::process` on a WASM-reachable path), (b) adds a new inline copy of an
+     existing helper's rule inside a touched module (scoped reshape: extract or
+     reuse the helper in touched code; untouched sibling callers stay an issue),
+     or (c) introduces an unbounded or O(N) lock-held hazard. A narrow local
+     fallback or one entry added to an already-existing list stays `🟡`.
+
+4. **Render and update the file:** Keep the code-first layout (zero `<details>`):
+   verdict heading, 1-sentence readout (naming the next regression check or
+   `/punchcard:verify`, not hardcoding `/punchcard`), re-read line
+   (``Design re-read <k>/2 · `<reviewed_short>` → `<head_short>` · base `<base_short>` ``),
+   a mandatory status table whenever earlier `🟠`/`🔴` cards existed
+   (`| # | finding | now |`, keeping every earlier card's number so numbers are
+   never reused), still-open and new delta cards (new cards take the next free
+   number), optional `Not part of this re-read: …` line, and `Next:` as the last
+   `Next:` as the last line. File mode writes back over the review file
+   (updating line 1's marker) and replies with ONLY three lines: written path,
+   verdict line, and `Next:` line (last), prepending the one-line missing-marker
+   notice only when falling back from a missing or unreadable `--review` file.
+   (Full read `0/2` in File mode also replies with written path, verdict line,
+   and `Next:` line.)
 
 ## Before you render, check these five
 
@@ -375,7 +522,11 @@ Card rules:
 4. **No unverified universal claims:** Universal negatives are backed by repo
    grep; documented contracts, compiler rules (exhaustive `match`/`switch`,
    exact bit widths), and concurrency bans were verified.
-5. **Steelman beaten & tight layout:** Every card beats the author's defense
-   and `Unless`; 1-sentence readout and caption (~30 words excl. citation);
-   zero `<details>`/raw HTML; `# ...`/`// ...` ellipses and non-empty `←`
-   notes; table rows match cards verbatim.
+5. **Steelman beaten, tight layout & `Next:` contract:** Every card beats the
+   author's defense and `Unless`; 1-sentence readout and caption (~30 words
+   excl. citation); zero `<details>`/raw HTML; `# ...`/`// ...` ellipses and
+   non-empty `←` notes; table rows match cards verbatim; review ends on the exact
+   English `Next:` line (and in re-read mode, every `❌ still open` card keeps
+   its original severity, while every *new* `🟠`/`🔴` card is introduced or
+   worsened by the delta with its sketch scoped to touched functions + at most
+   one new helper).

@@ -1,0 +1,2 @@
+🔴 Two of two design re-reads spent; #1 still blocks at `a800e09a2afed504f0684354c6c2557094b8e650`.
+Next: stop — hand to a human.

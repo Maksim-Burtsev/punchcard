@@ -316,20 +316,25 @@ session or another agent. Every verify ends on one of three lines:
 `Next: merge.`, `Next: fix #N, then verify (1 of 2 left).`, or
 `Next: stop — hand to a human.`
 
-**Design review.** `/punchcard:design` is the architectural pass that runs
-*before* `/punchcard`'s regression check — strictly read-only (no worktrees,
-no builds, no test runs, no subagents). It audits the PR description's
-premises and trade-offs across five constitution lenses (owning layer, module
-depth and indirection rent, single authoritative home and house patterns,
-measured complexity and resource bounds, change shape), reads 1–3 matched
-chapters of `constitution/` in full, and filters every candidate through a
-five-point design gate. Each surviving card folds its code proof inside
-`<details><summary>Evidence</summary>`, names the underlying principle and
-its classic book/author from `CORPUS.md`, and gives a 1–2 sentence
-`Alternative`. Its verdicts (`🟢 Right shape.`, `🟡 Right shape, notes`,
-`🟠 Reshape before merge.`, `🔴 Wrong shape. Talk before more code.`) let an
-autonomous pipeline halt on bad architecture before burning time on runtime
-fixes. Median cost on Opus 5.5 medium: ~$0.50 in ~62 s.
+**Design review.** `/punchcard:design` is the read-only architectural pass that
+runs ahead of `/punchcard` and `/punchcard:verify` (no worktrees, no builds, no
+test runs, no subagents). It audits the PR description's premises and
+trade-offs across five constitution lenses (owning layer, module depth and
+indirection rent, single authoritative home and house patterns, measured
+complexity and resource bounds, change shape), reads 1–3 matched chapters of
+`constitution/` in full, and filters every candidate through a five-point
+design gate. Each surviving card uses the open code-first layout
+(`🔴 NOW IN PR` → `🟢 TARGET SHAPE (sketch)`) with canonical book citations
+from `constitution/SOURCES.md` and ends on a machine-readable `Next:` line. In
+File mode (`--output <path>` / `--review <path>`), a hidden marker
+`<!-- punchcard design <k>/2 sha=<head> base=<base> -->` bounds committed-branch
+runs to one full read (`0/2`) plus at most two re-reads (`1/2`, `2/2`; delta-only
+unless history fell back, stopping on an unchanged commit unless `full` or
+uncommitted `working-tree` is passed), pairing one-to-one with `/punchcard` and
+its two verify rounds so bug-fix commits get checked for design rot before the
+next verify without ping-ponging. Median cost on Opus 5.5 medium: ~$0.50 in
+~62 s on full reads (~$0.43 in ~42 s across 8 guarded re-read runs; ~$0.44 in
+~51 s on 34 unguarded fix-delta full reads).
 
 <details>
 <summary><strong>The brief</strong> — an orientation before the review, still being road-tested</summary>
@@ -385,18 +390,20 @@ review is rendered in the reply, with the reason.
 
 ## Measured
 
-Nothing on this page is a vibe: six benchmark reports, more than 580 cold
+Nothing on this page is a vibe: seven benchmark reports, more than 620 cold
 runs on real pull requests, with raw reviews, rubrics and scorer outputs
-published in the repository. Every review is matched by mechanism against a
-list of defects fixed before the runs, and the claims a number rests on are
-re-executed against the code — the reviewer's own included. In v2.0 and the
-held-out v2.1 benchmark the matching was blind and done twice, by Gemini 4
-Neon XHigh and Claude Opus 5.5 Max (the v1.3 same-suite format re-run used
-Claude Opus 5.5 High + Gemini 4 Neon XHigh), and their agreement is published
-next to the numbers.
+published in the repository. On the six PR-rubric benchmarks, every review is
+matched by mechanism against a list of defects fixed before the runs, and the
+claims a number rests on are re-executed against the code — the reviewer's own
+included (in v2.0 and held-out v2.1, blind and twice, by Gemini 4 Neon XHigh
+and Claude Opus 5.5 Max; the v1.3 same-suite format re-run used Opus 5.5 High +
+Gemini 4 Neon XHigh). On the `merl` fix-delta replay, all `🟠` cards were
+audited independently by both models against the real source commits (no
+pre-fixed defect rubric; `🟡` runs were not individually audited).
 
 | Report | What it shows | Headline number |
 |---|---|---|
+| [`/punchcard:design` fix-delta replay (`merl`)](benchmarks/design-fix-delta-merl-2026-12.md) | 34 cold baseline runs across 17 `merl` review-fix deltas (all `🟠` cards audited independently by Gemini 4 Neon XHigh and Claude Opus 5.5 Max) + 17 `--plugin-dir` contract smoke and guarded re-read runs | **2/17 (`11.8%`)** deltas (**1/16 = `6.3%`** excluding window-edge `#1565`; **3/34 = `8.8%`** single runs), `0` `🔴` raised, `0/6` graded false-claim; on the 4 `🟠` deltas, guarded re-reads gave `0/4` vs `2/4` unguarded churn (`p ≈ 0.43`) and `2/2` on `#1565` (`$0.43` / `42 s`) |
 | [`/punchcard:design` on Opus 5.5](benchmarks/design-opus-5-5-2026-12.md) | 131 benchmark runs (120 scored) + 2 plugin smoke runs across in-sample Track B dev, unseen Track A, and 6 brand-new Aug–Dec 2026 held-out PRs (Stage 2B, zero repo overlap) against `/code-review`, with all raw data published | True held-out Stage 2B (v1.2): **9.5/21 (45.2%)** vs **7.5/21 (35.7%)**, ~7× less noise, `$0.52` / `66 s`; 0 fake `🔴` in 120 scored runs; missed strict pre-registered gates (see report) |
 | [v2.0 on Opus 5.5](benchmarks/v2.0-opus-5-5-2026-12.md) | 300 cold runs at medium effort: regression PRs (Track A) and maintainer-rejected agent-authored design PRs (Track B) against bare Opus 5.5 and `/code-review`, five candidate changes measured and rejected, the shipped commit re-run, a Gemini 4 Neon smoke | 27/27 Track A blockers against 16/21; on Track B, `/code-review` slightly ahead on recall at 2.2–2.4× the false-claim weight |
 | [Calibration](benchmarks/calibration-2026-08.md) | six PRs, four systematic faults found in the reviewer and fixed | the first clean "Ship it." |
@@ -592,17 +599,30 @@ reviewer. The cheapest way to make that automatic for the agents
 working in a repository is to say so in `AGENTS.md` or `CLAUDE.md`:
 
 ```markdown
-Before opening a pull request:
-- Optional architectural pass (read-only, not yet benchmarked with an autonomous fixer): run the `punchcard-design` skill on the branch with `--output design-review.md`. On `🔴 Wrong shape.`, stop and ask a human; review any `🟠 Reshape` card before rewriting (it can flag real duplication a team would still merge).
-- Run the `punchcard` skill on the branch with `--output punchcard-review.md`.
-  Fix every blocker it reports; the probes in `punchcard-review-probes/` are the proofs to re-run.
-- Run punchcard verify with `--review punchcard-review.md` and do what its last `Next:` line says.
-  Two verify rounds at most: on `Next: stop — hand to a human.`, stop and say so.
+Punchcard loop (live autonomous fixer loop not yet benchmarked end-to-end;
+at most 6 Punchcard runs per task, counted here, never reset by a rebase or fallback):
+1. Run `punchcard-design` on the branch with `--output design-review.md full` (`0/2`).
+2. Before each regression check (`punchcard` `0/2`, then `punchcard verify` `1/2` and `2/2`):
+   if commits landed since the last design read and a design re-read is left (`< 2/2`),
+   run `punchcard-design --output design-review.md` again (reads only what changed).
+   At most one design read ahead of each regression check.
+3. After any design read: `Next: stop — hand to a human.` (`🔴`) → stop and hand to a human.
+   `Next: reshape #N, then proceed (…)` (`🟠`) → one bounded reshape pass (at most one commit
+   per `🟠` card, one concern per commit, touched functions + at most one helper, keeping every
+   fix's invariant), then proceed straight to the regression check. Never commit a reshape
+   after the last regression check (if no `/punchcard` or `/punchcard:verify` follows, treat
+   `🟠` as report-only).
+4. Run `punchcard` with `--output punchcard-review.md`. Fix blockers with `design-review.md`
+   in hand so fixes land in the owning layer; probes in `punchcard-review-probes/` are the proofs.
+5. If you fixed anything, run `punchcard verify --review punchcard-review.md` and follow its `Next:` line
+   (two verify rounds at most: on `Next: stop — hand to a human.`, stop and say so).
 ```
 
-The review file carries its round in a hidden first line, so the loop
-survives a new session or a different agent. Verify writes back over the
-same file.
+Both files carry their round (`0/2` → `2/2`) in a hidden first line, so the
+interleaved loop (`D 0/2 → P → D 1/2 → V1 → D 2/2 → V2`) survives new sessions
+and different agents without back-edges. Because `verify`'s rebase/missing-SHA
+fallback or `full` can reset skill-level counters (while design re-reads keep
+advancing on rebase), the caller's monotonic 6-run cap is the hard ceiling.
 
 ## Punchcard and friends
 

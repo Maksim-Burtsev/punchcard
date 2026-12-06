@@ -56,7 +56,8 @@ trips `SKILL.md`'s fan-out rule — then two finders in parallel, as step 4
 there describes, each handed the verify context pack. A candidate goes
 through the gate and becomes a card only as a BLOCKER: a fix that broke
 something is a blocker by definition. A design cost the fixes add without
-breaking anything is one clause in the `Not part of this verify:` line.
+breaking anything belongs to `/punchcard:design`'s re-read ahead of verify;
+here it stays one clause in the `Not part of this verify:` line.
 
 **3. Is a fix fighting its mechanism?** "Same mechanism" has one test: the
 new blocker from question 2 violates the invariant an earlier finding

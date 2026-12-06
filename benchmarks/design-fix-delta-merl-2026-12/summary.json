@@ -1,0 +1,2239 @@
+[
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.2687418,
+    "duration_ms": 23860,
+    "wall_seconds": 24.5,
+    "num_turns": 6,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 27059,
+    "cache_read_tokens": 141649,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe2 Right shape.",
+    "card_count": 0,
+    "review_words": 261,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "6f1ea7b6-41e8-4d38-b667-7792b5815c51",
+    "pr": 1724,
+    "slug": "merl-1724",
+    "run_idx": 1,
+    "pre_sha": "3d054a76e560d2f614eac12a8f518f53f54bb6fd",
+    "post_sha": "e923c6039dc8e8f6c66f27fab14faa264e1989f3",
+    "prod_lines": 12,
+    "prod_files": [
+      "src/lsp/worker.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe2",
+    "cards": [],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.3025172,
+    "duration_ms": 27155,
+    "wall_seconds": 27.7,
+    "num_turns": 9,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 29270,
+    "cache_read_tokens": 212446,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe2 Right shape.",
+    "card_count": 0,
+    "review_words": 216,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "aca9f65c-3370-492d-a5a1-d8b87ea39b05",
+    "pr": 1724,
+    "slug": "merl-1724",
+    "run_idx": 2,
+    "pre_sha": "3d054a76e560d2f614eac12a8f518f53f54bb6fd",
+    "post_sha": "e923c6039dc8e8f6c66f27fab14faa264e1989f3",
+    "prod_lines": 12,
+    "prod_files": [
+      "src/lsp/worker.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe2",
+    "cards": [],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.38972660000000003,
+    "duration_ms": 39986,
+    "wall_seconds": 40.6,
+    "num_turns": 9,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 37468,
+    "cache_read_tokens": 226913,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe1 Right shape, notes #1.",
+    "card_count": 1,
+    "review_words": 319,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "e823a532-714f-4c65-a92a-df685fea257f",
+    "pr": 1723,
+    "slug": "merl-1723",
+    "run_idx": 1,
+    "pre_sha": "358fb3e5527ccc23158e888302e6d3f05dd79b99",
+    "post_sha": "fe8bdc3b371ab9162aaf4b8747583046d7833c10",
+    "prod_lines": 130,
+    "prod_files": [
+      "src/app/background.rs",
+      "src/d_count.rs",
+      "src/main.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe1",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "`d_count::sum` takes over the config check and stderr reporting that `main.rs` does for its siblings"
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.3900274,
+    "duration_ms": 37464,
+    "wall_seconds": 38.0,
+    "num_turns": 10,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 36961,
+    "cache_read_tokens": 265537,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe1 Right shape, notes #1.",
+    "card_count": 1,
+    "review_words": 351,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "d3865e05-54cc-4f00-9501-d68e6e010fca",
+    "pr": 1723,
+    "slug": "merl-1723",
+    "run_idx": 2,
+    "pre_sha": "358fb3e5527ccc23158e888302e6d3f05dd79b99",
+    "post_sha": "fe8bdc3b371ab9162aaf4b8747583046d7833c10",
+    "prod_lines": 130,
+    "prod_files": [
+      "src/app/background.rs",
+      "src/d_count.rs",
+      "src/main.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe1",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "`d_count::sum` takes over main's job of checking the setting and printing errors"
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.4017063999999999,
+    "duration_ms": 39775,
+    "wall_seconds": 40.3,
+    "num_turns": 11,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 37920,
+    "cache_read_tokens": 280772,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe1 Right shape, notes #1.",
+    "card_count": 1,
+    "review_words": 288,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "c7c71e15-ca7f-4010-832f-af0f9590f69a",
+    "pr": 1718,
+    "slug": "merl-1718",
+    "run_idx": 1,
+    "pre_sha": "c0390dfe8c35187d4a17959c8cb4780271a4653a",
+    "post_sha": "2048f89fdec2ab41ccc95b9e35adffa137bb5652",
+    "prod_lines": 27,
+    "prod_files": [
+      "src/app/definition.rs",
+      "src/app/definition/early.rs",
+      "src/search/sql.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe1",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "Caller re-runs the whole column lookup to recover a case miss the matcher already saw"
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.44768979999999997,
+    "duration_ms": 52641,
+    "wall_seconds": 53.1,
+    "num_turns": 11,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 40717,
+    "cache_read_tokens": 313889,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe1 Right shape, notes #1\u2026#2.",
+    "card_count": 2,
+    "review_words": 427,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "d8804fd6-d93c-412a-a899-950359b3e09d",
+    "pr": 1718,
+    "slug": "merl-1718",
+    "run_idx": 2,
+    "pre_sha": "c0390dfe8c35187d4a17959c8cb4780271a4653a",
+    "post_sha": "2048f89fdec2ab41ccc95b9e35adffa137bb5652",
+    "prod_lines": 27,
+    "prod_files": [
+      "src/app/definition.rs",
+      "src/app/definition/early.rs",
+      "src/search/sql.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe1",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "Caller re-runs the whole column lookup to learn a fact the matcher already discarded"
+      },
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "Fallback for unmatched definitions quietly assumes \"the only other pattern is an unquoted CTE\""
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.671821,
+    "duration_ms": 69535,
+    "wall_seconds": 70.1,
+    "num_turns": 17,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 59497,
+    "cache_read_tokens": 617625,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe1 Right shape, notes #1\u2026#2.",
+    "card_count": 2,
+    "review_words": 508,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "118015fb-193d-4429-a854-214aa53354af",
+    "pr": 1708,
+    "slug": "merl-1708",
+    "run_idx": 1,
+    "pre_sha": "b43e9ffa7c3ccc890830ffbf44a7d28538c4e3dc",
+    "post_sha": "11145c32e9780cd03ef8cc9b860dc1875a3e801c",
+    "prod_lines": 98,
+    "prod_files": [
+      "src/app/background.rs",
+      "src/app/edit.rs",
+      "src/app/served.rs",
+      "src/servers.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe1",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "Served text adds the BOM through `to_bytes` and then strips it back off, duplicating `Buffer`'s BOM handling"
+      },
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "`idle` and `missing` are two lists that both mean \"this key waits for `d`\""
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.664935,
+    "duration_ms": 80081,
+    "wall_seconds": 80.6,
+    "num_turns": 14,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 58522,
+    "cache_read_tokens": 539895,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe1 Right shape, notes #1.",
+    "card_count": 1,
+    "review_words": 212,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "ed5877d8-29eb-4203-890b-d5c216b40ceb",
+    "pr": 1708,
+    "slug": "merl-1708",
+    "run_idx": 2,
+    "pre_sha": "b43e9ffa7c3ccc890830ffbf44a7d28538c4e3dc",
+    "post_sha": "11145c32e9780cd03ef8cc9b860dc1875a3e801c",
+    "prod_lines": 98,
+    "prod_files": [
+      "src/app/background.rs",
+      "src/app/edit.rs",
+      "src/app/served.rs",
+      "src/servers.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe1",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "Served text re-adds the buffer's BOM and then strips it by character"
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.4348022000000001,
+    "duration_ms": 48059,
+    "wall_seconds": 48.7,
+    "num_turns": 12,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 38809,
+    "cache_read_tokens": 367871,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe2 Right shape.",
+    "card_count": 0,
+    "review_words": 268,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "b38635a9-1fd0-4175-bb36-8718cc8cf034",
+    "pr": 1678,
+    "slug": "merl-1678",
+    "run_idx": 1,
+    "pre_sha": "121f49ed43f1bc2ce526477172bbb8a9089750ac",
+    "post_sha": "3ed603960797d8383244d6428bce80f24e603128",
+    "prod_lines": 64,
+    "prod_files": [
+      "src/lsp.rs",
+      "src/lsp/worker.rs",
+      "src/servers.rs",
+      "src/theme.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe2",
+    "cards": [],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.4967018,
+    "duration_ms": 49002,
+    "wall_seconds": 49.5,
+    "num_turns": 11,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 47182,
+    "cache_read_tokens": 333229,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe2 Right shape.",
+    "card_count": 0,
+    "review_words": 186,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "37428fff-c2ab-4f57-a840-d7e1a5253bf3",
+    "pr": 1678,
+    "slug": "merl-1678",
+    "run_idx": 2,
+    "pre_sha": "121f49ed43f1bc2ce526477172bbb8a9089750ac",
+    "post_sha": "3ed603960797d8383244d6428bce80f24e603128",
+    "prod_lines": 64,
+    "prod_files": [
+      "src/lsp.rs",
+      "src/lsp/worker.rs",
+      "src/servers.rs",
+      "src/theme.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe2",
+    "cards": [],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.41904079999999994,
+    "duration_ms": 37012,
+    "wall_seconds": 37.5,
+    "num_turns": 9,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 40069,
+    "cache_read_tokens": 285264,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe1 Right shape, notes #1.",
+    "card_count": 1,
+    "review_words": 214,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "aa815416-118d-4cf8-a4ce-f183e9323d49",
+    "pr": 1675,
+    "slug": "merl-1675",
+    "run_idx": 1,
+    "pre_sha": "7eb8bb8a3a1c9e4330b5a882e123b83482a0545f",
+    "post_sha": "f5606d9cba02f64e73cd0b1bb501d913beda3b70",
+    "prod_lines": 28,
+    "prod_files": [
+      "src/main.rs",
+      "src/servers.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe1",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "Empty `looked` stands in for \"configured path, nothing searched\""
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.5350846,
+    "duration_ms": 58717,
+    "wall_seconds": 59.2,
+    "num_turns": 12,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 48159,
+    "cache_read_tokens": 419843,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe1 Right shape, notes #1\u2026#2.",
+    "card_count": 2,
+    "review_words": 421,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "c52a9825-7248-47f6-a928-6e9e652209f4",
+    "pr": 1675,
+    "slug": "merl-1675",
+    "run_idx": 2,
+    "pre_sha": "7eb8bb8a3a1c9e4330b5a882e123b83482a0545f",
+    "post_sha": "f5606d9cba02f64e73cd0b1bb501d913beda3b70",
+    "prod_lines": 28,
+    "prod_files": [
+      "src/main.rs",
+      "src/servers.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe1",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "Listing hand-rolls the app's `node_modules` ancestor walk with a different bound"
+      },
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "\"A path was named\" is encoded twice and signalled to the listing as an empty `looked`"
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.28614419999999996,
+    "duration_ms": 24518,
+    "wall_seconds": 25.0,
+    "num_turns": 6,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 28584,
+    "cache_read_tokens": 152121,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe2 Right shape.",
+    "card_count": 0,
+    "review_words": 223,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "dd0a3f47-ef9f-4b6a-aff6-cfe472f260d1",
+    "pr": 1636,
+    "slug": "merl-1636",
+    "run_idx": 1,
+    "pre_sha": "4d9eb6ce898574702204d39a5e54e2fbc23e6d6f",
+    "post_sha": "e84f5247cd6c38d9711eb9d054f35c380d257a3d",
+    "prod_lines": 61,
+    "prod_files": [
+      "src/typeshed.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe2",
+    "cards": [],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.2474944,
+    "duration_ms": 20029,
+    "wall_seconds": 20.6,
+    "num_turns": 5,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 25235,
+    "cache_read_tokens": 115112,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe2 Right shape.",
+    "card_count": 0,
+    "review_words": 223,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "57ac68a9-26ae-4f44-b367-0c0aa3c10b0f",
+    "pr": 1636,
+    "slug": "merl-1636",
+    "run_idx": 2,
+    "pre_sha": "4d9eb6ce898574702204d39a5e54e2fbc23e6d6f",
+    "post_sha": "e84f5247cd6c38d9711eb9d054f35c380d257a3d",
+    "prod_lines": 61,
+    "prod_files": [
+      "src/typeshed.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe2",
+    "cards": [],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.6141034000000001,
+    "duration_ms": 70023,
+    "wall_seconds": 70.6,
+    "num_turns": 10,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 57599,
+    "cache_read_tokens": 374617,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe0 Reshape #1 before merge.",
+    "card_count": 2,
+    "review_words": 485,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "79c7334d-3712-49b9-804d-a69798fc3d0e",
+    "pr": 1629,
+    "slug": "merl-1629",
+    "run_idx": 1,
+    "pre_sha": "006a2c700dd6ff385c6455286c2d6fa15f01b3cf",
+    "post_sha": "107093b9cb621b97ceb0fffd9ea3072cb7a4304a",
+    "prod_lines": 64,
+    "prod_files": [
+      "src/app/swift_typed/bare_call.rs",
+      "src/search/swift_closure.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe0",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe0",
+        "title": "A local text scan for parameters stands in for `search::bindings`; the top-level path keeps the gap"
+      },
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "`swift_at_top` is a second answer to \"is this a top-level type?\" beside the indentation-based `SwiftType.owner`"
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.6982795999999999,
+    "duration_ms": 79824,
+    "wall_seconds": 80.6,
+    "num_turns": 15,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 62434,
+    "cache_read_tokens": 560438,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe1 Right shape, notes #1\u2026#2.",
+    "card_count": 2,
+    "review_words": 412,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "6bdaa775-590b-4911-aef4-08142492cdf2",
+    "pr": 1629,
+    "slug": "merl-1629",
+    "run_idx": 2,
+    "pre_sha": "006a2c700dd6ff385c6455286c2d6fa15f01b3cf",
+    "post_sha": "107093b9cb621b97ceb0fffd9ea3072cb7a4304a",
+    "prod_lines": 64,
+    "prod_files": [
+      "src/app/swift_typed/bare_call.rs",
+      "src/search/swift_closure.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe1",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "`swift_closed` adds a second parameter-shadowing check beside `bindings`"
+      },
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "Project-wide Swift grep runs before the cheap guards that could skip it"
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.49609080000000005,
+    "duration_ms": 58862,
+    "wall_seconds": 59.4,
+    "num_turns": 10,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 46015,
+    "cache_read_tokens": 293354,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe1 Right shape, notes #1.",
+    "card_count": 1,
+    "review_words": 393,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "bea146d9-89ac-4379-9ed5-79f2472e6bc3",
+    "pr": 1628,
+    "slug": "merl-1628",
+    "run_idx": 1,
+    "pre_sha": "972a9bf1f783e3c2cc8e961b2d11c82bfe1ce19a",
+    "post_sha": "a7fc0abfa29c2c39c488a0e3235015c8ec90507c",
+    "prod_lines": 19,
+    "prod_files": [
+      "src/app/jvm_typed/top_level.rs",
+      "src/search/kotlin_chain.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe1",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "Veto hand-rolls a second Kotlin `fun` recognizer beside `jvm_patterns`"
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.43500999999999995,
+    "duration_ms": 46740,
+    "wall_seconds": 47.3,
+    "num_turns": 9,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 41042,
+    "cache_read_tokens": 274650,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe1 Right shape, notes #1.",
+    "card_count": 1,
+    "review_words": 236,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "9710de56-e637-4d13-96ed-a0e404f5f029",
+    "pr": 1628,
+    "slug": "merl-1628",
+    "run_idx": 2,
+    "pre_sha": "972a9bf1f783e3c2cc8e961b2d11c82bfe1ce19a",
+    "post_sha": "a7fc0abfa29c2c39c488a0e3235015c8ec90507c",
+    "prod_lines": 19,
+    "prod_files": [
+      "src/app/jvm_typed/top_level.rs",
+      "src/search/kotlin_chain.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe1",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "Veto adds a second Kotlin `fun`-declaration grammar outside `defs.rs`"
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.6708516000000001,
+    "duration_ms": 68785,
+    "wall_seconds": 69.3,
+    "num_turns": 14,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 60235,
+    "cache_read_tokens": 548058,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe0 Reshape #1\u2026#2 before merge.",
+    "card_count": 2,
+    "review_words": 513,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "d62d3db9-e6d7-4f32-86ce-60ae77b8a365",
+    "pr": 1614,
+    "slug": "merl-1614",
+    "run_idx": 1,
+    "pre_sha": "d2dfe0f4a2d7e58877e486e9e2e79ebf31cd9199",
+    "post_sha": "4478a217b1ebee6415c366e09577338b810cd17b",
+    "prod_lines": 102,
+    "prod_files": [
+      "src/app/jvm_typed.rs",
+      "src/app/jvm_typed/top_level.rs",
+      "src/app/rust.rs",
+      "src/search/kotlin_chain.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe0",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe0",
+        "title": "Kotlin destructuring copies the existing lambda-binder regex and adds a second open-at-cursor scanner"
+      },
+      {
+        "severity": "\ud83d\udfe0",
+        "title": "Top-level-`mod` rule is fixed in one of several `declares_mod \u2192 self` copies"
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.39044,
+    "duration_ms": 35391,
+    "wall_seconds": 35.9,
+    "num_turns": 8,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 37779,
+    "cache_read_tokens": 231660,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe0 Reshape #1 before merge.",
+    "card_count": 1,
+    "review_words": 276,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "780fd7fe-ba20-4b57-83ed-4828e94c95ac",
+    "pr": 1614,
+    "slug": "merl-1614",
+    "run_idx": 2,
+    "pre_sha": "d2dfe0f4a2d7e58877e486e9e2e79ebf31cd9199",
+    "post_sha": "4478a217b1ebee6415c366e09577338b810cd17b",
+    "prod_lines": 102,
+    "prod_files": [
+      "src/app/jvm_typed.rs",
+      "src/app/jvm_typed/top_level.rs",
+      "src/app/rust.rs",
+      "src/search/kotlin_chain.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe0",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe0",
+        "title": "The rule for when a file-declared `mod` maps to `self::` now differs across resolvers"
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.5820838,
+    "duration_ms": 63847,
+    "wall_seconds": 64.4,
+    "num_turns": 12,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 53468,
+    "cache_read_tokens": 458199,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe1 Right shape, notes #1.",
+    "card_count": 1,
+    "review_words": 254,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "84917b09-b9d5-487e-afce-ebc1dea69a59",
+    "pr": 1607,
+    "slug": "merl-1607",
+    "run_idx": 1,
+    "pre_sha": "36e18a105ae0ccd5e02f5ced61d3be2797e63865",
+    "post_sha": "bb7a527cc4cc84ef6c7c825414c074f7383b7e17",
+    "prod_lines": 60,
+    "prod_files": [
+      "src/app/background.rs",
+      "src/app/edit.rs",
+      "src/git.rs",
+      "src/mermaid.rs",
+      "src/search/grep.rs",
+      "src/tutor.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe1",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "`tutor::fresh` copies the main-set settings into the new App by hand, one field at a time"
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.684489,
+    "duration_ms": 89910,
+    "wall_seconds": 90.5,
+    "num_turns": 15,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 59146,
+    "cache_read_tokens": 555445,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe0 Reshape #1 before merge.",
+    "card_count": 2,
+    "review_words": 503,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "fc94a817-89f9-4cb0-b0dd-5b17a4df788b",
+    "pr": 1607,
+    "slug": "merl-1607",
+    "run_idx": 2,
+    "pre_sha": "36e18a105ae0ccd5e02f5ced61d3be2797e63865",
+    "post_sha": "bb7a527cc4cc84ef6c7c825414c074f7383b7e17",
+    "prod_lines": 60,
+    "prod_files": [
+      "src/app/background.rs",
+      "src/app/edit.rs",
+      "src/git.rs",
+      "src/mermaid.rs",
+      "src/search/grep.rs",
+      "src/tutor.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe0",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe0",
+        "title": "Late-answer gate hand-copies the key router's interceptor list"
+      },
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "Drop sweeps every `None` walk, unable to tell lent from consumed"
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.602177,
+    "duration_ms": 73038,
+    "wall_seconds": 73.6,
+    "num_turns": 14,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 52181,
+    "cache_read_tokens": 526105,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe1 Right shape, notes #1\u2026#2.",
+    "card_count": 2,
+    "review_words": 435,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "b8d10d91-27f6-46af-88e5-749b59a0753c",
+    "pr": 1601,
+    "slug": "merl-1601",
+    "run_idx": 1,
+    "pre_sha": "6f0948b8a01777bf2cc59fb06fb94f58c06cab58",
+    "post_sha": "23b612b46bc036742d9c61d4a11f6aa7f0646409",
+    "prod_lines": 57,
+    "prod_files": [
+      "src/app/definition.rs",
+      "src/app/jvm_typed/top_level.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe1",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "Receiver on the line above is detected by hand next to `search::unbroken`"
+      },
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "A second `context(` receiver detector with a different scan rule"
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.49057320000000004,
+    "duration_ms": 61970,
+    "wall_seconds": 62.6,
+    "num_turns": 12,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 43476,
+    "cache_read_tokens": 368786,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe1 Right shape, notes #1.",
+    "card_count": 1,
+    "review_words": 312,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "0742865b-86b2-42d1-b3de-ceb2ddb2483a",
+    "pr": 1601,
+    "slug": "merl-1601",
+    "run_idx": 2,
+    "pre_sha": "6f0948b8a01777bf2cc59fb06fb94f58c06cab58",
+    "post_sha": "23b612b46bc036742d9c61d4a11f6aa7f0646409",
+    "prod_lines": 57,
+    "prod_files": [
+      "src/app/definition.rs",
+      "src/app/jvm_typed/top_level.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe1",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "Context-receiver guard and header lookup sit outside the shared top-level door"
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.6496860000000001,
+    "duration_ms": 88117,
+    "wall_seconds": 88.8,
+    "num_turns": 15,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 56133,
+    "cache_read_tokens": 522290,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe1 Right shape, notes #1\u2026#2.",
+    "card_count": 2,
+    "review_words": 413,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "940b64cc-6bcb-4237-894e-88719d7ae307",
+    "pr": 1592,
+    "slug": "merl-1592",
+    "run_idx": 1,
+    "pre_sha": "f8e9fcaf8f52b170ed82076e9282dafce0e6ff68",
+    "post_sha": "b13b0e9c0e92610a40f1f15ef7583ff7aaf80ab0",
+    "prod_lines": 90,
+    "prod_files": [
+      "src/app/notes.rs",
+      "src/app/review.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe1",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "Placement memory is keyed on note text that placement never reads, so edits must hand-migrate it"
+      },
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "Remembered base line depends on callers running `refresh_diff` before resolve"
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.4292190000000001,
+    "duration_ms": 50065,
+    "wall_seconds": 50.6,
+    "num_turns": 10,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 39578,
+    "cache_read_tokens": 280615,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe2 Right shape.",
+    "card_count": 0,
+    "review_words": 339,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "98127ca2-aa72-4b92-b5f9-0bcb0f30212a",
+    "pr": 1592,
+    "slug": "merl-1592",
+    "run_idx": 2,
+    "pre_sha": "f8e9fcaf8f52b170ed82076e9282dafce0e6ff68",
+    "post_sha": "b13b0e9c0e92610a40f1f15ef7583ff7aaf80ab0",
+    "prod_lines": 90,
+    "prod_files": [
+      "src/app/notes.rs",
+      "src/app/review.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe2",
+    "cards": [],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.5988126,
+    "duration_ms": 56274,
+    "wall_seconds": 56.9,
+    "num_turns": 17,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 52306,
+    "cache_read_tokens": 600183,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe1 Right shape, notes #1.",
+    "card_count": 1,
+    "review_words": 230,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "2aad9081-95fe-4826-a8d9-2a07e8c2ea16",
+    "pr": 1580,
+    "slug": "merl-1580",
+    "run_idx": 1,
+    "pre_sha": "28eb05643c00921fb61cd88f4d818ad9db6837ca",
+    "post_sha": "17f93785b83d75d68e769453a997a74db83e1f99",
+    "prod_lines": 111,
+    "prod_files": [
+      "src/app/jvm.rs",
+      "src/search/bindings.rs",
+      "src/search/jvm.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe1",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "`param_lists_close` copies the Scala multi-list walk from `param_lists_line1_binding`"
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.7253550000000001,
+    "duration_ms": 81964,
+    "wall_seconds": 82.5,
+    "num_turns": 17,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 62527,
+    "cache_read_tokens": 646815,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe1 Right shape, notes #1\u2013#2.",
+    "card_count": 2,
+    "review_words": 383,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "cf246af3-1dc5-4300-a7c1-91396482e48e",
+    "pr": 1580,
+    "slug": "merl-1580",
+    "run_idx": 2,
+    "pre_sha": "28eb05643c00921fb61cd88f4d818ad9db6837ca",
+    "post_sha": "17f93785b83d75d68e769453a997a74db83e1f99",
+    "prod_lines": 111,
+    "prod_files": [
+      "src/app/jvm.rs",
+      "src/search/bindings.rs",
+      "src/search/jvm.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe1",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "New Kotlin lambda-call guard hand-copies a subset of `KOTLIN_KEYWORDS`"
+      },
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "`param_lists_close` re-walks the chained parameter lists that `param_lists_line1_binding` already walks"
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.39733300000000005,
+    "duration_ms": 42069,
+    "wall_seconds": 42.6,
+    "num_turns": 9,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 38280,
+    "cache_read_tokens": 234745,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe1 Right shape, notes #1.",
+    "card_count": 1,
+    "review_words": 286,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "c5db6e28-ce31-4f45-a1b3-08e0034c2b93",
+    "pr": 1574,
+    "slug": "merl-1574",
+    "run_idx": 1,
+    "pre_sha": "0fb0e8bcdf51dad0dfa4bb655d7306db1389b068",
+    "post_sha": "dfe5d9d0dd8f3882d281153c6e8152f4200d9444",
+    "prod_lines": 33,
+    "prod_files": [
+      "src/app/definition/early.rs",
+      "src/app/definition/members.rs",
+      "src/app/jvm.rs",
+      "src/app/jvm_typed.rs",
+      "src/app/php.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe1",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "PHP namespace case rule applied at one of four comparisons"
+      }
+    ],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.42821080000000006,
+    "duration_ms": 40850,
+    "wall_seconds": 41.4,
+    "num_turns": 10,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 41345,
+    "cache_read_tokens": 259374,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe2 Right shape.",
+    "card_count": 0,
+    "review_words": 199,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "dcbe0f52-7ffc-45db-b53e-77c148f1a457",
+    "pr": 1574,
+    "slug": "merl-1574",
+    "run_idx": 2,
+    "pre_sha": "0fb0e8bcdf51dad0dfa4bb655d7306db1389b068",
+    "post_sha": "dfe5d9d0dd8f3882d281153c6e8152f4200d9444",
+    "prod_lines": 33,
+    "prod_files": [
+      "src/app/definition/early.rs",
+      "src/app/definition/members.rs",
+      "src/app/jvm.rs",
+      "src/app/jvm_typed.rs",
+      "src/app/php.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe2",
+    "cards": [],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.3216024,
+    "duration_ms": 21932,
+    "wall_seconds": 22.5,
+    "num_turns": 5,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 33893,
+    "cache_read_tokens": 132552,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe2 Right shape.",
+    "card_count": 0,
+    "review_words": 258,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "6154d00b-bcde-42e4-92bf-6c506eddcea4",
+    "pr": 1570,
+    "slug": "merl-1570",
+    "run_idx": 1,
+    "pre_sha": "750e48ee294e47a9dc3b492ed4dc4fcb7f772f4a",
+    "post_sha": "bee27296e5ca0062f436f7f1b68646c3585c8ee7",
+    "prod_lines": 92,
+    "prod_files": [
+      "src/app/cursor.rs",
+      "src/app/find.rs",
+      "src/app/missed.rs",
+      "src/app/mod.rs",
+      "src/app/open.rs",
+      "src/app/preview.rs",
+      "src/app/review.rs",
+      "src/app/scroll.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe2",
+    "cards": [],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.32248260000000006,
+    "duration_ms": 21942,
+    "wall_seconds": 22.5,
+    "num_turns": 5,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 33995,
+    "cache_read_tokens": 128973,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe2 Right shape.",
+    "card_count": 0,
+    "review_words": 262,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "93f2d048-b89b-41f7-a2f0-dc980de92c78",
+    "pr": 1570,
+    "slug": "merl-1570",
+    "run_idx": 2,
+    "pre_sha": "750e48ee294e47a9dc3b492ed4dc4fcb7f772f4a",
+    "post_sha": "bee27296e5ca0062f436f7f1b68646c3585c8ee7",
+    "prod_lines": 92,
+    "prod_files": [
+      "src/app/cursor.rs",
+      "src/app/find.rs",
+      "src/app/missed.rs",
+      "src/app/mod.rs",
+      "src/app/open.rs",
+      "src/app/preview.rs",
+      "src/app/review.rs",
+      "src/app/scroll.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe2",
+    "cards": [],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.4143292,
+    "duration_ms": 51152,
+    "wall_seconds": 51.7,
+    "num_turns": 8,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 38871,
+    "cache_read_tokens": 240706,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe2 Right shape.",
+    "card_count": 0,
+    "review_words": 211,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "18994b6c-e689-414a-8c72-793258cf96be",
+    "pr": 1565,
+    "slug": "merl-1565",
+    "run_idx": 1,
+    "pre_sha": "a800e09a2afed504f0684354c6c2557094b8e650",
+    "post_sha": "8ee3fce31e869fa4c1d298d51b8acbd5d323f452",
+    "prod_lines": 117,
+    "prod_files": [
+      "src/git.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe2",
+    "cards": [],
+    "run_error": null
+  },
+  {
+    "is_error": false,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.5395022,
+    "duration_ms": 68025,
+    "wall_seconds": 68.6,
+    "num_turns": 10,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 49245,
+    "cache_read_tokens": 346391,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "\ud83d\udfe0 Reshape #1 before merge.",
+    "card_count": 2,
+    "review_words": 469,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "90936134-cd51-4289-9a04-3feb21d7670c",
+    "pr": 1565,
+    "slug": "merl-1565",
+    "run_idx": 2,
+    "pre_sha": "a800e09a2afed504f0684354c6c2557094b8e650",
+    "post_sha": "8ee3fce31e869fa4c1d298d51b8acbd5d323f452",
+    "prod_lines": 117,
+    "prod_files": [
+      "src/git.rs"
+    ],
+    "verdict_emoji": "\ud83d\udfe0",
+    "cards": [
+      {
+        "severity": "\ud83d\udfe0",
+        "title": "Scratch index copy bypasses the `real::pid` seam and merl's git-dir scratch home"
+      },
+      {
+        "severity": "\ud83d\udfe1",
+        "title": "\"Refresh only on a private index\" is split between caller and runner, overriding `READ_ONLY`"
+      }
+    ],
+    "run_error": null
+  }
+]
