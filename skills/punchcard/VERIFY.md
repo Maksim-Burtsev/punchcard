@@ -23,10 +23,11 @@ probe, the input of its `# 💥 Probe:` / `# main`–`# this PR` block, each row
 of the missing-tests card. A finding the review proved by reading — a
 duplication, a dependency edge — is checked by the command that shows it now:
 the grep that finds one copy, the import list. `✅ fixed` is given only on an
-execution that shows the card's target invariant (stated in its
-`🟢 TARGET SHAPE (sketch)` header/comments, or `Fix:` line on older reviews)
-holding, all of it — checking the invariant itself, never whether the author
-copied the sketch's exact syntax: when the target invariant names a case a
+execution that shows the card's target invariant holding, all of it — drawn
+solely from its `🟢 TARGET SHAPE (sketch)` opening comment, the missing-tests
+`🟢 **Target:**` line, or the `Fix:` line on older pre-upgrade reviews —
+checking the invariant itself, never whether the author copied a sketch's
+syntax or illustrative `🟢` notes: when the target invariant names a case a
 test must cover, that test exists at `HEAD` and goes red with the fix
 reverted. Changed lines are not evidence. A diff that touches the cited
 line proves only that someone touched it.
@@ -65,10 +66,10 @@ review named as the root cause. Hold that invariant against the new
 blocker's failing run. The run violates it: same mechanism. Then no patch
 is asked for. The verdict is `🔴 Wrong shape. Stop patching <X>.`, where
 `<X>` names the code being patched; the card cites the earlier finding by
-number, and its `🟢 TARGET SHAPE (sketch)` states the invariant and asks for
-a different mechanism, never another patch. A second fix breaking the first
-one's invariant says the mechanism is the defect, and a third patch will not
-change that.
+number, and its `🟢 TARGET SHAPE (sketch)` is **comments-only** — stating the
+invariant, the real owner, and what must stop, with zero proposed code. A
+second fix breaking the first one's invariant says the mechanism is the
+defect, and a third patch will not change that.
 
 A sibling failure under question 1 is not this test. That is the same
 finding still open — a fix not finished — and it gets another round while
@@ -259,7 +260,19 @@ Verify 1/2 · `a1b2c3d` → `e4f5a6b` · base `0f9e8d7`
 
 ### 🔴 2 · A batch with no items commits a partial ledger
 
-…
+`src/ledger/batch.py:84` · The reported 1-item case passes, but an empty batch still commits a header row with no entries:
+
+```python
+# 🔴 NOW IN PR — src/ledger/batch.py:84 (commit_batch at e4f5a6b)
+if items is None: return                        # ← guards None only, not []
+db.write_header(batch_id)                       # ← runs on empty list []
+# 💥 Probe: commit_batch([]) → header row committed (0 entry rows)
+```
+
+```python
+# 🟢 TARGET SHAPE (sketch) — reject empty or None batches before any write; valid batches commit atomically:
+# ... earlier target invariant unchanged
+```
 
 Next: fix #2, then verify (1 of 2 left).
 ````
@@ -271,8 +284,8 @@ conversation this line is the round's record — the next verify reads it.
 
 **The status table** has one row per finding of the earlier review, in its
 numbering, then one per blocker the fixes introduced. The `finding` cell
-is the severity dot and the title, copied verbatim. The `now` cell is one
-of:
+is the severity marker (`🔴`/`🟡`/`🔵`) and the title, copied verbatim. The
+`now` cell is one of:
 
 - `✅ fixed` — what ran and what it showed, then the sibling input and that
   it held;
@@ -287,11 +300,15 @@ of:
 A blocker the fixes introduced shows `❌ new` and its card.
 
 **The cards** are those still in play: each 🔴 row still open or not shown
-fixed, with its number, its title and its earlier target invariant unchanged,
-and `🔴 NOW IN PR` showing the run at `HEAD` — the reported input, or the
-sibling that broke; and each blocker the fixes introduced. The finding format
-is `SKILL.md`'s. A fixed finding has no card: its row is the proof. No praise
-for the fixes, no summary of what changed.
+fixed, and each `❌ new` blocker the fixes introduced. The finding format is
+`SKILL.md`'s (`🔴 NOW IN PR` showing the run at `HEAD` — the reported input,
+or the sibling that broke — plus the card's target contract unchanged). For an
+open card from an older pre-upgrade review that used `> 🔧 **Fix:**`, keep its
+`Fix:` line verbatim and do not invent a new sketch mid-loop. For a `❌ new`
+blocker card, cite a book only after reading the governing principle's
+`**Sources:**` and `constitution/SOURCES.md` — otherwise omit the citation
+rather than guess from memory. A fixed finding has no card: its row is the
+proof. No praise for the fixes, no summary of what changed.
 
 ## Posting and File mode
 

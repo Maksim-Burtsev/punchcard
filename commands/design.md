@@ -20,7 +20,7 @@ Follow `skills/punchcard-design/SKILL.md` completely — including its read-only
 discipline (no worktrees, no builds, no tests, no subagents), revision-pinned
 acquisition for branches and PR/MR URLs, all five architectural lenses,
 full-chapter constitution reads before judging, the five-point design gate,
-verified `path:line` snippets, canonical book/principle citations, and verdict
+verified `path:line` snippets, canonical book citations, and verdict
 ladder. Render in the conversation (or write to `--output <path>` in File
 mode); this command does not post into a PR/MR.
 
