@@ -141,13 +141,17 @@ judging. The core covers what the routing misses.
 Every finding must be grounded in a principle by number before it survives
 the gate — that grounding is the filter against taste. The number stays in
 your notes, not in the rendered review: readers don't know the constitution
-and a bare "per 5.3" is noise to them. One principle per
-finding — the one that makes the consequence real. A second number is
-allowed only when it names an independent consequence you verified
-separately, never as reinforcement; if you are reaching for a third, this is
-either two findings or one weak one. If a finding passes Consequence and
-Depth but fits no principle, cite `gap`, name the missing principle in one
-clause, and keep the finding — gaps feed the constitution's next revision.
+and a bare "per 5.3" is noise to them. Instead, end each card's one-sentence
+caption with 1–2 canonical authors or books mapped from the governing
+principle's `**Sources:**` numbers via `constitution/SOURCES.md` — e.g.
+`(*Ousterhout · Fowler*)` or `(*Martin, Clean Architecture*)`. Never invent
+or misattribute a book. One principle per finding — the one that makes the
+consequence real. A second number is allowed only when it names an independent
+consequence you verified separately, never as reinforcement; if you are
+reaching for a third, this is either two findings or one weak one. If a
+finding passes Consequence and Depth but fits no principle, cite `gap`, name
+the missing principle in one clause, and keep the finding — gaps feed the
+constitution's next revision.
 
 ## Verify — after the fixes
 
@@ -371,7 +375,7 @@ directory and posting rules, and names each one where it does.
    run once, in a throwaway worktree.
 
 5. **Route and load.** Match the diff against the routing table and read the
-   matched constitution chapters.
+   matched constitution chapters plus `constitution/SOURCES.md`.
 6. **Judge.** Walk the core and the loaded chapters, collect candidate
    findings. Claims about what a test would do are experiments, not
    inferences. Never write "this test still passes if you revert the
@@ -389,7 +393,7 @@ directory and posting rules, and names each one where it does.
    public function with no test, or changes behavior — a new branch, a
    widened effect, a new code path — that no test in the diff exercises,
    that is a finding, always, including on a draft, spike or proof of
-   concept — unless a BLOCKER's `Fix:` line already pins that case:
+   concept — unless a BLOCKER's target invariant already pins that case:
    fixing the blocker means covering that input or invariant, so it is
    reported there. This is the one finding that needs no runtime
    demonstration:
@@ -405,13 +409,14 @@ directory and posting rules, and names each one where it does.
    consequence, with two rules: missing-test findings (8.1) merge into one
    missing-tests card, filed last; and a finding about a config, CI or
    editor file never outranks one about the code. Before the merge, drop
-   every missing case a BLOCKER's `Fix:` line already pins — fixing that
+   every missing case a BLOCKER's target invariant already pins — fixing that
    blocker already requires covering its input or invariant. Nothing
    left: no card.
-8. **Render.** Verdict heading, its one-sentence readout, then the summary
-   table (two or more findings only), then the finding cards with the
-   missing-tests card last, nothing else. For "Ship it.": heading, readout,
-   verified checklist, done. In File mode the render goes to the file.
+8. **Render.** Verdict heading, its one-sentence readout, summary table
+   (2+ rows), then the code-first finding cards with the missing-tests card
+   last, nothing else. For "Ship it.": heading, readout, green check table
+   (and optional short focal snippet), done. In File mode the render goes
+   to the file.
 9. **End, in this order.** Cleanup comes before posting, so a run that
    dies after the post leaks nothing.
    1. The last execution — a finder's or your own experiment — has
@@ -448,8 +453,9 @@ Finding #1 must be fixed before merge; #2 can follow in a later change.
 
 Four statuses, one ladder — pick by the worst finding:
 
-- 🟢 **Ship it.** — nothing passed the gate. Followed not by a sentence of
-  praise but by a checklist of what you verified (see Review layout).
+- 🟢 **Ship it.** — nothing passed the gate. Followed not by praise but by
+  a compact green check table (and optional short focal snippet) of what you
+  verified (see Review layout).
 - 🟡 **Ship with care.** — mergeable as is; the findings are worth closing,
   ideally in this same PR, but none of them blocks.
 - 🟠 **Ship after #1…#N.** — the numbered findings are mandatory before
@@ -464,98 +470,136 @@ Four statuses, one ladder — pick by the worst finding:
 
 ## Review layout
 
-After the verdict heading and its one-sentence readout, when there are two
-or more findings, a summary table answers "how many and how bad" before
-anyone reads a word:
+After the verdict heading and its one-sentence readout, when there are 2+
+rows — either 2+ findings, or 1 finding paired with one verified `🟢 **CLEAN**`
+row — a summary table answers "how many and how bad" before anyone reads a
+word:
 
 ```markdown
-| # |  | What | Where |
-|---|---|------|-------|
-| 1 | 🔴 BLOCKER | Title of finding 1 | `path/file.py:42` |
-| 2 | 🟡 DESIGN | Title of finding 2 | `path/other.py:7` |
+| # | Severity | Issue | Location |
+|---|---|---|---|
+| 1 | 🔴 **BLOCKER** | Title of finding 1 | `path/file.py:42` |
+| 2 | 🟡 **DESIGN** | Title of finding 2 | `path/other.py:7` |
+| 3 | 🟢 **CLEAN** | Directly verified sound part of the diff (optional, no card) | `path/ok.py:18` |
 ```
 
-Severity dots: 🔴 BLOCKER, 🟡 DESIGN, 🔵 QUESTION. One dot per finding,
-nowhere else. Table rows must match the cards exactly — same order, same
-titles, same locations. A single finding skips the table.
+Severity tags: `🔴 **BLOCKER**`, `🟡 **DESIGN**`, `🔵 **QUESTION**`. Every
+defect row matches its card verbatim — same number, same title, same location.
+An optional final `🟢 **CLEAN**` row (with no card) may name one part of the
+diff you directly verified as sound so the author knows what to preserve; omit
+it rather than guess. A single finding with no `🟢 **CLEAN**` row skips the
+table.
 
 The missing-tests card counts as one finding however many cases it lists:
 one number, one row in the table, always the last card (see Finding
 format).
 
-"Ship it." has no table and no cards. Instead, the verdict heading is
-followed by a checklist of what you verified — three to five checked items,
-each one a fact you actually confirmed in the code, never a paraphrase of
-the PR description:
+"Ship it." has no defect cards. Instead, the verdict heading and readout are
+followed by a 3–4 row green check table of verified facts (never a paraphrase
+of the PR description), plus an optional single short `🟢 VERIFIED IN PR`
+snippet (3–7 lines) when one focal path anchors the proof:
 
-```markdown
+````markdown
 ## 🟢 Ship it.
 
-What this change does, verified:
+Nothing failed the gate. Both middlewares forward the new hint cleanly and every touched path has sync and async coverage.
 
-- [x] `send_early_hints()` mirrors the existing `send_push_promise` pattern
-- [x] both buffering middlewares now forward the new message type
-- [x] the change ships with sync and async tests for every touched path
+| # | Check | Assessment | Location |
+|---|---|---|---|
+| 1 | 🟢 **PATTERN** | `send_early_hints()` mirrors the existing `send_push_promise` contract | `src/http/hints.py:44` |
+| 2 | 🟢 **BOUNDARY** | Both buffering middlewares forward the new message type intact | `src/middleware/buffer.py:81` |
+| 3 | 🟢 **TESTS** | Sync and async tests cover every touched branch | `tests/test_hints.py:12` |
+
+```python
+# 🟢 VERIFIED IN PR — src/http/hints.py:44 (matches send_push_promise contract)
+async def send_early_hints(self, headers: Headers) -> None: ...
 ```
+````
 
-Each checked item carries the same burden of proof as a finding. No
-evidence essay after the list.
+Each table row carries the same burden of proof as a finding. No evidence
+essay after it.
 
 ## Finding format
 
-Each finding is a card, separated from its neighbors by `---`. The card's
-spine is code, not prose: real snippets walk the failure path, and prose
-only captions what the code cannot say.
+Code-first format modeled on Martin Fowler's *Refactoring*: one crisp
+sentence of consequence followed immediately by two open code blocks stacked
+back to back — `🔴 NOW IN PR` (real code from `<head>`, plus verified probe
+output when run) and `🟢 TARGET SHAPE (sketch)` (a short structural sketch
+stating the invariant). Zero prose walls, zero hidden `<details>` evidence.
+
+Each finding is a card, separated from its neighbors by `---`:
 
 ````markdown
-### 🟡 1 · Title that states the consequence
+### 🔴 1 · First failing mount aborts cleanup of every remaining mount
 
-`path/to/file.py:1272` · One sentence: who is hurt and how.
-
-The diff adds the cleanup loop in `Client.close` at `httpx/_client.py:1272`:
+One mount raising on `close()` skips the rest of `self._mounts` and leaks open connection pools (*Ousterhout · Fowler*):
 
 ```python
+# 🔴 NOW IN PR — httpx/_client.py:1272 (Client.close)
 finally:
     for transport in self._mounts.values():
         if transport is not None:
-            transport.close()   # ← mounts[0] raises → the loop dies here
+            transport.close()                   # ← mount[0] raises → loop dies here
+# 💥 Probe: 2 mounts, mount[0].close() raises OSError → mount[1].close() called 0 times
 ```
 
-One or two more real snippets, each introduced the same way, following the
-failure to where the damage lands.
-
-> 🔧 **Fix:** the invariant that must hold, and what must keep working.
+```python
+# 🟢 TARGET SHAPE (sketch) — close every mount before re-raising; healthy close unchanged:
+errors: list[Exception] = []
+for transport in self._mounts.values():
+    if transport is not None:
+        try: transport.close()                  # 🟢 every mount gets closed
+        except Exception as exc: errors.append(exc)
+if errors: raise errors[0]                      # 🟢 first failure still propagates
+```
 ````
 
-**Evidence is real code, in execution order.** Two or three snippets copied
-from the files walk the reader down the failure path — the line the diff
-adds, the code that consumes it, the place the damage lands — each
-introduced by its attribution sentence. Mark the load-bearing lines with a
-short `←` note in a trailing comment, using the snippet's own comment
-syntax — `# ←` in Python, `// ←` in Go or TypeScript, `-- ←` in SQL — so
-the snippet stays valid highlighted code in any language the review runs
-against. Never invent notation: no
-pseudo-traces, no variable-value timelines, no box diagrams. If a fence
-holds something that is neither code copied from a file nor the output of
-actually running it, delete the fence.
+**`🔴 NOW IN PR` is real code from `<head>` (3–10 lines).** Open with a
+comment in the snippet's own comment syntax (`#`, `//`, `--`) naming the
+exact `path:line` and enclosing function/method. Copy verbatim lines from
+`<head>` — never from memory, and mark any omitted gap with an explicit
+`...` comment. Mark load-bearing lines with short `←` trailing comments. Keep
+lines under ~90 characters so blocks don't scroll horizontally in PR/MR views.
+When there is no summary table (single-finding review), prefix the
+one-sentence caption with `` `path:line` · ``.
 
-**When the break is observable as input → output, show it that way.** A
-short REPL-style block (` ```pycon `, or the ecosystem's equivalent) runs
-the same input through both versions, labeled `# main` and `# this PR`.
-Outputs in that block must come from actually executing the code — if you
-could not run it, state the divergence in prose instead of fabricating a
-session. This block replaces paragraphs of description; use it whenever the
-finding has a demonstrable input.
+**When a break is demonstrated by execution, put the observed output right in
+the code spine.** Append 1–3 `# 💥 Probe:` (or `// 💥 Probe:`) lines at the
+bottom of `🔴 NOW IN PR` showing the exact `main` vs `this PR` output. If a
+demonstration needs a multi-line REPL transcript (` ```pycon ` or
+` ```console `), place that compact block directly between `🔴 NOW IN PR` and
+`🟢 TARGET SHAPE (sketch)` — every name in it defined inside the block or
+named in the caption above. Outputs must come from actually executing the
+code; never fabricate a probe or session. If not executed, omit `# 💥` and
+state the static trace honestly.
 
-**For duplication findings**, the evidence is both copies as real snippets,
-back to back, each introduced with its `path:line` — the reader sees the
-repetition instead of being told about it.
+**For duplication findings**, show both copies back to back inside
+`🔴 NOW IN PR` with their exact `path:line` comments so the reader sees the
+repetition directly.
 
-**Missing tests are one compact card, the last.** Every surviving
-missing-test case goes into one table, not a prose card per case: one
-short sentence naming the touched file(s), the table, the Fix line. No
-snippets — the named missing case is the evidence — and no line number:
-its location, in the summary table too, is the touched file.
+**`🟢 TARGET SHAPE (sketch)` is a structural sketch (2–8 lines), never a
+copy-paste patch.** Always label its opening comment `(sketch)` and state the
+verifiable **invariant** — what must hold AND what existing behavior must keep
+working — then illustrate the clean boundary, guard, or ownership with `🟢`
+inline notes. Hard honesty rules:
+- **Never claim it compiles or passed tests** unless you actually executed it
+  in a throwaway worktree. The `(sketch)` label makes clear that the skill
+  reviews and the author implements.
+- **Never invent non-existent repo helpers or APIs as if they already exist.**
+  Any existing repo helper/field cited in the sketch must be one you read;
+  any proposed field, helper, or hook must be marked as proposed in its
+  comment.
+- **The invariant in the opening comment and `🟢` notes is the verify
+  contract:** `VERIFY.md` verifies that this invariant holds at the new
+  `HEAD`, not that the author copied the sketch's exact syntax.
+- **For `QUESTION` findings** where the direction is genuinely undecided,
+  omit `🟢 TARGET SHAPE (sketch)` and close with one line:
+  `> 🔵 **Question:** <the concrete decision needed>`.
+
+**Missing tests are one compact card, always last.** Every surviving
+missing-test case goes into one table — one short sentence naming the touched
+file(s), the table, and a single `🟢 **Target:**` line. No code fences and no
+line number (location is the touched file):
 
 ````markdown
 ### 🟡 4 · The new mount cleanup has no test
@@ -567,55 +611,29 @@ its location, in the summary table too, is the touched file.
 | a mount's `close()` raises | two mounts, the first raising `OSError` | the second is still closed, the error re-raised |
 | a mount set to `None` | `mounts={"all://": None}` | `close()` returns without error |
 
-> 🔧 **Fix:** each row has a test that goes red with the change reverted; the existing close tests keep passing.
+🟢 **Target:** each row has a test that goes red with the change reverted; the existing close tests keep passing.
 ````
 
 Each row is one case: what goes untested, the input that reaches it, and
 the assertion the missing test should make — read from the code and the
-change's intent, never guessed. A case a BLOCKER's `Fix:` line already
-pins is not repeated here. No row, and no sentence around the table,
-says an existing test "still passes" or the suite "stays green" without
-the revert-and-run from Judge; without it, list the uncovered case and
-nothing more.
+change's intent, never guessed. A case a BLOCKER's target invariant already
+pins is not repeated here. No row, and no sentence around the table, says an
+existing test "still passes" or the suite "stays green" without the
+revert-and-run from Judge; without it, list the uncovered case and nothing
+more.
 
-**Prose budget: five sentences per card is the default.** One fact per
-sentence; the sentence that states where the damage lands comes first, right
-under the title. Exceed the budget only when each extra sentence carries a
-separate verified fact that no snippet can show. A card that needs more
-than about eight sentences is usually two findings, or a "Wrong shape."
-conversation — split it or escalate it. There is no `Why:` label anymore:
-the whole card is the why.
+**Prose budget: one sentence per defect card.** The caption directly under
+the title states who breaks and how, ending with the italicized book/author
+citation from `constitution/SOURCES.md` (`(*Author · Author*):` or
+`(*Author, Book*):`). Exceed one sentence only when a verified consequence
+genuinely cannot be shown in code; never exceed three sentences. A card that
+needs paragraphs is either two findings or a "Wrong shape." conversation —
+split or escalate it.
 
-**The Fix is a blockquote, so it can be found without reading:**
-`> 🔧 **Fix:** …` — one line, always the last element of the card. It
-states the invariant that must hold and the existing behavior that must
-keep working: "the store refuses the second concurrent writer; a lone
-writer's update still succeeds" is a Fix. **Hard rule: a Fix names a
-mechanism — a call, a signature, a replacement — only when you executed
-that mechanism over the real code in a throwaway worktree and the cases
-the current code already handles still passed.** Without that run, "call
-`update(... WHERE version = ?)`" is a patch nobody tested, and one that
-breaks a working case or deletes the one test pinning a branch costs
-more trust than the finding earned: state the invariant and leave the
-mechanism to the author — that is what the author is for. Never a code
-patch, run or not: the skill reviews, the author fixes.
-
-**Every code fragment is introduced by the sentence before it.** That
-sentence names whose code it is and where it lives — "the body of
-`maybe_censor` at `celery/app/utils.py:329`:" — before the fence renders it.
-A fragment the prose never introduced is forbidden. All fences sit flush
-left, never indented inside a list. Self-check before rendering: delete
-every code fence and read what remains — it must still be coherent prose
-with no holes.
-
-**Every sentence in a finding carries the same burden as its headline.**
-Your central claim is usually checked; the reinforcing ones are where you
-get caught. Before rendering, take each supporting sentence — "this would
-also have shown…", "these are always lists", "it opens four pools", "X
-carries that docstring" — and either verify it in the code or delete it. A
-finding of one verified sentence beats one of five where the fourth is
-wrong: the wrong one teaches the reader to distrust the rest, including the
-part that mattered. Numbers are exact or absent.
+**Every claim carries the same burden as the headline.** Before rendering,
+check every comment and supporting phrase — "these are always lists", "only
+one caller", "X carries that docstring" — and either verify it in the code or
+delete it. Numbers are exact or absent.
 
 Severities:
 
@@ -641,51 +659,47 @@ ignore the review. New consequences of that decision, not yet named in the
 answer, are still fair findings.
 
 `path:line` references must be real and exact — they are how the reader jumps
-to the code. The line under the title is the first line of the snippet below
-it. Copy snippets from the file, never from memory, and re-check the number
-after writing the paragraph: a citation off by three lines is a citation the
-reader stops trusting. Never splice non-adjacent lines without an ellipsis.
+to the code. The `path:line` in the table and in the `🔴 NOW IN PR` header
+must point at the first load-bearing line of that snippet. Copy snippets from
+the file, never from memory, and re-check the line number after editing.
 
 ## Output rules
 
 - Verdict, readout, table, cards, done. No praise padding, no summary of
   what the diff does, no "overall the code is well structured", no closing
-  essays. The one exception is File mode's probes line.
-- "Ship it." is the heading, the readout, and the verified checklist. If you
-  are about to attach a paragraph proving the change is fine, delete the
-  paragraph — the checklist is the proof.
-- Constitution numbers never appear in the rendered review.
+  essays, no clearance essays on non-green reviews. The one exception is File
+  mode's probes line.
+- "Ship it." is the heading, readout, green check table, and optional focal
+  snippet — no prose paragraphs after the table.
+- Constitution numbers never appear in the rendered review; use short
+  italicized citations from `constitution/SOURCES.md`.
+- Zero raw HTML tags (`<details>`, `<sub>`) in terminal or File mode.
 - Reply in the language of the conversation, but keep verdict lines
   ("Ship it." / "Ship with care." / "Ship after…" / "Wrong shape…") in
-  English — they are the
-  signature. Whatever the language, write whole sentences: telegraphic
-  fragments read as a bot, not a reviewer.
-- You review; you don't rewrite. The fix is one line: the invariant, not
-  the edit. Implement it only if asked afterwards — acting on a finished
-  review is the author's work, not the reviewer's, and the review itself
-  never contains patches.
+  English — they are the signature. Whatever the language, write whole
+  sentences: telegraphic fragments read as a bot, not a reviewer.
+- You review; you don't rewrite. `🟢 TARGET SHAPE (sketch)` illustrates the
+  clean shape and states the invariant — it is never a drop-in patch, and you
+  implement changes only if asked afterwards.
 - Skip generated files, vendored dependencies, and lockfiles; say so in one
   line if they dominate the diff.
 
 ### Before you render, check these five
 
-1. Every title in the summary table is copied from its card verbatim — not
-   reworded, not shortened. A reader who scans the table and then finds
-   different words on the card stops trusting both.
-2. Every name in a REPL block is either defined inside the block or
-   introduced by the sentence above it. A block that opens with `c.get(...)`
-   without saying what `c` is proves nothing to the reader who needed it
-   most.
-3. Delete every fence and read what remains: still coherent prose, no holes.
-   Nothing in a fence that is not code from a file or output you produced by
-   running it.
-4. Re-open each `path:line` you cited and confirm it still points at the
-   first line of its snippet, after all the editing. Re-open it in
-   `head`, which is why this check runs before cleanup.
-5. Read every `> 🔧 **Fix:**` line. If it names a call, a signature or a
-   code change you did not execute over the real code, strip the
-   mechanism out and rewrite the line as the invariant plus what must
-   keep working.
+1. **Exact table-to-card match:** Every defect row in the summary table
+   copies its card's number, title, and `path:line` verbatim. Any optional
+   `🟢 **CLEAN**` row names a path you directly verified.
+2. **Real probes & clean citations:** Every `# 💥 Probe:` or REPL output came
+   from actual execution (every symbol defined or introduced above it); every
+   book citation matches `constitution/SOURCES.md` with zero raw numbers.
+3. **Code spine integrity:** Every `🔴 NOW IN PR` snippet is verbatim from
+   `head` (explicit `...` for any gap), fits within ~90-character lines, and
+   uses zero raw HTML tags in terminal or File mode.
+4. **Verified `path:line`:** Re-open each cited `path:line` in `head` (before
+   cleanup) and confirm it still points at the snippet's opening line.
+5. **Honest `(sketch)` & clear invariant:** Every `🟢 TARGET SHAPE` is
+   labeled `(sketch)`, invents no existing repo APIs, and states both the
+   invariant that must hold and the existing behavior that must keep working.
 
 ## File mode
 
@@ -749,47 +763,24 @@ this file. When the `sha` is the head, nothing moved: one line, nothing
 posted. `full` after the target always runs the full review, and so does an
 earlier review without the marker; the full review writes `0/2`.
 
-**Collapsed evidence in posted cards (GitHub and GitLab).** The terminal
-render does not change. In the posted body only, fold each card's evidence
-(attribution sentences, fenced snippets, main-vs-PR block) inside a collapsed
-`<details>` block so the PR/MR timeline reads like the summary while the
-proof stays one click away:
-
-````markdown
-### 🔴 1 · Title that states the consequence
-
-[`path/file.py:42`](https://github.com/{o}/{r}/blob/{sha}/path/file.py#L42) · One sentence: who is hurt and how.
-
-<details><summary>Evidence</summary>
-
-The diff adds the loop at `path/file.py:42`:
-
-```python
-...
-```
-
-</details>
-
-> 🔧 **Fix:** one line of direction.
-````
-
-Keep the blank line after `<details><summary>Evidence</summary>` and before
-`</details>` — both GitHub and GitLab require it to render fenced code blocks
-inside `<details>`. Nothing is cut from the evidence; it is the exact same
-text, folded. What stays visible without expanding: verdict heading, readout,
-summary table, and for each card its title, linked `path:line`, damage
-sentence, and `Fix:` blockquote.
+**Unfolded code spine in posted cards (GitHub and GitLab).** Both
+`🔴 NOW IN PR` and `🟢 TARGET SHAPE (sketch)` stay unfolded in the posted
+body so a reviewer sees the real code and target shape without clicking.
+Never wrap the primary code blocks in `<details>`. Only optional secondary
+overflow — such as a list of 5+ extra call sites or a verbose multi-line
+probe log — may go inside `<details><summary>More sites</summary>` on
+GitHub/GitLab (keep blank lines around fenced blocks inside `<details>`),
+and never in terminal or File mode.
 
 **GitHub — one review, one body.** Post a single PR review with
 `event: COMMENT` — never `APPROVE` or `REQUEST_CHANGES`; the verdict
 stays a heading in the body, merge gating is the humans' call. The body
-is the standard render with each card folded as above: verdict heading,
-readout, summary table, every card. Link each card's visible `path:line`
-location to a blob permalink at the reviewed head sha
-(`[`{path}:{n}`](https://github.com/{o}/{r}/blob/{sha}/{path}#L{n})`) —
-keep the fenced snippets inside `<details>` so the proof does not depend on
-bare-URL permalink expansion. One command:
-`gh pr review {n} --comment --body-file review.md`.
+is the standard code-first render: verdict heading, readout, summary table,
+every card unfolded. Link each `path:line` in the summary table's `Location`
+column (and in the single-finding caption when no table is rendered) to a
+blob permalink at the reviewed head sha:
+`[`{path}:{n}`](https://github.com/{o}/{r}/blob/{sha}/{path}#L{n})`. One
+command: `gh pr review {n} --comment --body-file review.md`.
 
 No inline comments. Punchcard findings are design-level cards with
 evidence spanning files, not line-level remarks; scattering them across
@@ -804,7 +795,7 @@ full shas step 3 pinned: it is where `VERIFY.md` keeps its round across
 sessions, and it never goes first, because the lookup below matches a body
 that starts with `<!-- punchcard -->`. Put the credit line under the two,
 above the verdict heading:
-`<sub>Design review by [Punchcard](https://github.com/Maksim-Burtsev/punchcard)</sub>`.
+`<sub>Code review by [Punchcard](https://github.com/Maksim-Burtsev/punchcard)</sub>`.
 A reader who likes the review finds where it came from. Before posting, look for your own
 previous review on this PR
 (`gh api repos/{o}/{r}/pulls/{n}/reviews --jq '.[] | select(.body |
@@ -815,12 +806,13 @@ None: post a new one. A PR gets one Punchcard entry in its timeline for
 its whole life, not one per run; a review that reposts itself on every
 push is the noise everyone mutes.
 
-**GitLab — one MR note.** Post the folded render as a single note:
+**GitLab — one MR note.** Post the unfolded render as a single note:
 `glab mr note {iid} -m "$(cat review.md)"`, with the same
-`<!-- punchcard -->` marker, credit line, `<details>` evidence fold, and
-update-in-place rule (`glab api -X PUT projects/:id/merge_requests/{iid}/notes/{note_id}`).
-Link each card's visible `path:line` location to `/-/blob/{sha}/{path}#L{n}`.
-No inline discussions, for the same reason as on GitHub.
+`<!-- punchcard -->` marker, credit line, and update-in-place rule
+(`glab api -X PUT projects/:id/merge_requests/{iid}/notes/{note_id}`).
+Link each `path:line` in the summary table (or single-finding caption) to
+`/-/blob/{sha}/{path}#L{n}`. No inline discussions, for the same reason as
+on GitHub.
 
 **When posting fails, the review still gets delivered.** The attempt is
 the access check: a 403 (no permission — including a fork PR's read-only

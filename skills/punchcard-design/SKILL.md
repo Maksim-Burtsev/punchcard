@@ -146,10 +146,12 @@ scatter as boundary evidence (`4.4`, `9.1`, `9.2`).
 Before judging, pick the **1 to 3 constitution chapters** in
 `../punchcard/constitution/` (anchored to this `SKILL.md` file's directory)
 governing your strongest candidates and **read each file completely** — both
-`**Finding:**` and `**Unless:**` clauses. Never skim headings only. If the
-sibling `../punchcard/constitution/` directory is missing (incomplete manual
-install), stop and tell the user in one line that `skills/punchcard/` must be
-installed beside `skills/punchcard-design/`.
+`**Finding:**` and `**Unless:**` clauses — along with
+`../punchcard/constitution/SOURCES.md` to map `**Sources:**` numbers to exact
+authors and book titles. Never skim headings only. If the sibling
+`../punchcard/constitution/` directory is missing (incomplete manual install),
+stop and tell the user in one line that `skills/punchcard/` must be installed
+beside `skills/punchcard-design/`.
 
 | Candidate touches | Read full chapter |
 |---|---|
@@ -210,11 +212,11 @@ never invent findings on a clean change.
 lines ("I've run all five lenses…", "Writing up the review…") before it. Follow
 with one short sentence telling the author (or pipeline) what to do next:
 
-- `## 🟢 Right shape.` — nothing passed the gate. Follow with 3–4 single-line
-  checked bullets stating **structural facts only** (layer fit, single home,
-  house patterns, single-hat diff). **Never assert runtime behavioral
-  equivalence or performance bounds** ("matches the parser", "bounded cost") in
-  this checklist — you did not execute the code. No table, no cards.
+- `## 🟢 Right shape.` — nothing passed the gate. Follow with one readout
+  sentence, a 3–4 row green check table stating **structural facts only**
+  (layer fit, single home, house patterns, single-hat diff), and optionally one
+  short `🟢 VERIFIED IN PR` snippet (3–7 lines). **Never assert runtime
+  equivalence or performance bounds** — you did not execute the code.
 - `## 🟡 Right shape, notes #1…#N.` — sound overall; non-blocking design debt or
   locally reversible internal cleanup (e.g., an internal helper inside one
   package/crate that already improves duplication). Does not trigger an
@@ -229,133 +231,118 @@ with one short sentence telling the author (or pipeline) what to do next:
   fragile central mechanism unjustified by real measurements. **In an
   autonomous pipeline, halt immediately and hand to a human.**
 
-Card severity dots: `🔴 WRONG SHAPE` (triggers `🔴`), `🟠 RESHAPE` (triggers
-`🟠`), `🟡 DESIGN NOTE` (triggers `🟡`).
+Card severity tags: `🔴 **WRONG SHAPE**` (triggers `🔴`), `🟠 **RESHAPE**`
+(triggers `🟠`), `🟡 **NOTE**` (triggers `🟡`).
 
 ## Review layout & card format
 
-Match Punchcard's clean GitHub PR card layout so a reviewer scans the whole
-verdict in five seconds and opens evidence only where needed.
+Code-first format modeled on Martin Fowler's *Refactoring*: one sentence of
+structural impact followed by two open code blocks (`🔴 NOW IN PR` →
+`🟢 TARGET SHAPE (sketch)`). Zero prose essays, zero `<details>` wrappers, zero
+raw HTML tags.
 
-With 2+ surviving cards, put a summary table directly under the readout:
+With 2+ rows (2+ findings, or 1 finding + 1 verified `🟢 **CLEAN**` row), put a
+summary table under the readout (1 finding alone skips it):
 
 ```markdown
-| # |  | What | Where |
-|---|---|------|-------|
-| 1 | 🔴 WRONG SHAPE | Short title stating the structural problem | `path/file.ts:201` |
-| 2 | 🟠 RESHAPE | Short title stating the concrete structural fix | `path/other.go:42` |
+| # | Severity | Issue | Location |
+|---|---|---|---|
+| 1 | 🔴 **WRONG SHAPE** | Short title stating the structural problem | `src/core/format.py:42` |
+| 2 | 🟠 **RESHAPE** | Short title stating the concrete structural fix | `src/core/parser.py:88` |
+| 3 | 🟢 **CLEAN** | Directly verified sound part of the diff (optional, no card) | `src/plugin/render.py:19` |
 ```
 
-Table titles and locations must match cards verbatim. Single card: skip table.
+Defect rows (`🔴`/`🟠`/`🟡`) match their cards verbatim (number, title,
+`path:line`). An optional final `🟢 **CLEAN**` row (no card) names one directly
+verified sound path so the author keeps it; omit it rather than guess.
 
-Separate cards with `---`. Every card keeps **only four compact elements
-outside `<details>`** and folds all code snippets and supporting detail inside
-`<details><summary>Evidence</summary>`:
+On `## 🟢 Right shape.`, use a compact check table + optional focal snippet:
+
+````markdown
+## 🟢 Right shape.
+
+No structural issues found. Both call sites share one private helper and downstream builders keep fail-closed authority.
+
+| # | Check | Assessment | Location |
+|---|---|---|---|
+| 1 | 🟢 **LAYER** | Fix sits at the fault — loader stops dropping unreadable entries | `pkg/loader/file.go:42` |
+| 2 | 🟢 **POLICY** | Downstream builder keeps single fail-closed authority | `pkg/builder/store.go:118` |
+| 3 | 🟢 **SCOPE** | Both loops fold into `readEntry`; sibling paths untouched | `pkg/loader/file.go:96` |
+
+```go
+// 🟢 VERIFIED IN PR — pkg/loader/file.go:96 (single helper, fail-closed passthrough)
+func readEntry(ctx context.Context, src Entry) Entry { ... }
+```
+````
+
+Separate cards with `---`. Each card has **three open elements**:
 
 ````markdown
 ### 🔴 1 · Short title stating the structural problem
 
-`path/to/file.ts:201` · One crisp sentence stating who pays and what breaks structurally.
+One crisp sentence stating who pays and what breaks structurally (*Martin, Clean Architecture*):
 
-*Principle:* **Fix the fault, not the symptom** — Steve McConnell (*Code Complete*), Mark Seemann (*Code That Fits in Your Head*).
-
-<details>
-<summary>Evidence</summary>
-
-One short attribution sentence naming `path:line` before each snippet (keep snippets tight — max ~10–12 load-bearing lines with short `←` notes):
-
-```ts
-// exact code copied from <head> with short `←` comment on load-bearing lines
+```python
+# 🔴 NOW IN PR — src/core/format.py:42 (Formatter.render)
+from app.plugins.extra import PRIVATE_TAG        # ← core layer imports volatile plugin
+tagged = getattr(item, PRIVATE_TAG, None)        # ← hidden side channel across boundary
 ```
 
-If citing a second copy or existing repo mechanism, introduce and show that short verified snippet (`path:line`) too. Keep the prose inside Evidence to 2–4 plain sentences.
-
-</details>
-
-> 🧭 **Alternative:** Strictly 1–2 short sentences: what to delete, reuse (`path:line`), or relocate — plus what must keep working.
+```python
+# 🟢 TARGET SHAPE (sketch) — neutral hook on item; core never imports the plugin:
+render_hook = getattr(item, "__render_hook__", None)
+lines = render_hook(out) if render_hook else item.plain_lines()   # 🟢 dependency inward
+```
 ````
 
 Card rules:
-- **Literature citation:** Every card carries the `*Principle:*` line naming
-  the engineering concept and 1–2 classic books from the **Source Lookup
-  Table** below matching the chapter principle's `**Sources:**` numbers. Never
-  print raw constitution numbers (`per 1.6`, `3.2`), and never invent or
-  misattribute a book or author.
-- **Zero prose walls & no clearance essays:** Keep the surface scannable —
-  1 sentence under the title, 1–2 sentences in `Alternative`, and fold code +
-  2–4 sentences of proof inside `<details><summary>Evidence</summary>`. On
-  `🟡`, `🟠`, or `🔴` reviews: verdict, readout, optional table, cards —
-  **done**. Never add "Checked architectural facts", "What fits", or "Cleared"
-  sections on non-green reviews. No filler, no praise padding, no diff summary.
-- **Verify every sentence (zero universal or contract guesses):** Re-open every
-  cited `path:line` before rendering. Delete any supporting claim you did not
-  directly verify in a file you read:
-  - **Read doc comments on touched traits, interfaces, and methods** at `<base>`
-    and `<head>` before judging which layer owns cleanup, buffering, or error
-    recovery — never endorse a layer's behavior that contradicts its own
-    documented contract.
+- **Open code spine (`<= ~90` chars/line):** Keep both code blocks unfolded
+  with the language's own comment syntax (`#`, `//`, `--`) so syntax
+  highlighting works cleanly in terminals, files, and PR/MRs.
+- **`🔴 NOW IN PR` (3–10 verbatim `<head>` lines):** Open with exact `path:line`
+  and function/method; mark load-bearing lines with `←`, gaps with `...`, and
+  duplication with both copies back to back. Without a summary table, prefix
+  the caption with `` `path:line` · ``.
+- **`🟢 TARGET SHAPE (sketch)` (2–8 lines, never a patch):** Always label
+  `(sketch)`, state the structural invariant and what keeps working, and use
+  `🟢` notes. Any existing repo symbol cited must be read at `<head>`; mark
+  proposed fields/hooks clearly. Never claim compilation or unexecuted runtime
+  or concurrency guarantees.
+- **Canonical citation:** End the caption with 1–2 authors/books from
+  `../punchcard/constitution/SOURCES.md` matching the chapter's `**Sources:**`
+  — e.g. `(*Ousterhout · Fowler*)`. Zero raw constitution numbers; never invent
+  or misattribute a book.
+- **Zero prose walls or clearance essays:** One sentence above the code pair;
+  no "Checked facts" or "Cleared" sections on `🟡`/`🟠`/`🔴` reviews; no praise
+  padding or diff summary.
+- **Verify every claim:** Re-open every cited `path:line` before rendering and
+  delete unverified claims:
+  - Read doc comments on touched traits/interfaces/methods at `<base>` and
+    `<head>` before judging ownership or recovery contracts.
   - Never write a universal negative ("no consumer reads X", "only one site")
-    unless you grepped the whole repo for the symbol and checked every hit.
-  - Never assert "this is the right layer/place" or defend unflagged parts of
-    the diff in a `🟡`/`🟠`/`🔴` readout.
-  - Verify compiler, arithmetic, and language rules before citing them (e.g.,
-    exhaustive `match`/`switch`, exact bit widths).
-  - Never assert runtime/concurrency guarantees in an `Alternative` or
-    `🟢`-checklist; state structural facts and invariants only.
-
-## Source Lookup Table (cite only from this table)
-
-| # | Author — Title |
-|---|---|
-| 01 | John Ousterhout — *A Philosophy of Software Design* |
-| 02 | Steve McConnell — *Code Complete* |
-| 03 | Dave Thomas & Andy Hunt — *The Pragmatic Programmer* |
-| 04 | Brian Kernighan & Rob Pike — *The Practice of Programming* |
-| 05 | Martin Fowler — *Refactoring* |
-| 06 | Michael Feathers — *Working Effectively with Legacy Code* |
-| 07 | David Farley — *Modern Software Engineering* |
-| 08 | Titus Winters, Tom Manshreck & Hyrum Wright — *Software Engineering at Google* |
-| 09 | Mark Seemann — *Code That Fits in Your Head* |
-| 10 | Felienne Hermans — *The Programmer's Brain* |
-| 11 | Robert C. Martin — *Clean Code* |
-| 12 | Gamma, Helm, Johnson & Vlissides — *Design Patterns* |
-| 13 | Kent Beck — *Implementation Patterns* |
-| 14 | Rebecca Wirfs-Brock & Alan McKean — *Object Design* |
-| 15 | Eric Evans — *Domain-Driven Design* |
-| 16 | Martin Fowler — *Patterns of Enterprise Application Architecture* |
-| 17 | Robert C. Martin — *Clean Architecture* |
-| 18 | George Fairbanks — *Just Enough Software Architecture* |
-| 19 | Mark Richards & Neal Ford — *Fundamentals of Software Architecture* |
-| 20 | Neal Ford, Mark Richards, Pramod Sadalage & Zhamak Dehghani — *Software Architecture: The Hard Parts* |
-| 21 | Neal Ford, Rebecca Parsons, Patrick Kua & Pramod Sadalage — *Building Evolutionary Architectures* |
-| 22 | Adam Tornhill — *Software Design X-Rays* |
-| 23 | Diomidis Spinellis — *Code Reading* |
-| 24 | Kent Beck — *Test-Driven Development: By Example* |
-| 25 | Steve Freeman & Nat Pryce — *Growing Object-Oriented Software, Guided by Tests* |
-| 26 | Vladimir Khorikov — *Unit Testing* |
-| 27 | Martin Kleppmann & Chris Riccomini — *Designing Data-Intensive Applications* |
-| 28 | Michael Nygard — *Release It!* |
-| 29 | Heather Adkins et al. — *Building Secure and Reliable Systems* |
-| 30 | Dan Bergh Johnsson, Daniel Deogun & Daniel Sawano — *Secure by Design* |
+    without an exhaustive repo grep checking every hit.
+  - Never defend unflagged diff parts in a `🟡`/`🟠`/`🔴` readout (an optional
+    `🟢 **CLEAN**` table row requires direct verification of that path).
+  - Verify compiler, arithmetic, and language rules before citing them.
 
 ## File mode (`--output <path>`)
 
-- Writing **only** the requested `<path>` is the sole exception to read-only (create parent dirs; no probes dir).
-- Line 1: `<!-- punchcard design sha=<head> base=<base> -->` (uncommitted: `sha=working-tree base=<HEAD-sha>`), followed verbatim by the review from `## `. Marker identifies reviewed commits for pipeline/verify scripts.
+- Writing **only** `<path>` is the sole exception to read-only (create parent dirs; no probes dir).
+- Line 1: `<!-- punchcard design sha=<head> base=<base> -->` (uncommitted: `sha=working-tree base=<HEAD-sha>`), followed verbatim by the review from `## `.
 - Reply only with the written path and verdict line (conversation language; English verdict headings).
-- Cards always fold `<details><summary>Evidence</summary>` so both File mode `.md` and copy-pasted PR reviews stay scannable on GitHub/GitLab.
 
 ## Before you render, check these five
 
-1. **Zero invented facts:** Every `path:line`, snippet, and repo/dep claim was
-   read at `<head>`.
-2. **Books match the table:** Every `*Principle:*` matches the Source Lookup
-   Table and chapter `**Sources:**` — zero raw constitution numbers in output.
+1. **Zero invented facts or symbols:** Every `path:line`, `🔴 NOW IN PR` line,
+   and existing symbol was read at `<head>`; every `🟢 TARGET SHAPE` is labeled
+   `(sketch)` with structural invariants only.
+2. **Books match `SOURCES.md`:** Every italicized citation matches
+   `../punchcard/constitution/SOURCES.md` and chapter `**Sources:**` — zero raw
+   constitution numbers.
 3. **Strictly structural:** No bug cards, missing-test cards, style nits, or
-   unverified runtime bug guesses; never emit an `Out of lens` bug footer.
-4. **No unverified universal claims:** Every "no consumer reads X" or "only one
-   site does Y" claim is backed by an exhaustive repo grep; compiler rules
-   (exhaustive matches) and concurrency claims were checked or removed.
-5. **Steelman beaten & table matches cards verbatim:** Every card beats the
-   author's defense and `Unless` clauses; summary table order, titles, and
-   `path:line` match cards verbatim.
+   unverified runtime guesses; never emit an `Out of lens` bug footer.
+4. **No unverified universal claims:** Universal negatives are backed by a
+   repo-wide grep; compiler rules and documented contracts were verified.
+5. **Steelman beaten & clean layout:** Every card beats the author's defense
+   and `Unless` clauses; zero `<details>` or raw HTML; lines stay ~90 chars;
+   table defect rows match cards verbatim.
