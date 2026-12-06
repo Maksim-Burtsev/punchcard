@@ -658,9 +658,9 @@ more.
 **Prose budget: strictly one sentence (~30 words max, excluding the citation)
 per defect card.** The caption directly under the title states who breaks and
 how, ending with the `(*Author, Book*)` citation from `constitution/SOURCES.md`
-on BLOCKER and DESIGN cards (for multi-author books, use `First Author et al.,
-Book`; no citation on QUESTION, gap, or missing-tests cards). Never stretch
-the caption into a paragraph; a finding that needs paragraphs is either two
+on BLOCKER and DESIGN cards (for 3+ authors, use `First Author et al., Book`;
+no citation on QUESTION, gap, or missing-tests cards). Never stretch the
+caption into a paragraph; a finding that needs paragraphs is either two
 findings or a "Wrong shape." conversation — split or escalate it.
 
 **Every factual claim carries the same burden as the headline.** Before

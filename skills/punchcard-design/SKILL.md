@@ -279,7 +279,9 @@ Ready for `/punchcard` — both loaders share one helper and downstream builders
 // 🟢 IN PR — pkg/loader/file.go:96 (single private helper shared by both loops)
 func readEntry(ctx context.Context, src Entry) Entry {
     content, err := src.Read()
-    if err != nil { return src }
+    if err != nil {
+        return src
+    }
     return Entry(content)
 }
 ```
@@ -334,8 +336,8 @@ Card rules:
   stop — no code).
 - **Canonical citation:** End the 1-sentence caption with 1–2 `(*Author, Book*)`
   citations from `../punchcard/constitution/SOURCES.md` matching the governing
-  principle's `**Sources:**` (use `First Author et al., Book` for multi-author
-  books; zero raw constitution numbers; omit if `SOURCES.md` is missing).
+  principle's `**Sources:**` (`First Author et al., Book` for 3+ authors; zero
+  raw constitution numbers; omit if `SOURCES.md` is missing).
 - **Zero prose walls or clearance essays:** Strictly one sentence (~30 words
   max, excl. citation) above the code pair; no "Checked facts" or "Cleared"
   sections on `🟡`/`🟠`/`🔴` reviews; no praise or diff summary.
@@ -366,8 +368,8 @@ Card rules:
    patterns (`1.7`), marks proposed symbols, and states structural invariants
    only (comments-only on wrong-shape/upstream cards).
 2. **Books match `SOURCES.md` & `Sources`:** Every `(*Author, Book*)` citation
-   matches `../punchcard/constitution/SOURCES.md` and chapter `**Sources:**` —
-   zero raw constitution numbers.
+   matches `../punchcard/constitution/SOURCES.md` and the principle's
+   `**Sources:**` — zero raw constitution numbers.
 3. **Strictly structural:** No bug cards, missing-test cards, style nits,
    unverified runtime/concurrency guesses, or `Out of lens` bug footers.
 4. **No unverified universal claims:** Universal negatives are backed by repo

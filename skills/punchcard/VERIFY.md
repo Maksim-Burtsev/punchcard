@@ -271,6 +271,7 @@ for item in items: db.write_entry(header, item) # ← 0 iterations; partial ledg
 
 ```pycon
 # e4f5a6b
+>>> db = InMemoryLedger()
 >>> commit_batch(db, "b-1", [])
 >>> (db.header_count("b-1"), db.entry_count("b-1"))
 (1, 0)
