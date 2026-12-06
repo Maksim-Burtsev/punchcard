@@ -19,11 +19,15 @@ them and does not repeat them.
 any a fix introduced since, those already `✅` in round 1 included, because
 a later fix can undo an earlier one — and every other finding the fixes set
 out to close, re-run the proof it stood on, at the new `HEAD`: the repro or
-probe, the input of its `# main` / `# this PR` block, each row of the
-missing-tests card. A finding the review proved by reading — a duplication, a dependency
-edge — is checked by the command that shows it now: the grep that finds one
-copy, the import list. `✅ fixed` is given only on an execution that shows
-the card's `Fix:` line holding, all of it: when the Fix line names a case a
+probe, the input of its `# 💥 Probe:` / `# main`–`# this PR` block, each row
+of the missing-tests card. A finding the review proved by reading — a
+duplication, a dependency edge — is checked by the command that shows it now:
+the grep that finds one copy, the import list. `✅ fixed` is given only on an
+execution that shows the card's target invariant holding, all of it — drawn
+solely from its `🟢 TARGET SHAPE (sketch)` opening comment, the missing-tests
+`🟢 **Target:**` line, or the `Fix:` line on older pre-upgrade reviews —
+checking the invariant itself, never whether the author copied a sketch's
+syntax or illustrative `🟢` notes: when the target invariant names a case a
 test must cover, that test exists at `HEAD` and goes red with the fix
 reverted. Changed lines are not evidence. A diff that touches the cited
 line proves only that someone touched it.
@@ -31,11 +35,11 @@ line proves only that someone touched it.
 Then one sibling input for each blocker that passed (11.5). A fixer reads
 the reviewer's probe, and the cheapest fix is a guard keyed to the exact
 input that was reported — the symptom patched where it surfaced, the fault
-never found. The sibling exercises the same Fix invariant and is not the
+never found. The sibling exercises the same target invariant and is not the
 reported input: the neighboring edge case (an empty list where the review reported
 `None`, the boundary on the other side), the same rule at a sibling call
 site or in the other copy, a second path that reaches the same value. Pick
-it from the Fix line and the code the earlier review read, before you read
+it from the card's target invariant and the code the earlier review read, before you read
 the fix — a sibling chosen after reading the patch tends to be one the
 patch handles. The reported input passes and the sibling breaks the
 invariant: the finding is not fixed, it is
@@ -56,16 +60,16 @@ breaking anything is one clause in the `Not part of this verify:` line.
 
 **3. Is a fix fighting its mechanism?** "Same mechanism" has one test: the
 new blocker from question 2 violates the invariant an earlier finding
-named — the `Fix:` line of a blocker this loop has been fixing, in this
+named — the target invariant of a blocker this loop has been fixing, in this
 round or an earlier one, or the invariant a DESIGN finding of the full
-review named as the root cause. Hold that sentence against the new
+review named as the root cause. Hold that invariant against the new
 blocker's failing run. The run violates it: same mechanism. Then no patch
 is asked for. The verdict is `🔴 Wrong shape. Stop patching <X>.`, where
 `<X>` names the code being patched; the card cites the earlier finding by
-number, and its Fix line names the invariant and asks for a different
-mechanism, never another patch. A second fix breaking the first one's
-invariant says the mechanism is the defect, and a third patch will not
-change that.
+number, and its `🟢 TARGET SHAPE (sketch)` is **comments-only** — stating the
+invariant, the real owner, and what must stop, with zero proposed code. A
+second fix breaking the first one's invariant says the mechanism is the
+defect, and a third patch will not change that.
 
 A sibling failure under question 1 is not this test. That is the same
 finding still open — a fix not finished — and it gets another round while
@@ -256,7 +260,28 @@ Verify 1/2 · `a1b2c3d` → `e4f5a6b` · base `0f9e8d7`
 
 ### 🔴 2 · A batch with no items commits a partial ledger
 
-…
+`src/ledger/batch.py:84` · The reported `None` case now passes, but the sibling `[]` input still commits a header row with no entries (*Martin Kleppmann & Chris Riccomini, Designing Data-Intensive Applications*):
+
+```python
+# 🔴 NOW IN PR — src/ledger/batch.py:84 (commit_batch at e4f5a6b)
+if items is None: return                        # ← guards None only, not []
+header = db.write_header(batch_id)              # ← runs on empty list []
+for item in items: db.write_entry(header, item) # ← 0 iterations; partial ledger left behind
+```
+
+```pycon
+# e4f5a6b
+>>> db = InMemoryLedger()
+>>> commit_batch(db, "b-1", [])
+>>> (db.header_count("b-1"), db.entry_count("b-1"))
+(1, 0)
+```
+
+```python
+# 🟢 TARGET SHAPE (sketch) — reject empty or None batches before any write; non-empty batches commit atomically:
+if not items: return                            # 🟢 must reject both None and [] before write_header
+# ... write header and entries inside one transaction
+```
 
 Next: fix #2, then verify (1 of 2 left).
 ````
@@ -268,8 +293,8 @@ conversation this line is the round's record — the next verify reads it.
 
 **The status table** has one row per finding of the earlier review, in its
 numbering, then one per blocker the fixes introduced. The `finding` cell
-is the severity dot and the title, copied verbatim. The `now` cell is one
-of:
+is the severity marker (`🔴`/`🟡`/`🔵`) and the title, copied verbatim. The
+`now` cell is one of:
 
 - `✅ fixed` — what ran and what it showed, then the sibling input and that
   it held;
@@ -284,10 +309,15 @@ of:
 A blocker the fixes introduced shows `❌ new` and its card.
 
 **The cards** are those still in play: each 🔴 row still open or not shown
-fixed, with its number, its title and its earlier Fix line unchanged, and
-evidence that is the run at `HEAD` — the reported input, or the sibling
-that broke; and each blocker the fixes introduced. The finding format is
-`SKILL.md`'s. A fixed finding has no card: its row is the proof. No praise
+fixed, and each `❌ new` blocker the fixes introduced. The finding format is
+`SKILL.md`'s (`🔴 NOW IN PR` showing the run at `HEAD` — the reported input,
+or the sibling that broke — plus the earlier card's caption citation and
+target contract kept unchanged). For an open card from an older pre-upgrade
+review that used `> 🔧 **Fix:**`, keep its `Fix:` line verbatim and do not
+invent a new sketch mid-loop. For a `❌ new` blocker card, cite a book only
+after reading the governing principle's `**Sources:**` and
+`constitution/SOURCES.md` — otherwise omit the citation rather than guess
+from memory. A fixed finding has no card: its row is the proof. No praise
 for the fixes, no summary of what changed.
 
 ## Posting and File mode
@@ -297,9 +327,8 @@ because that is where the round lives: for `SKILL.md`'s rule that posting
 happens only when it was asked for, a verify whose earlier review came
 from the PR/MR counts as asked. Everything else about it follows
 `SKILL.md`'s "Posting to a PR/MR": the confirmation in an interactive
-session, the update in place, the evidence folded inside
-`<details><summary>Evidence</summary>`, the degradation ladder when posting
-fails. The body opens with `<!-- punchcard -->`, then
+session, the update in place, unfolded code-first cards, the degradation
+ladder when posting fails. The body opens with `<!-- punchcard -->`, then
 `<!-- punchcard verify <k>/2 sha=<head_sha> base=<base_sha> -->` for this
 round, then the credit line, then the render. Posting declined or failed:
 the reply adds one line saying the round was not recorded and the PR still

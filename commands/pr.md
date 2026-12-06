@@ -26,7 +26,7 @@ which starts the verify budget over at 0/2.
 
 Otherwise, perform the full punchcard review of that PR/MR exactly as the
 skill prescribes, then post it following the skill's "Posting to a PR/MR"
-section — including its interactive confirmation, its render mapping,
-and its degradation ladder when posting is not possible. The skill is
-the single source of truth; this command only names the target and the
+section — including its interactive confirmation, its permalink and credit-line
+formatting, and its degradation ladder when posting is not possible. The skill
+is the single source of truth; this command only names the target and the
 intent to post.
