@@ -260,18 +260,26 @@ Verify 1/2 · `a1b2c3d` → `e4f5a6b` · base `0f9e8d7`
 
 ### 🔴 2 · A batch with no items commits a partial ledger
 
-`src/ledger/batch.py:84` · The reported 1-item case passes, but an empty batch still commits a header row with no entries:
+`src/ledger/batch.py:84` · The reported `None` case now passes, but the sibling `[]` input still commits a header row with no entries (*Martin Kleppmann & Chris Riccomini, Designing Data-Intensive Applications*):
 
 ```python
 # 🔴 NOW IN PR — src/ledger/batch.py:84 (commit_batch at e4f5a6b)
 if items is None: return                        # ← guards None only, not []
-db.write_header(batch_id)                       # ← runs on empty list []
-# 💥 Probe: commit_batch([]) → header row committed (0 entry rows)
+header = db.write_header(batch_id)              # ← runs on empty list []
+for item in items: db.write_entry(header, item) # ← 0 iterations; partial ledger left behind
+```
+
+```pycon
+# e4f5a6b
+>>> commit_batch(db, "b-1", [])
+>>> (db.header_count("b-1"), db.entry_count("b-1"))
+(1, 0)
 ```
 
 ```python
-# 🟢 TARGET SHAPE (sketch) — reject empty or None batches before any write; valid batches commit atomically:
-# ... earlier target invariant unchanged
+# 🟢 TARGET SHAPE (sketch) — reject empty or None batches before any write; non-empty batches commit atomically:
+if not items: return                            # 🟢 must reject both None and [] before write_header
+# ... write header and entries inside one transaction
 ```
 
 Next: fix #2, then verify (1 of 2 left).
@@ -302,13 +310,14 @@ A blocker the fixes introduced shows `❌ new` and its card.
 **The cards** are those still in play: each 🔴 row still open or not shown
 fixed, and each `❌ new` blocker the fixes introduced. The finding format is
 `SKILL.md`'s (`🔴 NOW IN PR` showing the run at `HEAD` — the reported input,
-or the sibling that broke — plus the card's target contract unchanged). For an
-open card from an older pre-upgrade review that used `> 🔧 **Fix:**`, keep its
-`Fix:` line verbatim and do not invent a new sketch mid-loop. For a `❌ new`
-blocker card, cite a book only after reading the governing principle's
-`**Sources:**` and `constitution/SOURCES.md` — otherwise omit the citation
-rather than guess from memory. A fixed finding has no card: its row is the
-proof. No praise for the fixes, no summary of what changed.
+or the sibling that broke — plus the earlier card's caption citation and
+target contract kept unchanged). For an open card from an older pre-upgrade
+review that used `> 🔧 **Fix:**`, keep its `Fix:` line verbatim and do not
+invent a new sketch mid-loop. For a `❌ new` blocker card, cite a book only
+after reading the governing principle's `**Sources:**` and
+`constitution/SOURCES.md` — otherwise omit the citation rather than guess
+from memory. A fixed finding has no card: its row is the proof. No praise
+for the fixes, no summary of what changed.
 
 ## Posting and File mode
 

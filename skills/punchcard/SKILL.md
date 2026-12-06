@@ -498,7 +498,8 @@ format).
 "Ship it." has no defect cards. Instead, the verdict heading and strictly
 one-sentence readout are followed by a 3–4 row green check table of verified
 facts (never a paraphrase of the PR description), plus an optional 3–7 line
-`🟢 VERIFIED IN PR` snippet when one focal path anchors the proof:
+verbatim `🟢 VERIFIED IN PR` snippet from `<head>` when one focal path
+anchors the proof:
 
 ````markdown
 ## 🟢 Ship it.
@@ -525,12 +526,12 @@ essay after it.
 
 ## Finding format
 
-Code-first format: one crisp sentence (~30 words max) of consequence followed
-immediately by two open code blocks stacked back to back — `🔴 NOW IN PR`
-(verbatim code from `<head>` or an installed dependency, plus runnable probe
-proof when executed) and `🟢 TARGET SHAPE (sketch)` (a short structural
-sketch whose opening comment states the verify contract). Zero prose walls,
-zero hidden `<details>` evidence.
+Code-first format: one crisp sentence (~30 words max, excluding the citation)
+of consequence followed immediately by two open code blocks stacked back to
+back — `🔴 NOW IN PR` (verbatim code from `<head>` or an installed dependency,
+plus runnable probe proof when executed) and `🟢 TARGET SHAPE (sketch)` (a
+short structural sketch whose opening comment states the verify contract).
+Zero prose walls, zero hidden `<details>` evidence.
 
 Each finding is a card, separated from its neighbors by `---`:
 
@@ -548,10 +549,13 @@ finally:
 ```
 
 ```pycon
-# main vs this PR — two mounts where m0.close() raises OSError:
+# this PR
+>>> from unittest.mock import Mock
+>>> m0, m1 = Mock(**{"close.side_effect": OSError("boom")}), Mock()
 >>> c = httpx.Client(mounts={"http://a": m0, "http://b": m1})
->>> c.close()                                   # raises OSError
->>> m1.closed                                   # main: True | this PR: False
+>>> try: c.close()
+... except OSError: pass
+>>> m1.close.called
 False
 ```
 
@@ -559,8 +563,8 @@ False
 # 🟢 TARGET SHAPE (sketch) — close every non-None mount before re-raising; healthy close unchanged:
 for transport in self._mounts.values():
     if transport is not None:
-        # ... collect errors so every mount closes before re-raising
-        # 🟢 must keep None-mount no-op and propagate failure to caller
+        # ... collect errors so every non-None mount closes before re-raising
+        # 🟢 must keep healthy close and None-mount no-op intact
 ```
 ````
 
@@ -605,13 +609,15 @@ the shape.** Always label its opening comment `(sketch)`.
 - **Show only the boundary, signature, ownership, or guard (2–6 lines):**
   elide inner logic with `# ...` / `// ...` and never write a full method
   body. When a guard changes a condition, default, or coercion, run those
-  edge cases in an `exp-` worktree when you can; otherwise name them in the
+  edge cases in an `exp-` worktree when you can, and always name them in the
   opening comment's "what keeps working" half so the author and `VERIFY.md`
   test them. Check any proposed shape against existing house patterns (1.7).
-- **`🟢` inline notes are illustrative requirements**, written as requirements
-  ("must", "keeps"), never as observed behavior. Never claim compilation,
-  passing tests, or unexecuted runtime/concurrency guarantees. Any existing
-  repo symbol cited must be one you read; mark proposed fields/hooks clearly.
+- **`🟢` inline notes are illustrative only:** write them as requirements
+  ("must", "keeps") pointing at where the opening comment's contract lands,
+  never adding new requirements or asserting observed behavior. Never claim
+  compilation, passing tests, or unexecuted runtime/concurrency guarantees.
+  Any existing repo symbol cited must be one you read; mark proposed
+  fields/hooks clearly.
 - **Special card shapes:**
   - **Cards triggering `🔴 Wrong shape. Talk before more code.`** keep
     `🟢 TARGET SHAPE (sketch)` **comments-only** (invariant, real owner, and
@@ -635,7 +641,7 @@ file):
 
 | Case | Input | Expected |
 |---|---|---|
-| a mount set to `None` | `mounts={"all://": None}` | `close()` returns without error |
+| closing twice is idempotent | `c.close(); c.close()` with one custom mount | second `close()` returns without error |
 | empty mounts dict | `mounts={}` | `close()` closes default transport only |
 
 🟢 **Target:** each row has a test that goes red with the change reverted; the existing close tests keep passing.
@@ -649,12 +655,13 @@ existing test "still passes" or the suite "stays green" without the
 revert-and-run from Judge; without it, list the uncovered case and nothing
 more.
 
-**Prose budget: strictly one sentence (~30 words max) per defect card.** The
-caption directly under the title states who breaks and how, ending with the
-`(*Author, Book*)` citation from `constitution/SOURCES.md` on BLOCKER and
-DESIGN cards (no citation on QUESTION, gap, or missing-tests cards). Never
-stretch the caption into a paragraph; a finding that needs paragraphs is
-either two findings or a "Wrong shape." conversation — split or escalate it.
+**Prose budget: strictly one sentence (~30 words max, excluding the citation)
+per defect card.** The caption directly under the title states who breaks and
+how, ending with the `(*Author, Book*)` citation from `constitution/SOURCES.md`
+on BLOCKER and DESIGN cards (for multi-author books, use `First Author et al.,
+Book`; no citation on QUESTION, gap, or missing-tests cards). Never stretch
+the caption into a paragraph; a finding that needs paragraphs is either two
+findings or a "Wrong shape." conversation — split or escalate it.
 
 **Every factual claim carries the same burden as the headline.** Before
 rendering, check every supporting claim in captions and `🔴 NOW IN PR` notes
@@ -706,8 +713,10 @@ re-check line numbers after editing.
   archive block.
 - Reply in the language of the conversation, but keep structural tokens in
   English so `VERIFY.md` and scripts can parse them: verdict headings,
-  `Next:`, `NOW IN PR`, `TARGET SHAPE (sketch)`, `VERIFIED IN PR`, severity
-  tags, and table headers. Whatever the language, write whole sentences.
+  `Next:`, `NOW IN PR`, `TARGET SHAPE (sketch)`, `VERIFIED IN PR`,
+  `💥 Probe:`, `(traced by reading, not run)`, `🟢 **Target:**`,
+  `🔵 **Question:**`, severity tags, and table headers. Whatever the
+  language, write whole sentences.
 - You review; you don't rewrite. `🟢 TARGET SHAPE (sketch)` states the
   invariant and illustrates the boundary/shape — implement changes only if
   asked afterwards.
@@ -718,24 +727,26 @@ re-check line numbers after editing.
 
 1. **Exact table-to-card match:** Every row in the summary table copies its
    card's number, title, and `path:line` verbatim; zero `🟢 CLEAN` rows on
-   non-green reviews; 1-sentence readout and 1-sentence (~30 words) captions.
+   non-green reviews; 1-sentence readout and 1-sentence (~30 words, excluding
+   citation) captions.
 2. **Real probes & exact citations:** Every `# 💥 Probe:` or REPL block
    includes literal runnable input + executed output (or `# (traced by
    reading, not run)` when unexecuted); every `(*Author, Book*)` citation
    matches both `constitution/SOURCES.md` and the governing principle's
    `**Sources:**` (none on `QUESTION`, `gap`, or missing-tests cards).
-3. **Code spine integrity:** Every `🔴 NOW IN PR` segment is verbatim from
-   `head` or an installed dependency, uses `# ...`/`// ...` comment ellipses
-   and non-empty `←` notes, and uses zero raw HTML tags in terminal or File
-   mode (other than hidden markers and `VERIFY.md`'s earlier-cards archive).
-4. **Verified `path:line`:** Re-open each cited `path:line` in `head` (before
-   cleanup) and confirm it points at the first copied code line after its
-   segment header comment.
+3. **Code spine integrity:** Every `🔴 NOW IN PR` and `🟢 VERIFIED IN PR`
+   segment is verbatim from `head` or an installed dependency, uses
+   `# ...`/`// ...` comment ellipses and non-empty `←` notes, and uses zero
+   raw HTML tags in terminal or File mode (other than hidden markers and
+   `VERIFY.md`'s earlier-cards archive).
+4. **Verified `path:line`:** Re-open each cited `path:line` in `head` (or the
+   installed dependency source, before cleanup) and confirm it points at the
+   first copied code line after its segment header comment.
 5. **Honest `(sketch)` & verify contract:** Every `🟢 TARGET SHAPE` is
    labeled `(sketch)`, has a complete invariant + preserved-cases opening
    comment (comments-only on wrong-shape cards; omitted on `QUESTION`), keeps
-   `🟢` notes as requirements, invents no existing repo APIs, and checks
-   house patterns (1.7).
+   `🟢` notes illustrative only (no added requirements), invents no existing
+   repo APIs, and checks house patterns (1.7).
 
 ## File mode
 
