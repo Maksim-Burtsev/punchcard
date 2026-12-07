@@ -1,6 +1,6 @@
 {
   "name": "punchcard",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Architecture-level code review from a fifty-year veteran: design, boundaries, data and error paths — never naming or formatting. One verdict, every finding that earns its place, every claim demonstrated in code. Includes /punchcard:design (read-only architectural review grounded in 30 classic books), /punchcard:pr (post into a GitHub PR / GitLab MR), /punchcard:verify (bounded fix verification), and /punchcard:brief (pre-review orientation).",
   "author": {
     "name": "Maksim Burtsev",

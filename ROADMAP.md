@@ -137,4 +137,4 @@
   `benchmarks/design-fix-delta-merl-2026-12.md`). Shipping 1 bounded reshape
   pass ahead of `verify` is a stated deviation from the strict pre-registered
   bar, backed by an explicit 2-week switch-back check (`2026-12-21`). Live
-  autonomous fixer loops remain unbenchmarked.
+  autonomous fixer loops remain unbenchmarked. Shipped in v2.2.0.

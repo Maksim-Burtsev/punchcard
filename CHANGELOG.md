@@ -1,5 +1,55 @@
 # Changelog
 
+## 2.2.0 — 2026-12-08
+
+- **Fowler code-first review report format (#70).** Replaced prose-first cards
+  and folded `<details><summary>Evidence</summary>` across `/punchcard`,
+  `/punchcard:verify`, and `/punchcard:design` with an open code-first spine:
+  one sentence of impact with canonical book citations from
+  `skills/punchcard/constitution/SOURCES.md`, followed by unfolded
+  `🔴 NOW IN PR` (plus `# 💥 Probe:` where executed) and
+  `🟢 TARGET SHAPE (sketch)` blocks. Unified severity tags (`🔴 **WRONG SHAPE**`,
+  `🟠 **RESHAPE**`, `🟡 **NOTE**`) and summary table headers
+  (`# | Severity | Issue | Location`).
+- **Bounded interleaved `/punchcard:design` re-reads (`0/2` → `2/2`) and `Next:`
+  contract (#71).** Added round-tracked File-mode markers
+  (`<!-- punchcard design <round>/2 sha=<head> base=<base> -->`, backward-compatible
+  with roundless markers as `0/2`), refusal to overwrite `/punchcard` review
+  files, zero-preamble same-SHA and `2/2` hard stops, exact closing English
+  `Next:` lines (`Next: proceed.`, `Next: reshape #N, then proceed (<r> of 2
+  re-reads left).`, `Next: stop — hand to a human.`), and delta-scoped
+  anti-churn re-read guardrails (Q1 preserves `❌ still open` `🔴`/`🟠`
+  severities with still-open `🟠` capped at one retry; new `🟠`/`🔴` cards must
+  be introduced or worsened by the delta with target sketches scoped to touched
+  functions plus at most one helper; added Lens 3 + re-read Q2 platform-seam
+  checks for direct `env`/`temp_dir`/`process`/`fs`/`thread`/`clock` calls).
+  Added one boundary sentence in `skills/punchcard/VERIFY.md` delegating
+  non-breaking fix-delta design costs to `/punchcard:design`'s re-read ahead of
+  verify, and updated `commands/design.md`, `README.md`, and `ROADMAP.md` for
+  the strictly forward interleaved loop
+  (`D 0/2 → /punchcard 0/2 → D 1/2 → verify 1/2 → D 2/2 → verify 2/2`, paired
+  with a caller-side monotonic 6-run ceiling).
+- **Step 0 empirical fix-delta replay on `merl` & `--plugin-dir` verification
+  (#71).** Published 34 cold baseline runs across 17 `merl` review-fix deltas
+  from a fixed 26-PR batch (`$16.45`, median `$0.44` / `51.2 s`, `0` `🔴`
+  raised, `5` `🟠` across `4/17` deltas, `18` `🟡`, `11` `🟢`, audited
+  independently by Gemini 4 Neon XHigh and Claude Opus 5.5 Max: `0/6` graded
+  `false-claim`, `2/17` (`11.8%`) deltas / `1/16` (`6.3%`) excluding
+  window-edge `#1565` / `3/34` (`8.8%`) single runs / `1/17` (`5.9%`) safe
+  unguarded — catching `#1565`'s WASM seam violation that historically broke
+  `master` and forced hotfix `#1566`) plus 17 `--plugin-dir` contract smoke and
+  guarded re-read runs (`$6.12`, `0/4` guarded vs `2/4` unguarded untouched-code
+  churn on `#1629`/`#1607`, `p ≈ 0.43`, and `2/2` on `#1565` removing raw
+  `std::env::temp_dir()`/`std::process::id()` from the WASM path) in
+  `benchmarks/design-fix-delta-merl-2026-12.md` and
+  `benchmarks/design-fix-delta-merl-2026-12/`. Live autonomous fixer loops remain
+  unbenchmarked (2-week telemetry check scheduled for 2026-12-21).
+- **README & Stage 2B rubric cleanup (#72).** Updated `README.md` example card,
+  `## Posting`, and screenshot (`assets/pr-code-first.png`) to match the
+  code-first format, and stripped a local filesystem path from
+  `benchmarks/design-opus-5-5-2026-12/rubrics/stage2b_rubric.json:4` while
+  preserving the original pre-scoring sealed SHA-256 note in the report.
+
 ## 2.1.0 — 2026-12-05
 
 - **Standalone architectural review: `/punchcard:design`.** New read-only
