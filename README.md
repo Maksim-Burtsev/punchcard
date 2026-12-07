@@ -232,7 +232,7 @@ inline and $2.26 fanned out.
   <img src="assets/demo.gif" alt="Punchcard in Claude Code on psf/requests#7520: three finders and a judge run, then the verdict, the summary table and three finding cards — the regression run through main and the PR, the duplicated scanner side by side, the branches no test covers" width="880">
 </p>
 
-> A real review of [psf/requests#7520](https://github.com/psf/requests/pull/7520) — [the full text](assets/demo-review.md), as the skill rendered it.
+> A real review of [psf/requests#7520](https://github.com/psf/requests/pull/7520) — [the full text](assets/demo-review.md), as the skill rendered it in the earlier prose-and-Fix format.
 
 ## The verdicts
 
@@ -250,28 +250,23 @@ summary table, then the findings. A finding looks like this:
 
 ### 🔴 2 · Charge failures vanish silently
 
-`billing/api.py:48` · A failed charge leaves the order marked paid, and
-nobody learns until month-end reconciliation.
-
-The diff swallows every exception from the charge call, in `submit_order` at
-`billing/api.py:48`:
+Swallowing the charge exception lets `submit_order` mark a declined order paid, so nobody learns until month-end reconciliation (*John Ousterhout, A Philosophy of Software Design · Steve McConnell, Code Complete*):
 
 ```python
+# 🔴 NOW IN PR — billing/api.py:48 (submit_order)
 try:
     charge(order.total)
 except Exception:
-    pass          # ← a declined card is indistinguishable from a paid one
+    pass                      # ← declined card looks identical to a paid one
+order.status = "paid"         # ← runs unconditionally after the swallowed error
+# 💥 Probe: submit_order(Order(card="declined")).status == "paid" (main: CardDeclined)
 ```
-
-The order is then marked paid unconditionally, two lines later at
-`billing/api.py:52`:
 
 ```python
-order.status = "paid"
+# 🟢 TARGET SHAPE (sketch) — propagate charge errors (order stays unpaid); valid path unchanged:
+charge(order.total)           # 🟢 must propagate charge failure to caller
+order.status = "paid"         # 🟢 keeps marking order paid after valid charge
 ```
-
-> 🔧 **Fix:** let the charge failure reach the caller — the endpoint's error
-> handler already returns 502 and leaves the order unpaid.
 
 ---
 
@@ -375,17 +370,19 @@ measurement, with what still fails on the record:
 
 ## Posting
 
-Posting puts one PR review on GitHub (locations permalinked to the reviewed sha,
-which GitHub expands into code cards) or one MR note on GitLab. Each card's
-evidence is folded under a collapsed **Evidence**, so the review reads as its
-verdict, table and Fix lines, with the proof one click away. Re-run
-`/punchcard:pr` after a push and it verifies the fixes against the posted
-review and updates it in place — one entry per PR, for the life of the PR;
-`full` after the target forces a full review instead. No access to post? The
-review is rendered in the reply, with the reason.
+Posting puts one PR review on GitHub or one MR note on GitLab, with in-repo
+locations permalinked to the reviewed sha. Each finding's code blocks stay
+unfolded in the posted body, so the review reads as verdict, summary table, real
+code, and target shape without clicking; inside a card, only optional overflow
+(5+ extra call sites or a verbose probe log) folds into `<details>`. Re-run
+`/punchcard:pr` after a push and it verifies the fixes against the posted review
+and updates it in place (archiving earlier cards in one folded block for the
+next verify) — one entry per PR, for the life of the PR; `full` after the target
+forces a full review instead. No access to post? The review is rendered in the
+reply, with the reason.
 
 <p align="center">
-  <img src="assets/pr-collapsed-evidence.png" alt="A Punchcard review posted on GitHub: verdict 'Ship after #1', a two-row summary table, card 1 (blocker) with its Evidence collapsed above the Fix line, card 2 (design) with its Evidence expanded to show the duplicated quote/escape code" width="720">
+  <img src="assets/pr-code-first.png" alt="Example Punchcard PR review rendered in GitHub Flavored Markdown: verdict 'Ship after #1', a two-row summary table with permalinked locations, and two unfolded code-first cards — card 1 (blocker) with 🔴 NOW IN PR, executed main-vs-PR pycon probe, and 🟢 TARGET SHAPE (sketch), and card 2 (design) with both duplicated code segments and target sketch" width="720">
 </p>
 
 ## Measured

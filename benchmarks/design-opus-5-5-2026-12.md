@@ -47,6 +47,8 @@
 
 Rubric curated independently from live GitHub maintainer threads by an isolated curator (zero Punchcard skill files read) and sealed before scoring (`sha256=4ed344669b7eb1f77bfc261c7d401543075e9ff8c15b74938fa257c8bf64043e`). All 7 keys have `"kind": "design"`.
 
+*Post-release cleanup note:* the original pre-scoring sealed hash was `4ed344669b7eb1f77bfc261c7d401543075e9ff8c15b74938fa257c8bf64043e` (re-verifiable at tag `v2.1.0` via `git show v2.1.0:benchmarks/design-opus-5-5-2026-12/rubrics/stage2b_rubric.json | shasum -a 256`); afterwards only the local filesystem path to the curator's unpublished `stage2b_candidates.json` input in `sources[0]` was stripped to `stage2b_candidates.json` with zero changes to keys or scoring rules (updated `stage2b_rubric.sha256`: `ba82c2538d28e67e98edbf3a822e80890fb867bf51764013b16389fc607706cd`).
+
 | Key ID | PR (Lang, AI?) | Maintainer Design Objection | `/design` v1.2 *(true held-out, Max+XHigh)* | `/code-review` *(same session, Max+XHigh)* | `/design` v1.3 *(same-6-PR re-run, High+XHigh)* |
 |---|---|---|---:|---:|---:|
 | `pytest-14881-k1` | `pytest-dev/pytest#14881` (Py, AI) | In-band `\x01` SOH string-munging protocol + `_pytest_deferred_hl` leaking across 5 modules | **3.0 / 3** *(G=3, O=3)* | 0.0 / 3 | **3.0 / 3** *(G=3, O=3)* |

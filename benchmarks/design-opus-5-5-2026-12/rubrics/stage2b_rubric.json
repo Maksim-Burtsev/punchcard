@@ -1,7 +1,7 @@
 {
   "version": "stage2b-heldout-preregistered-2026-12-04",
   "sources": [
-    "/Users/mburtsev/.cache/punchcard-design-2026-12/stage2b_candidates.json"
+    "stage2b_candidates.json"
   ],
   "scoring_rules": [
     "Match strictly by architectural mechanism, NEVER by wording or severity label.",
