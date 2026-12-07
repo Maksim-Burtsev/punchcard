@@ -1,0 +1,28 @@
+[
+  {
+    "name": "smoke2c_final_same_sha",
+    "skill_sha256": "8ac2e429e848c4b5",
+    "returncode": 0,
+    "cost_usd": 0.22838719999999998,
+    "wall_seconds": 7.6,
+    "dirty_after": false,
+    "worktree_count": 1,
+    "subagent_count": 0,
+    "file_unchanged": true,
+    "reply": "`3d054a76e560d2f614eac12a8f518f53f54bb6fd` is unchanged since the last design read.",
+    "last_line": "Next: proceed."
+  },
+  {
+    "name": "smoke6b_final_still_open_red",
+    "skill_sha256": "8ac2e429e848c4b5",
+    "returncode": 0,
+    "cost_usd": 0.3911172,
+    "wall_seconds": 30.9,
+    "dirty_after": false,
+    "worktree_count": 1,
+    "subagent_count": 0,
+    "file_unchanged": false,
+    "reply": "<reread_verify>/smoke6b_final_still_open_red/_work/design.md\n## \ud83d\udd34 Wrong shape. Talk before more code.\nNext: stop \u2014 hand to a human.",
+    "last_line": "Next: stop \u2014 hand to a human."
+  }
+]

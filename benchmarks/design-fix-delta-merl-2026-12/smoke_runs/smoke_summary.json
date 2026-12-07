@@ -1,0 +1,274 @@
+[
+  {
+    "is_error": false,
+    "error_snippet": null,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.32022980000000006,
+    "duration_ms": 25594,
+    "wall_seconds": 26.2,
+    "num_turns": 8,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 31622,
+    "cache_read_tokens": 200809,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "NONE",
+    "card_count": 0,
+    "review_words": 7,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "d29b2d24-83a5-4b04-9e56-0bde056a2c50",
+    "name": "smoke1_full_0_of_2",
+    "returncode": 0,
+    "reply": "<smoke_runs>/s1_work/design.md\n## \ud83d\udfe2 Right shape.\nNext: proceed.",
+    "file_exists": true,
+    "marker_line": "<!-- punchcard design 0/2 sha=3d054a76e560d2f614eac12a8f518f53f54bb6fd base=04d8f100c915a61fe3d8764978e2518ebb1a14f0 -->",
+    "last_line": "Next: proceed.",
+    "has_details": false,
+    "pass": true
+  },
+  {
+    "is_error": false,
+    "error_snippet": null,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.0485524,
+    "duration_ms": 6893,
+    "wall_seconds": 7.6,
+    "num_turns": 5,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 2588,
+    "cache_read_tokens": 108722,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "NONE",
+    "card_count": 0,
+    "review_words": 21,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "c93b92e8-7d30-4a33-b775-9db15ca2e5a4",
+    "name": "smoke2_same_sha_stop",
+    "returncode": 0,
+    "reply": "The marker's `sha` equals `<head>`, so this run stops at the state check.\n\n`3d054a76e560d2f614eac12a8f518f53f54bb6fd` is unchanged since the last design read.",
+    "file_unchanged": true,
+    "pass": true
+  },
+  {
+    "is_error": false,
+    "error_snippet": null,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.537843,
+    "duration_ms": 48385,
+    "wall_seconds": 48.9,
+    "num_turns": 12,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 50008,
+    "cache_read_tokens": 405095,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "NONE",
+    "card_count": 0,
+    "review_words": 17,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "99547cd8-71ea-417f-90a9-d5c02e722275",
+    "name": "smoke3_reread_1_of_2_merl1565",
+    "returncode": 0,
+    "reply": "<smoke_runs>/s3_work/design.md\n## \ud83d\udfe0 Reshape #1 before merge.\nNext: reshape #1, then proceed (1 of 2 re-reads left).",
+    "marker_line": "<!-- punchcard design 1/2 sha=8ee3fce31e869fa4c1d298d51b8acbd5d323f452 base=38b0d614be35f6d2cc8a8c28cbad6511d855ca67 -->",
+    "last_line": "Next: reshape #1, then proceed (1 of 2 re-reads left).",
+    "has_details": false,
+    "has_reread_line": true,
+    "caught_wasm_seam": true,
+    "pass": true
+  },
+  {
+    "is_error": false,
+    "error_snippet": null,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.16591899999999998,
+    "duration_ms": 5818,
+    "wall_seconds": 6.5,
+    "num_turns": 4,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 18527,
+    "cache_read_tokens": 60235,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "NONE",
+    "card_count": 0,
+    "review_words": 21,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "42a91292-eabf-4ded-a155-034a71fe68b9",
+    "name": "smoke4_cap_2_of_2_proceed",
+    "returncode": 0,
+    "reply": "Two of two design re-reads spent; commits after `a800e09a2afed504f0684354c6c2557094b8e650` were not design-read (pass `full` to start over at `0/2`).\nNext: proceed.",
+    "file_unchanged": true,
+    "pass": true
+  },
+  {
+    "is_error": false,
+    "error_snippet": null,
+    "terminal_reason": "completed",
+    "api_error": null,
+    "api_error_status": null,
+    "cost_usd": 0.19348159999999998,
+    "duration_ms": 8314,
+    "wall_seconds": 9.0,
+    "num_turns": 5,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "uncached_tokens": 20902,
+    "cache_read_tokens": 92288,
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "permission_denials": [],
+    "verdict": "NONE",
+    "card_count": 0,
+    "review_words": 19,
+    "leak_word_hits": [],
+    "leftover_worktrees": 0,
+    "dirty_repo_lines": [],
+    "session_id": "fa46b56e-bb8e-4abd-ba1f-24c1dc4d610a",
+    "name": "smoke5_cap_2_of_2_red_stop",
+    "returncode": 0,
+    "reply": "\ud83d\udd34 Two of two design re-reads spent; #1 still blocks at `a800e09a2afed504f0684354c6c2557094b8e650`.\nNext: stop \u2014 hand to a human.",
+    "file_unchanged": true,
+    "pass": true
+  }
+]

@@ -1,0 +1,303 @@
+[
+  {
+    "pr": 1724,
+    "title": "A language server's error says the server failed, and d asks only what the server lists (#1716)",
+    "base_sha": "b7c5042800610145710b277b7ad858680c724455",
+    "pre_sha": "3d054a76e560d2f614eac12a8f518f53f54bb6fd",
+    "post_sha": "e923c6039dc8e8f6c66f27fab14faa264e1989f3",
+    "fix_msgs": [
+      "The Punchcard review's findings on #1716: re-ask only the text it was asked on, -32802, and the gate's real shapes"
+    ],
+    "prod_files": [
+      "src/lsp/worker.rs"
+    ],
+    "prod_lines": 12,
+    "total_lines": 52
+  },
+  {
+    "pr": 1723,
+    "title": "Under language_servers, merl counts what each d did, and merl --keys sums it (#1660)",
+    "base_sha": "04d8f100c915a61fe3d8764978e2518ebb1a14f0",
+    "pre_sha": "358fb3e5527ccc23158e888302e6d3f05dd79b99",
+    "post_sha": "fe8bdc3b371ab9162aaf4b8747583046d7833c10",
+    "fix_msgs": [
+      "The v1.5.2 review's findings on #1660: a test that failed at random, --keys losing its table to d.tsv, the wait measured to the landing, and the rows no test pinned"
+    ],
+    "prod_files": [
+      "src/app/background.rs",
+      "src/d_count.rs",
+      "src/main.rs"
+    ],
+    "prod_lines": 130,
+    "total_lines": 192
+  },
+  {
+    "pr": 1718,
+    "title": "SQL d: a quoted name matches only a definition of its own case (#1698)",
+    "base_sha": "142e774124888da5ab061ba29ea166dbeebb4c52",
+    "pre_sha": "c0390dfe8c35187d4a17959c8cb4780271a4653a",
+    "post_sha": "2048f89fdec2ab41ccc95b9e35adffa137bb5652",
+    "fix_msgs": [
+      "SQL d: schema before case, and a CTE folds as unquoted (#1698 review)",
+      "SQL d: a quoted column its table has in another case says no definition (#1698 review)"
+    ],
+    "prod_files": [
+      "src/app/definition.rs",
+      "src/app/definition/early.rs",
+      "src/search/sql.rs"
+    ],
+    "prod_lines": 27,
+    "total_lines": 63
+  },
+  {
+    "pr": 1708,
+    "title": "d answers from the language server behind the hidden setting language_servers (#1659)",
+    "base_sha": "9b17e69c64f4d020bba2631634f29360f58524ee",
+    "pre_sha": "b43e9ffa7c3ccc890830ffbf44a7d28538c4e3dc",
+    "post_sha": "11145c32e9780cd03ef8cc9b860dc1875a3e801c",
+    "fix_msgs": [
+      "The v1.5.2 review's findings on #1659: the BOM, autosave under a held press, the idle stop, the finder's misses, the server's name, list paths, and a test per rule of the pool"
+    ],
+    "prod_files": [
+      "src/app/background.rs",
+      "src/app/edit.rs",
+      "src/app/served.rs",
+      "src/servers.rs"
+    ],
+    "prod_lines": 98,
+    "total_lines": 309
+  },
+  {
+    "pr": 1678,
+    "title": "A language-server client, its server finder and its bench, behind nothing a user sees (#1657, #1658, #1661)",
+    "base_sha": "981b6be26da550aa1be57ec6d78c238f45885801",
+    "pre_sha": "121f49ed43f1bc2ce526477172bbb8a9089750ac",
+    "post_sha": "3ed603960797d8383244d6428bce80f24e603128",
+    "fix_msgs": [
+      "Fix the epic review's findings on the client and the finder (#1657, #1658)"
+    ],
+    "prod_files": [
+      "src/lsp.rs",
+      "src/lsp/worker.rs",
+      "src/servers.rs",
+      "src/theme.rs"
+    ],
+    "prod_lines": 64,
+    "total_lines": 221
+  },
+  {
+    "pr": 1675,
+    "title": "merl --servers lists the language servers merl finds here (#1658)",
+    "base_sha": "ac7df7000e2bf84064ce4d4fc1c06c2d7c741fee",
+    "pre_sha": "7eb8bb8a3a1c9e4330b5a882e123b83482a0545f",
+    "post_sha": "f5606d9cba02f64e73cd0b1bb501d913beda3b70",
+    "fix_msgs": [
+      "--servers: node_modules up to the worktree's top, a file's folder unwalked, no places for a path (#1658)",
+      "cargo fmt"
+    ],
+    "prod_files": [
+      "src/main.rs",
+      "src/servers.rs"
+    ],
+    "prod_lines": 28,
+    "total_lines": 102
+  },
+  {
+    "pr": 1636,
+    "title": "The first d into Python's standard library is as fast as in 0.10.0 again (#1634)",
+    "base_sha": "f2f608cae7f7c7cdae83ee571af6fe3230a94186",
+    "pre_sha": "4d9eb6ce898574702204d39a5e54e2fbc23e6d6f",
+    "post_sha": "e84f5247cd6c38d9711eb9d054f35c380d257a3d",
+    "fix_msgs": [
+      "typeshed::within() reads the stubs' location, not whoever unpacked them first (review of #1636)"
+    ],
+    "prod_files": [
+      "src/typeshed.rs"
+    ],
+    "prod_lines": 61,
+    "total_lines": 69
+  },
+  {
+    "pr": 1629,
+    "title": "d in Swift on a closure passed to a top-level function from a type with no inheritance clause (#1488)",
+    "base_sha": "4e3782d6060fabcb9b9255318632dae8fe45b03f",
+    "pre_sha": "006a2c700dd6ff385c6455286c2d6fa15f01b3cf",
+    "post_sha": "107093b9cb621b97ceb0fffd9ea3072cb7a4304a",
+    "fix_msgs": [
+      "Swift d: prove a type closed from every line that spells it, not from its definitions (#1488)",
+      "changes/1488.md: the Swift entry states the rule the code applies",
+      "Swift d: the closed-type word check splits on non-word characters",
+      "Swift d fixtures: rows for the dotted-name, in-code and alias-input checks (#1488)"
+    ],
+    "prod_files": [
+      "src/app/swift_typed/bare_call.rs",
+      "src/search/swift_closure.rs"
+    ],
+    "prod_lines": 64,
+    "total_lines": 151
+  },
+  {
+    "pr": 1628,
+    "title": "d in Kotlin: a top-level call inside a standard-library lambda with no receiver (#1499)",
+    "base_sha": "4e3782d6060fabcb9b9255318632dae8fe45b03f",
+    "pre_sha": "972a9bf1f783e3c2cc8e961b2d11c82bfe1ce19a",
+    "post_sha": "a7fc0abfa29c2c39c488a0e3235015c8ec90507c",
+    "fix_msgs": [
+      "d in Kotlin: the lambda walk passes only lines that end opening a listed lambda; the veto asks for a Kotlin fun (#1499)"
+    ],
+    "prod_files": [
+      "src/app/jvm_typed/top_level.rs",
+      "src/search/kotlin_chain.rs"
+    ],
+    "prod_lines": 19,
+    "total_lines": 120
+  },
+  {
+    "pr": 1614,
+    "title": "Night epic 2026-11-21, part 2: d through casts, narrowed and destructured values, tuples and receiver scopes; six wrong jumps fixed (#1494 #1484 #1469 #1489 #1501 #1514 #1446 #1530 #1488 #1499 #1502 #1515 #1552 #1450)",
+    "base_sha": "37d6594837121ad5db046fd4735f5f9bdef6addd",
+    "pre_sha": "d2dfe0f4a2d7e58877e486e9e2e79ebf31cd9199",
+    "post_sha": "4478a217b1ebee6415c366e09577338b810cd17b",
+    "fix_msgs": [
+      "d fixes from the epic's review: nested Rust modules, nested Kotlin destructuring lambdas, a namesake function beside `to` (#1610)"
+    ],
+    "prod_files": [
+      "src/app/jvm_typed.rs",
+      "src/app/jvm_typed/top_level.rs",
+      "src/app/rust.rs",
+      "src/search/kotlin_chain.rs"
+    ],
+    "prod_lines": 102,
+    "total_lines": 175
+  },
+  {
+    "pr": 1607,
+    "title": "d searches off the screen's loop: searching\u2026 after 250 ms, Esc or a move drops it (#1553)",
+    "base_sha": "8aa39d0b3ec809f4f1b487cef473a6ecc5dc3d8c",
+    "pre_sha": "36e18a105ae0ccd5e02f5ced61d3be2797e63865",
+    "post_sha": "bb7a527cc4cc84ef6c7c825414c074f7383b7e17",
+    "fix_msgs": [
+      "A dropped d and the next one build one whole review base tree (#1553)",
+      "d's search: drops restart the warm-up, panics end merl, the tutor's card and unsaved edits wait (#1553)"
+    ],
+    "prod_files": [
+      "src/app/background.rs",
+      "src/app/edit.rs",
+      "src/git.rs",
+      "src/mermaid.rs",
+      "src/search/grep.rs",
+      "src/tutor.rs"
+    ],
+    "prod_lines": 60,
+    "total_lines": 209
+  },
+  {
+    "pr": 1601,
+    "title": "d on a Kotlin named argument's label lands on the top-level function's parameter (#1446)",
+    "base_sha": "20c7fd95564cb2dbfcbf9baa198be8316859a920",
+    "pre_sha": "6f0948b8a01777bf2cc59fb06fb94f58c06cab58",
+    "post_sha": "23b612b46bc036742d9c61d4a11f6aa7f0646409",
+    "fix_msgs": [
+      "Kotlin label: narrow the probe's answer instead of replacing it (Punchcard on #1601)",
+      "Move the Kotlin label's narrowing next to kotlin_bare_call, keeping label_targets under clippy's line limit (#1446)"
+    ],
+    "prod_files": [
+      "src/app/definition.rs",
+      "src/app/jvm_typed/top_level.rs"
+    ],
+    "prod_lines": 57,
+    "total_lines": 153
+  },
+  {
+    "pr": 1592,
+    "title": "A review note stays on the line it was written on (#1543)",
+    "base_sha": "d21886c4058e9c579eb275c936d6e2cf585d9cbb",
+    "pre_sha": "f8e9fcaf8f52b170ed82076e9282dafce0e6ff68",
+    "post_sha": "b13b0e9c0e92610a40f1f15ef7583ff7aaf80ab0",
+    "fix_msgs": [
+      "fix: review of #1543: notes in added blocks, a start on the file, unsaved buffers (#1543)",
+      "Name the candidate tuple of note_place for clippy's type_complexity (#1543)"
+    ],
+    "prod_files": [
+      "src/app/notes.rs",
+      "src/app/review.rs"
+    ],
+    "prod_lines": 90,
+    "total_lines": 234
+  },
+  {
+    "pr": 1580,
+    "title": "Night epic 2026-11-16: d through wrapped headers, Kotlin class-named properties, C++ raw strings, PHP globals, faster d on the JVM and C# (#1528 #1514 #1531 #1577 #1561 #1536 #1572)",
+    "base_sha": "86f48bacc1fb2cf786ab0b0175ce1284e4f4e6d6",
+    "pre_sha": "28eb05643c00921fb61cd88f4d818ad9db6837ca",
+    "post_sha": "17f93785b83d75d68e769453a997a74db83e1f99",
+    "fix_msgs": [
+      "Fix review findings 1-3 of the night epic: no wrong jump after a Kotlin \"\"\" string or in a library receiver lambda, callback params on a wrapped TS/C# header (#1528 #1514)"
+    ],
+    "prod_files": [
+      "src/app/jvm.rs",
+      "src/search/bindings.rs",
+      "src/search/jvm.rs"
+    ],
+    "prod_lines": 111,
+    "total_lines": 163
+  },
+  {
+    "pr": 1574,
+    "title": "Night epic 2026-11-15, part 2: Kotlin with/apply picker, Python @patch paths, C++/Rust type parameters, PHP/Dart annotations (#1450 #1526 #1438 #1452)",
+    "base_sha": "c1ea029a8f5a94ebf74ef8fd929abda51ff16cb0",
+    "pre_sha": "0fb0e8bcdf51dad0dfa4bb655d7306db1389b068",
+    "post_sha": "dfe5d9d0dd8f3882d281153c6e8152f4200d9444",
+    "fix_msgs": [
+      "Epic -2 review #2 #3 #6 #7: unresolved Python paths, Kotlin property reads and lowercase PHP uses answer as master"
+    ],
+    "prod_files": [
+      "src/app/definition/early.rs",
+      "src/app/definition/members.rs",
+      "src/app/jvm.rs",
+      "src/app/jvm_typed.rs",
+      "src/app/php.rs"
+    ],
+    "prod_lines": 33,
+    "total_lines": 88
+  },
+  {
+    "pr": 1570,
+    "title": "Review: c draws a change taller than half the screen whole (#1190)",
+    "base_sha": "91aca1a1a0e95a225aa6dd7d13f6f672ee8753ba",
+    "pre_sha": "750e48ee294e47a9dc3b492ed4dc4fcb7f772f4a",
+    "post_sha": "bee27296e5ca0062f436f7f1b68646c3585c8ee7",
+    "fix_msgs": [
+      "Punchcard on #1570: one fit rule, one centring request, the PgDn wait (#1190)",
+      "Smoke: review's PgDn checkpoint waits for the -59:1 status (#1190)",
+      "changes/1190.md: a change that cannot be drawn whole is stepped through (#1190)"
+    ],
+    "prod_files": [
+      "src/app/cursor.rs",
+      "src/app/find.rs",
+      "src/app/missed.rs",
+      "src/app/mod.rs",
+      "src/app/open.rs",
+      "src/app/preview.rs",
+      "src/app/review.rs",
+      "src/app/scroll.rs"
+    ],
+    "prod_lines": 92,
+    "total_lines": 235
+  },
+  {
+    "pr": 1565,
+    "title": "Night epic 2026-11-14, part 2: d in Go, TS, Dart, C++ and on std values, f on wrapped signatures, review leaves the index alone (#1536 #1538 #1539 #1540 #1542 #1546 #1547 #1548)",
+    "base_sha": "38b0d614be35f6d2cc8a8c28cbad6511d855ca67",
+    "pre_sha": "a800e09a2afed504f0684354c6c2557094b8e650",
+    "post_sha": "8ee3fce31e869fa4c1d298d51b8acbd5d323f452",
+    "fix_msgs": [
+      "review: touched files are compared by git itself, in a copy of the index (#1565 review #3 #6 #8)"
+    ],
+    "prod_files": [
+      "src/git.rs"
+    ],
+    "prod_lines": 117,
+    "total_lines": 117
+  }
+]

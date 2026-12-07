@@ -113,3 +113,28 @@
   record (`uv#23528` control strictness, Track A recall `9.0/27` equal to
   bare Opus, unbenchmarked live fixer loop;
   `benchmarks/design-opus-5-5-2026-12.md`).
+- [x] **14. Bounded interleaved design re-reads (`0/2` → `2/2`).** Step 0
+  empirical replay of `/punchcard:design` on 17 `merl` review-fix deltas from
+  a fixed 26-PR candidate batch (34 cold runs on Opus 5.5 medium, `$16.45`,
+  median `$0.44` / `51.2 s`, `0` `🔴` raised, `0/6` `🟠` cards graded
+  false-claim with 3 minor line/sketch blemishes, audited independently by
+  Gemini 4 Neon XHigh and Claude Opus 5.5 Max) found `2/17` (`11.8%`) deltas —
+  `1/16` (`6.3%`) excluding window-edge `#1565`, `3/34` (`8.8%`) single runs,
+  `1/17` (`5.9%`) history-confirmed (`#1565`'s WASM seam break, later hotfixed
+  by `#1566`) — with genuine `would-fix` `🟠` cards, alongside `3/6`
+  `defensible-strict` cards (two reaching into untouched code, one churning
+  the fix's own code). Added round-tracked markers
+  (`<!-- punchcard design <k>/2 sha=… base=… -->`), same-SHA stops, `2/2` hard
+  caps, exact `Next:` closing lines, and delta-scoped anti-churn re-read rules
+  directly inside `skills/punchcard-design/SKILL.md` so `/punchcard:design`
+  interleaves one-to-one ahead of `/punchcard` and `/punchcard:verify`
+  (`D 0/2 → P → D 1/2 → V1 → D 2/2 → V2`, zero back-edges, paired with a
+  caller-side monotonic 6-run ceiling). Re-running the 4 Step 0 `🟠` deltas in
+  real `--plugin-dir` re-read mode (8 runs + 4 contract smokes across Batches
+  2–3, `$4.86`) gave `0/4` guarded vs `2/4` unguarded untouched-code churn
+  (`p ≈ 0.43`) and `2/2` on `#1565` removing raw `temp_dir()`/`process::id()`
+  from the WASM path (sketches not compiled;
+  `benchmarks/design-fix-delta-merl-2026-12.md`). Shipping 1 bounded reshape
+  pass ahead of `verify` is a stated deviation from the strict pre-registered
+  bar, backed by an explicit 2-week switch-back check (`2026-12-21`). Live
+  autonomous fixer loops remain unbenchmarked.

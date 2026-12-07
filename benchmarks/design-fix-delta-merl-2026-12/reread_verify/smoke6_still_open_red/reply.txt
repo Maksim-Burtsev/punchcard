@@ -1,0 +1,3 @@
+<reread_verify>/smoke6_still_open_red/_work/design.md
+## 🔴 Wrong shape. Talk before more code.
+Next: stop — hand to a human.

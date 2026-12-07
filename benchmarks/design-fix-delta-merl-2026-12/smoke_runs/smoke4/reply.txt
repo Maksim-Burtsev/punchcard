@@ -1,0 +1,2 @@
+Two of two design re-reads spent; commits after `a800e09a2afed504f0684354c6c2557094b8e650` were not design-read (pass `full` to start over at `0/2`).
+Next: proceed.

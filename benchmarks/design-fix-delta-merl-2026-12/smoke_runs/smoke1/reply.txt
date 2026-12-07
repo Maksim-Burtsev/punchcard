@@ -1,0 +1,3 @@
+<smoke_runs>/s1_work/design.md
+## 🟢 Right shape.
+Next: proceed.
