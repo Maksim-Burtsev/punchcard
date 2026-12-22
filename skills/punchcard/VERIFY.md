@@ -7,11 +7,11 @@ the fixes and nothing else, and it gets two rounds. After that, a human
 decides.
 
 What verify does not redefine, it takes from `SKILL.md` as written there:
-the gate, the scope rule and the severities; Pass 1 and Pass 2; the fan-out
-rule in step 4; the scratch directory and the read-only user tree in step
-3; the finding format; "Before you render, check these five"; the end order
-in step 9; File mode; Posting to a PR/MR. Read them there. This file names
-them and does not repeat them.
+the gate, the scope rule and the severities; Pass 1 and Pass 2; the scratch
+directory, `pack.sh`, the execution environment and the read-only user tree
+in step 3; the finding format; "Before you render, check these five"; the end
+order in step 9; File mode; Posting to a PR/MR. Read them there. This file
+names them and does not repeat them.
 
 ## Three questions, nothing else
 
@@ -51,9 +51,8 @@ the reviewed head and `HEAD`, pinned in step 3 below — with Pass 1 and
 Pass 2, using the whole repository as context: every value the fixes alter,
 traced to its last consumer; every guarantee they remove, followed to its
 new home. A card's cause is a line in the fix delta; its damage may land
-anywhere the trace goes. Run both passes inline unless the fix delta itself
-trips `SKILL.md`'s fan-out rule — then two finders in parallel, as step 4
-there describes, each handed the verify context pack. A candidate goes
+anywhere the trace goes. Run both passes inline yourself, whatever the size
+of the fix delta — verify never dispatches finders. A candidate goes
 through the gate and becomes a card only as a BLOCKER: a fix that broke
 something is a blocker by definition. A design cost the fixes add without
 breaking anything belongs to `/punchcard:design`'s re-read ahead of verify;
@@ -194,19 +193,19 @@ these holds the record.
    Never loop silently.
 
 4. **Prepare once.** `SKILL.md` step 3, with these two trees:
-   `scripts/scratch.sh init <repo> <reviewed> <HEAD sha> --pid $PPID`. Its
-   `base` worktree is the reviewed head, its `head` worktree the new `HEAD`.
-   Experiments get `exp-<n>` worktrees off `head`, as there: to revert a fix,
-   `git checkout <reviewed> -- <file>`; to revert the PR's change for a
-   missing-tests row, `git checkout <base> -- <file>`. The context pack is
-   the earlier review's source and round; `<base>`, `<reviewed>` and `HEAD`
-   with their tree paths; how the fix delta was pinned and whether history
-   was rewritten; its files with `+/-` counts; the one-test command and how
-   to run one input at `head`; what is known not to run.
+   `scripts/scratch.sh init <repo> <reviewed> <HEAD sha> --pid $PPID`
+   (add `--target <repo>/target` if present). `base` is the reviewed head,
+   `head` the new `HEAD`. When `<new base>` is `<base>`, run
+   `scripts/pack.sh <scratch> <reviewed> <HEAD sha>` for `<scratch>/pack.md`
+   (if it fails, carry on without it). Experiments use `exp-<n>` worktrees
+   off `head`: `git checkout <reviewed> -- <file>` reverts a fix;
+   `git checkout <base> -- <file>` reverts the PR's change for a
+   missing-tests row. Note the earlier review's source and round, `<base>`,
+   `<reviewed>` and `HEAD` with their paths, how the fix delta was pinned,
+   and the one-test command at `head` (or what cannot run).
 
-5. **Ask the three questions.** When question 2 fans out, answer question 1
-   while the finders work — never end the turn while one runs. Question 3
-   goes last; it needs question 2's blockers.
+5. **Ask the three questions** inline in one agent — verify dispatches no
+   finders. Answer questions 1 and 2, then 3 last (it needs 2's blockers).
 
 6. **Verdict and render**, below.
 

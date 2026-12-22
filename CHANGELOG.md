@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased
+
+- **Shared evidence pack (`scripts/pack.sh`).** Added
+  `skills/punchcard/scripts/pack.sh <scratch> <base_sha> <head_sha>` (with
+  unit tests in `scripts/test_pack.py`), writing `<scratch>/pack.md` once per
+  review: commit list, changed files with `+/-` counts, whole-function diff
+  (`git diff -W`), and repo-wide `git grep -n` uses of changed functions,
+  types, and constants with test uses listed apart. Every section is capped
+  and announces any omitted commits, files, lines, or symbols by name; if
+  `pack.sh` fails, the review continues without it.
+- **Read-only finders and coordinator-only execution (`SKILL.md`).** Finders
+  (and sequential passes during step 4) now only read — starting from
+  `pack.md` and opening any file or installed dependency source — and return
+  *probe requests* instead of building, running tests, or running code
+  (replacing Pass 3's up-to-three test runs). Only the coordinator builds and
+  runs code: warming one build in `head` (and `base` if needed) while
+  parallel finders read, then running the probe requests that decide a
+  finding or severity in the warm trees (edits and reverts still isolated to
+  `exp-<n>` worktrees, unexecuted claims marked `"not executed"`, BLOCKER
+  proof bar unchanged).
+- **Inline `/punchcard:verify` (`VERIFY.md`).** Verify now runs all three
+  questions inline in one agent regardless of fix-delta size, without
+  dispatching finders. Round caps, verdicts, and `Next:` lines are unchanged.
+
 ## 2.2.0 — 2026-12-08
 
 - **Fowler code-first review report format (#70).** Replaced prose-first cards
