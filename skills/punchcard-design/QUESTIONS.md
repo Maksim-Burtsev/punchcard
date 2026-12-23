@@ -89,9 +89,9 @@ with one real call site of each.
 12. **Who uses each new layer, option or parameter today?** (1.2, 3.2) Grep
     its implementations and call sites. *Candidate:* one implementation, one
     product, one value, one caller, a method that only forwards, a parameter
-    carried through code that never reads it. *Unless* a second user already
-    exists in the tree, the boundary is published, remote or stored, or thin
-    wrappers are the house style.
+    carried through code that never reads it. A test that never swaps it is not
+    a user. *Unless* a second user already exists in the tree, the boundary is
+    published, remote or stored, or thin wrappers are the house style.
 13. **What must every caller do that this code could do itself?** (1.5) Read
     the call sites side by side. *Candidate:* they repeat the same preparation
     or decoding, must call things in a set order, or pass in what the module
