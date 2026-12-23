@@ -83,7 +83,11 @@ in one line. Read the description and commits first.
 
 ### 2. The whole first, then the question sheet
 
-Read the description and the diff, then write down one line for each:
+**Print what you find as you go**, with `cat <<'EOF'` in the shell: it writes no
+file, and an answer you did not print is a place nobody looked at. Never judge
+from a sheet you only read.
+
+Read the description and the diff, then print one line for each:
 
 1. What is wrong today, and which line produces it, here or upstream?
 2. What does this change do about it, and in which layer?
@@ -95,10 +99,10 @@ When 1 and 2 name different places, 3 names anybody, or 4 is clearly smaller,
 you have a candidate (`11.5`, `3.6`, `1.7`), and it usually outweighs the rest.
 
 Then open `QUESTIONS.md`, next to this file, and answer all 38 questions by its
-rules, part by part: place, shape, price. Start each part from the diff again
-and not from what the last part concluded, and gather what its questions need in
-one or two rounds of parallel greps and reads. Write the answers down before you
-judge anything. A question without an answer is a place nobody looked at.
+rules, part by part: place, shape, price. For each part start from the diff
+again and not from what the last part concluded, gather what its questions need
+in one or two rounds of parallel greps and reads, and print its answers and
+candidates, in the same message as the next part's greps.
 
 ### 3. Judge every candidate against its principle
 
