@@ -2,7 +2,7 @@
 name: punchcard-design
 description: "Dedicated read-only architectural and software-design review of a diff, branch, or PR/MR grounded in thirty classic software engineering books: owning layer, symptom-vs-fault placement, module depth, indirection rent, single source of truth, measured complexity, and clean change shape. Strictly read-only — no builds, no test runs, no runtime proofs (that belongs to /punchcard). Use ONLY when the user invokes /punchcard:design, explicitly asks for a read-only design-only or architecture-only review without running code, or runs a bounded pre-review / pre-verify design gate."
 license: MIT
-compatibility: "Needs git and a shell; gh/glab only when opening a remote PR/MR URL. Requires the sibling constitution directory `../punchcard/constitution/` next to this skill directory (installed automatically by the plugin and by `npx skills add Maksim-Burtsev/punchcard` when all skills are installed). Strictly read-only: no worktrees, no builds, no test execution. Sends three read-only readers in parallel when the harness has a subagent tool; without one, a single agent does their three parts in sequence."
+compatibility: "Needs git and a shell; gh/glab only when opening a remote PR/MR URL. Requires the sibling constitution directory `../punchcard/constitution/` next to this skill directory (installed automatically by the plugin and by `npx skills add Maksim-Burtsev/punchcard` when all skills are installed). Strictly read-only: no worktrees, no builds, no test execution. Sends two read-only readers in parallel when the harness has a subagent tool; without one, a single agent does all three parts in sequence."
 ---
 
 # Punchcard — the design review
@@ -40,7 +40,7 @@ architectural shape, strictly read-only:**
 - Never create worktrees, never run `git checkout`/`switch`/`stash`/`reset`/
   `restore`, never edit tracked repository files (File mode / `--review` may
   write **only** the single user-requested review file), and never run builds or
-  tests. The three readers of step 2 are the only subagents, and the same rule
+  tests. The two readers of step 2 are the only subagents, and the same rule
   binds them.
 - Read only the diff, description, touched/neighboring files at the reviewed
   revision, `CLAUDE.md`/`AGENTS.md`, package manifests, and the `git log` of
@@ -82,42 +82,50 @@ in one line. Read the description and commits first.
 - **Explicit branch/range (`<head> != HEAD`):** pin `<base>` and `<head>` SHAs; read via `git show <head>:<path>` (and `<base>:<path>`) and search via `git grep -n <pat> <head>`. Never check out or create worktrees.
 - **Remote PR/MR URL not local:** fetch diff/metadata via `gh`/`glab`, pin `headRefOid`/`baseRefOid`, and read files via `gh api repos/<o>/<r>/contents/<path>?ref=<head>` (or read-only `git fetch --no-tags <remote> pull/<n>/head` + `git show FETCH_HEAD:<path>`).
 
-### 2. Send three readers through the question sheet
+### 2. Two readers and you, one question sheet
 
-`QUESTIONS.md` has three parts: place, shape, price. Dispatch three subagents
-in one message, one per part, on the model you are running on, in the
-foreground when the tool lets you choose (`run_in_background: false`). In the
-same message read the description and the diff yourself, so that everything
-arrives together. Leave the sheet and the rest of the files to the readers. If
-they run in the background anyway, their return resumes you: never `sleep`,
-poll or set a timer for them. Give each one:
+`QUESTIONS.md` has three parts: place, shape, price. Place and shape go to two
+subagents, dispatched in one message on the model you are running on. Price is
+yours, because it holds the description against the code, and you read both
+anyway. Give each reader:
 
 - the repository path, `<base>` and `<head>`, how to read `<head>` (step 1), and
   where the description is;
-- the path to `QUESTIONS.md` and its part number: it reads the rules at the top
-  and answers that part only;
+- the path to `QUESTIONS.md` and its part: it reads the rules at the top and
+  that part, and nothing else of the sheet;
 - the read-only discipline above, and no subagents of its own;
-- what to return, and nothing else:
-  - one line per question: `Q4 · path:line — what is there`, or
-    `Q4 · does not apply — why`;
-  - then its candidates, strongest first: question and principle number,
-    `path:line`, the offending lines copied from `<head>`, who pays and how, the
-    better shape with the `path:line` of what it would reuse, and why the
-    *Unless* does not cover it. No verdict, no severity, no card.
+- what to return, and nothing else: the answers as the rules ask for them, then
+  its candidates, strongest first. A candidate is four short lines: question and
+  principle number with `path:line`; who pays and how; the better shape with the
+  `path:line` of what it would reuse; why the *Unless* does not cover it. No
+  quoted code, no verdict, no severity, no card.
+
+While they read, answer part 3 yourself by the same rules, in your notes. Leave
+the files parts 1 and 2 need to the readers. Then wait for both: do not `sleep`,
+poll or set a timer, their return resumes you.
 
 Without a subagent tool, do the three parts yourself in sequence, each one from
 the diff again and not from what the last part concluded.
 
-### 3. Judge every candidate against its chapter
+### 3. The whole first, then every candidate against its principle
 
-You are the one judge. Merge candidates that name the same defect, then open, in
-one batch, the chapter of every principle they cite (`1.4` is in `01-….md`) in
+You are the one judge. Read the readers' answers, not only their candidates: an
+answer that says somebody loses something, or that the line at fault is
+somewhere else, is a candidate even when the reader let it go.
+
+**Settle the whole before the parts.** One sentence each: what is wrong today,
+and which line produces it; what this change does about it, and in which layer;
+who gets less than before. When the first two name different places, or the
+third names anybody, that is your first candidate (`11.5`, `3.6`), and it
+usually outweighs the rest.
+
+Then merge candidates that name the same defect, and open, in one batch, every
+principle they cite (`1.4` is under `### 1.4` in `01-….md`) in
 `../punchcard/constitution/` (anchored to this `SKILL.md` file's directory),
 along with `../punchcard/constitution/SOURCES.md` to map `**Sources:**` numbers
-to exact authors and book titles. For each candidate read the principle whole,
-both `**Finding:**` and `**Unless:**`: the sheet carries only a short form.
-Then re-open its `path:line` yourself. A candidate whose line does not say what
-the reader claimed dies here.
+to exact authors and book titles. Read the principle whole, both `**Finding:**`
+and `**Unless:**`: the sheet carries only a short form. Re-open each `path:line`
+yourself. A candidate whose line does not say what the reader claimed dies here.
 
 If the sibling `../punchcard/constitution/` directory is missing (incomplete
 manual install), stop and tell the user in one line that `skills/punchcard/`
@@ -125,8 +133,8 @@ must be installed beside `skills/punchcard-design/`. If the directory exists
 (older `punchcard` install) but `SOURCES.md` is missing, continue the review and
 omit book citations rather than guessing from memory.
 
-If the readers bring no candidate, skip the chapters and build your green check
-table from their answers and the code.
+If nothing is a candidate, skip the constitution and build your green check table
+from the answers and the code.
 
 ### 4. Apply the 5-point Design Gate
 

@@ -4,10 +4,11 @@
 
 - **`/punchcard:design` searches by the books.** The five lenses are gone. A new
   sheet, `skills/punchcard-design/QUESTIONS.md`, turns the constitution into 38
-  questions, each with where to look and when it does not count. Three read-only
-  readers answer a part each, in parallel; one judge opens the chapters behind
-  their candidates and applies the same gate as before. Verdicts, cards, `Next:`
-  lines, File mode and re-reads are unchanged.
+  questions, each with where to look and when it does not count. Two read-only
+  readers and the judge answer a part each, in parallel. The judge settles the
+  whole first, then opens the principle behind every candidate and applies the
+  same gate as before. Verdicts, cards, `Next:` lines, File mode and re-reads
+  are unchanged.
 
 ## 2.2.0 — 2026-12-08
 

@@ -1,23 +1,25 @@
 # The question sheet
 
-38 questions taken from `../punchcard/constitution/`, in three parts, one part
-per reader. The number in brackets is the principle a question comes from.
-Principles that would send you to the same code share a question.
+38 questions taken from `../punchcard/constitution/`, in three parts. The number
+in brackets is the principle a question comes from. Principles that would send
+you to the same code share a question.
 
-**Rules for a reader**
+**Rules for whoever answers**
 
 - Read the description and the whole diff first. Then answer every question of
   your part, in order.
-- An answer is a line of code: `path:line` at `<head>` and what is there. If
-  the change has nothing the question is about: "does not apply", and why.
-  "Looks fine" is not an answer.
+- One line per answer, 25 words at most: `Q4 · path:line — what is there`, the
+  line at `<head>`. Questions the change has nothing for share one last line:
+  `N/A: 16 reads no environment, 17 adds no type`. "Looks fine" is not an
+  answer.
 - Each question says where to look. Look there: run the grep, open the caller,
-  open the file next door. Read the function you need, not the whole file, and
-  send independent greps and reads together.
-- Bad news that the *Unless* does not cover is a candidate. Collect them all;
-  someone else judges.
-- The description is a claim, not an answer. "Known trade-off" and "on purpose"
-  never settle a question; the code does.
+  open the file next door. Read the function you need, not the whole file, cap
+  what a grep prints, and send independent greps and reads together.
+- An answer that fits its *Candidate* line is a candidate. Do not explain it
+  away. "The description says so", "a known trade-off", "on purpose" and "it
+  comes from upstream" are no excuse. Only the *Unless* is, and you quote the
+  line that proves it.
+- Collect every candidate; the judge cuts.
 - Shape only. No bug you would have to run to see, no missing test, no style.
 
 ## Part 1. Place: does it live where it should?
@@ -27,8 +29,9 @@ Most answers are outside the diff: callers, siblings, history.
 1. **Where is the wrong value produced, and did the fix land there?** (11.5)
    Follow the bad value from the symptom back to the line that makes it.
    *Candidate:* a guard or special case sits where the symptom showed, and the
-   line that produces it is untouched. *Unless* it is labelled containment and
-   names the real fault, or the caller really does pass garbage.
+   line that produces it is untouched, here or upstream. *Unless* the caller
+   really does pass garbage, or it is an emergency stop that says so and names
+   the real fault.
 2. **Which way does each new import point?** (3.1) Read the imports the diff
    adds, then grep who imports the changed file. *Candidate:* policy names a
    mechanism (driver, ORM, HTTP or SDK type), a lower layer names an upper one,
@@ -42,7 +45,7 @@ Most answers are outside the diff: callers, siblings, history.
 4. **Does this rule already live somewhere else?** (1.4) Grep the repository
    for the diff's literals, patterns, field lists, units and error texts.
    *Candidate:* there is another copy, and one side can change and leave the
-   other silently wrong. Quote both. *Unless* the two only look alike and
+   other silently wrong. Cite both. *Unless* the two only look alike and
    change for different reasons, or the diff names one short-lived copy.
 5. **How does the code next door already do this?** (1.7, 2.3, 2.4) Open two
    siblings of the changed file. Grep for the project's or framework's own
@@ -62,9 +65,9 @@ Most answers are outside the diff: callers, siblings, history.
    *Unless* both sides sit in one module, or a check exists: name it.
 8. **Who relied on the behavior this changes?** (3.6) List what a caller could
    observe before: order, default, error text, timing, a returned mutable. Grep
-   every reader of it, not the first one. *Candidate:* a reader depends on the
-   old behavior and the diff does not say so. *Unless* it is a pure addition,
-   or every consumer moves in this diff.
+   every reader of it, not the first one. *Candidate:* somebody loses what they
+   relied on, whether or not the description admits it. *Unless* it is a pure
+   addition, or every consumer moves in this diff.
 9. **Which one decision had to be edited in several modules?** (9.1, 10.7)
    Read the file list for the same field, variant or rule. *Candidate:* the
    edits exist only because of each other; name the module that should have
@@ -145,14 +148,16 @@ with one real call site of each.
 
 ## Part 3. Price: what does it cost later?
 
-Hold the description's claims against the code. Then follow what is stored,
-what grows and what leaves the process.
+The judge's own part. Hold the description's claims against the code. Then
+follow what is stored, what grows and what leaves the process.
 
 24. **Which promise does nothing in the code hold?** (11.2) Take each "only",
     "always", "never", "nobody uses" and "safe" in the description and the
     comments. Find the type, constraint or single door that enforces it, or
-    grep for a counter-example. *Candidate:* there is no such line, or the grep
-    finds one. *Unless* the claim is that one input now works: tests cover that.
+    grep for a counter-example. *Candidate:* there is no such line, it checks
+    something that only stands in for the promise, or the grep finds a
+    counter-example. *Unless* the claim is that one input now works: tests cover
+    that.
 25. **Which measurement pays for this cache, copy or fast path?** (1.6) Find
     the number and what it was measured on. *Candidate:* there is none, it
     comes from a load nobody has, or the faster version no longer means the
@@ -210,10 +215,10 @@ what grows and what leaves the process.
     Look for flags, shims, deprecated functions, an old path still reachable.
     *Candidate:* no owner and no end. *Unless* it is a permanent switch that
     says so. A shim with no outside users is itself the candidate.
-38. **What does this give up, and where is that written?** (9.7, 10.2, 11.8)
-    Name the cost the description skips, and who pays it. *Candidate:* a
-    shortcut or trade-off nobody states. *Unless* it is a routine change inside
-    one module.
+38. **What does this give up, and who pays?** (9.7, 10.2, 11.8) Name the cost
+    and the payer, whether the description states it or skips it. *Candidate:*
+    nobody states it, or it is stated and lands on somebody else's case.
+    *Unless* it is a routine change inside one module.
 
 Left out on purpose: 9.3 and 9.4 (tests as evidence belong to `/punchcard`),
 11.1 and 11.3 (how to write a review, not where to look).

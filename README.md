@@ -313,14 +313,15 @@ session or another agent. Every verify ends on one of three lines:
 
 **Design review.** `/punchcard:design` is the read-only architectural pass that
 runs ahead of `/punchcard` and `/punchcard:verify` (no worktrees, no builds, no
-test runs). Three read-only readers split a sheet of 38 questions taken from the
-constitution ([`QUESTIONS.md`](skills/punchcard-design/QUESTIONS.md)): does the
-change live where it should, is each new piece worth having, what does it cost
-later. Every question gets a `path:line` or a reason why it does not apply. One
-judge then opens the chapter behind each candidate, tests it against that
-principle's *Unless* and a five-point design gate, and holds the PR
-description's premises against the code. Each surviving card uses the open
-code-first layout
+test runs). It walks a sheet of 38 questions taken from the constitution
+([`QUESTIONS.md`](skills/punchcard-design/QUESTIONS.md)): does the change live
+where it should, is each new piece worth having, what does it cost later. Two
+read-only readers take the first two parts, the judge the third, and every
+question gets a `path:line` or a reason why it does not apply. The judge then
+settles the whole (what is wrong today, which line produces it, who gets less
+than before), opens the principle behind each candidate and tests it against
+that principle's *Unless* and a five-point design gate. Each surviving card uses
+the open code-first layout
 (`🔴 NOW IN PR` → `🟢 TARGET SHAPE (sketch)`) with canonical book citations
 from `constitution/SOURCES.md` and ends on a machine-readable `Next:` line. In
 File mode (`--output <path>` / `--review <path>`), a hidden marker

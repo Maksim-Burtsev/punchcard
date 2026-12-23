@@ -21,8 +21,9 @@ repository's default branch.
 Follow `skills/punchcard-design/SKILL.md` completely — including its read-only
 discipline (no worktrees, no builds, no tests), revision-pinned acquisition for
 branches and PR/MR URLs, state checks and delta-scoped re-read rules when an
-earlier design marker exists, the three read-only readers and their question
-sheet, chapter reads for every candidate before judging, the five-point design gate,
+earlier design marker exists, the question sheet with its two read-only readers,
+the principle behind every candidate read whole before judging, the five-point
+design gate,
 verified `path:line` snippets, canonical book citations, verdict ladder, and
 exact closing `Next:` line. Render in the conversation (or write to
 `--output <path>` in File mode); this command does not post into a PR/MR.
