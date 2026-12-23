@@ -12,7 +12,8 @@ Principles that would send you to the same code share a question.
   the change has nothing the question is about: "does not apply", and why.
   "Looks fine" is not an answer.
 - Each question says where to look. Look there: run the grep, open the caller,
-  open the file next door. Send independent greps and reads together.
+  open the file next door. Read the function you need, not the whole file, and
+  send independent greps and reads together.
 - Bad news that the *Unless* does not cover is a candidate. Collect them all;
   someone else judges.
 - The description is a claim, not an answer. "Known trade-off" and "on purpose"

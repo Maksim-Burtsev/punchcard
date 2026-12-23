@@ -85,7 +85,12 @@ in one line. Read the description and commits first.
 ### 2. Send three readers through the question sheet
 
 `QUESTIONS.md` has three parts: place, shape, price. Dispatch three subagents
-in one message, one per part, on the model you are running on. Give each one:
+in one message, one per part, on the model you are running on, in the
+foreground when the tool lets you choose (`run_in_background: false`). In the
+same message read the description and the diff yourself, so that everything
+arrives together. Leave the sheet and the rest of the files to the readers. If
+they run in the background anyway, their return resumes you: never `sleep`,
+poll or set a timer for them. Give each one:
 
 - the repository path, `<base>` and `<head>`, how to read `<head>` (step 1), and
   where the description is;
@@ -99,10 +104,6 @@ in one message, one per part, on the model you are running on. Give each one:
     `path:line`, the offending lines copied from `<head>`, who pays and how, the
     better shape with the `path:line` of what it would reuse, and why the
     *Unless* does not cover it. No verdict, no severity, no card.
-
-While they read, read the description, the diff and the changed files yourself,
-so that judging starts when the last one returns. Never end your turn while a
-reader is still running.
 
 Without a subagent tool, do the three parts yourself in sequence, each one from
 the diff again and not from what the last part concluded.
