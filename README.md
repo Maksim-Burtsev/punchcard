@@ -196,14 +196,17 @@ twice. The [stability benchmark](benchmarks/stability-2026-08.md) records it as
 
 ## How it reviews
 
-Search and judgement run in different places. First, `main` and the PR are
-checked out as scratch worktrees and an evidence pack (`pack.md`: commits,
-changed files, whole-function diff, and repo uses of changed symbols with
-tests apart) is built once for every pass. Your working tree stays read-only,
-and the worktrees are removed at the end (or swept by the next review if a
-run dies halfway). Three read-only finders then read the change independently —
-opening any file or dependency, never building or running code — and return
-candidates plus probe requests:
+Search and judgement are different jobs, so they run in different places.
+First the comparison is prepared once: `main` and the PR checked out as
+worktrees in a scratch directory, the environment found and checked in
+each, and one short context pack every pass starts from. Your working
+tree is read-only throughout — nothing stashed, checked out or reverted
+in it — and the worktrees are removed when the review ends; a review
+killed halfway leaves its scratch directory to be swept by the next one in
+the same repository. Then three
+finders read the same diff independently and return candidates, not
+findings. In a compiled project they never build it: the judge builds it
+once, while they read, and runs what they ask for.
 
 | Pass | Reads the diff as | Returns |
 |---|---|---|
@@ -211,16 +214,18 @@ candidates plus probe requests:
 | 2 | every guarantee a deleted line used to make | the place the new code makes it again, or doesn't |
 | 3 | every changed behavior | the test that goes red when it is reverted, or the missing case |
 
-While they read, the coordinator loads the constitution chapters and warms
-one build; when they return, it runs the probes that decide a finding or
-severity, judges against the constitution, and renders verdict, table and cards.
+One judge then holds the candidates against the constitution, runs `main`
+and the PR on the input that matters, and renders what survives: verdict,
+summary table, one card per finding.
 
-A small, shallow diff skips the fan-out: the reviewer runs the same three
-passes sequentially at a fraction of the cost. Large or deep diffs (rewired
-control flow, behavior moved between layers, tests edited alongside a
-semantic change) use the three-finder pipeline; without subagents, passes run
-in sequence in one session. On Opus 5.5 the median review cost $0.56 inline
-and $2.26 fanned out.
+A small, single-concern diff skips the fan-out entirely: the reviewer runs
+the same three passes itself, in sequence — same readings, same rules, a
+fraction of the cost. The full three-finder pipeline runs when the diff is
+large, or small but deep — rewired control flow, behavior moved between
+layers, tests edited alongside a semantic change. Where the harness has no
+subagents, the three passes run one after another in the same session —
+the same review, only slower. On Opus 5.5 the median review cost $0.56
+inline and $2.26 fanned out.
 
 ## See it
 
@@ -295,18 +300,17 @@ command that runs it — so the agent that fixes the finding runs the same
 proof. The worktrees and build outputs are still removed.
 
 **Verify.** `/punchcard:verify` is the look after the fixes, and a different
-job from a full review. It runs inline in one agent (no finders) and answers
-three questions: was each finding fixed
-(the review's proof re-run at the new `HEAD`, plus one sibling input per
-fixed blocker, so a guard keyed to the reported input stays open); did a
-fix break something (two passes over the fix delta only); is a fix fighting its
-mechanism (a new blocker that breaks an earlier finding's invariant gets
-`🔴 Wrong shape. Stop patching <X>.`, not another patch). Code the full
-review already read gets no new cards. Two rounds at most, counted in a
-hidden line stored with the review, so the next round can run in another
-session or another agent. Every verify ends on one of three lines:
-`Next: merge.`, `Next: fix #N, then verify (1 of 2 left).`, or
-`Next: stop — hand to a human.`
+job from a full review, done by one agent. It answers three questions: was
+each finding fixed (the review's proof re-run at the new `HEAD`, plus one
+sibling input per fixed blocker, so a guard keyed to the reported input stays
+open); did a fix break something (two passes over the fix delta only); is a
+fix fighting its mechanism (a new blocker that breaks an earlier finding's
+invariant gets `🔴 Wrong shape. Stop patching <X>.`, not another patch). Code
+the full review already read gets no new cards. Two rounds at most, counted
+in a hidden line stored with the review, so the next round can run in another
+session or another agent. Every verify ends on one of three lines: `Next:
+merge.`, `Next: fix #N, then verify (1 of 2 left).`, or `Next: stop — hand to
+a human.`
 
 **Design review.** `/punchcard:design` is the read-only architectural pass that
 runs ahead of `/punchcard` and `/punchcard:verify` (no worktrees, no builds, no

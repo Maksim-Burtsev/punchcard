@@ -181,141 +181,192 @@ directory and posting rules, and names each one where it does.
    process is the same, only delivery changes (see File mode).
 2. **Intent first.** Read the MR/PR description, commit messages, or task.
    You review the change against what it claims to do.
-3. **Prepare once.** Every pass reads the code before and after the change.
-   Prepare the worktrees and one shared evidence pack before anything is
-   dispatched: every pass reads from them, and only you — the coordinator —
-   ever build or run code.
+3. **Prepare once.** Every pass compares the code before and after the
+   change, and a finder left to work that out alone pays for it again —
+   the interpreter, the test command, a way to get the base — while
+   three finders improvising in one checkout revert files under each
+   other's feet. So you prepare the comparison once, before anything is
+   dispatched, and every pass starts from it.
 
    *Two trees.* Pin the base and head shas and write both down. Base is
    `HEAD` for uncommitted work, `git merge-base <default> HEAD` for a
-   branch, and the merge-base of the PR's head with its target branch for a
-   PR. Head is the branch or PR head — fetch it first when not local
-   (`git fetch origin pull/<n>/head` on GitHub, `merge-requests/<n>/head` on
-   GitLab; `--unshallow` a shallow clone before `merge-base`) — and for
-   uncommitted work the sha `git stash create` prints (staged and unstaged,
-   touching neither tree, index nor stash list; copy in any untracked file
-   the change needs). Run the helper next to this `SKILL.md`:
-   `scripts/scratch.sh init <repo> <base> <head> --pid $PPID` (adding
-   `--target <repo>/target` when `<repo>/target` exists): it sweeps dead
-   scratch dirs of this repo, creates `punchcard-XXXXXX` under `$TMPDIR`
-   with its owner marker (in an agent's shell `$PPID` is the harness), adds
-   detached `base` and `head` worktrees, and prints `<scratch>`. With no
-   local repository, read files at head through whatever opened the PR and
-   run only what works without a checkout. Without the helper, follow the
-   same rules by hand: sweep `$TMPDIR/punchcard-*` belonging to this repo
-   only when its `.punchcard-owner` pid is dead (`! kill -0 <pid>`) or, with
-   no marker/pid, older than 24 hours (never touch a live owner); then
-   `mktemp -d "${TMPDIR:-/tmp}/punchcard-XXXXXX"`, write `.punchcard-owner`
-   (`repo=` physical `--git-common-dir`, `started=$(date -u +%s)`,
-   `pid=$PPID`), and `git worktree add --detach` `base` and `head`.
+   branch, and the merge-base of the PR's head with its target branch for
+   a PR. Head is the branch or PR head — fetch it first when it is not
+   local (`git fetch origin pull/<n>/head` on GitHub,
+   `merge-requests/<n>/head` on GitLab; `--unshallow` a shallow clone
+   before asking for a merge-base) — and for uncommitted work the sha
+   `git stash create` prints: a commit of the working tree, staged and
+   unstaged, written without touching the tree, the index or the stash
+   list; copy in any untracked file the change needs. Both go in a
+   scratch directory outside the user's tree, made by the helper next to
+   this file:
+   `scripts/scratch.sh init <repo> <base> <head> --pid $PPID`. It sweeps
+   what earlier reviews of this repository left behind, makes
+   `punchcard-XXXXXX` under `$TMPDIR`, writes its owner marker, adds
+   `base` and `head` as detached worktrees, and prints the directory.
+   Pass `$PPID` on the command line you run: in an agent's shell that is
+   the harness, which lives as long as the review. A PR with no local
+   repository: read files at its head sha through whatever opened it, as
+   the brief does, and run only what can run without a checkout.
 
-   *The evidence pack, once.* Run the helper next to `scratch.sh` (resolve
-   `scripts/` relative to this `SKILL.md`'s directory):
-   `scripts/pack.sh <scratch> <base> <head>`. It writes `<scratch>/pack.md`
-   and prints its path: commit list and changed files with `+/-` counts,
-   whole-function diff (`git diff -W`), and repo-wide `git grep -n` uses of
-   each changed function, type or constant with tests listed apart — each
-   section capped and every cut named. If `pack.sh` fails, carry on without
-   it.
+   Without the helper, the same rules by hand. Sweep first: a
+   `punchcard-*` directory in `$TMPDIR` whose marker names this
+   repository — or, with no marker, that holds a worktree this repository
+   has registered — is removed only when its owner pid is dead
+   (`! kill -0 <pid>`). No marker or no readable pid: only when the
+   directory is more than 24 hours old, never sooner — a coordinator can
+   sleep four hours mid-review. A live owner is a concurrent review;
+   never touch it. Then `mktemp -d "${TMPDIR:-/tmp}/punchcard-XXXXXX"`, a
+   `.punchcard-owner` file in it with `repo=` (the physical path,
+   `cd "$(git rev-parse --git-common-dir)" && pwd -P` from inside the
+   repository — the sweep compares it as a string), `started=`
+   (`date -u +%s`) and `pid=$PPID`, one per line, and
+   `git worktree add --detach <scratch>/base <base>`, the same for head.
 
-   *The user's tree is read-only.* Never run `git stash` (`stash create`
-   above is the one safe form), `checkout`, `switch`, `reset` or `restore`
-   in the user's tree, never edit a file in it, and never run code or tests
-   there. Never edit or revert files in `base` or `head` either: any edit or
-   revert gets its own throwaway worktree,
-   `git worktree add --detach <scratch>/exp-<n> <base or head sha>`,
-   reverting there with `git checkout <base sha> -- <file>`.
+   *The user's tree is read-only.* Never run `git stash` — anywhere: its
+   list is shared by every worktree of the repository; `stash create`
+   above is the one form that writes nothing but a commit — nor
+   `checkout`, `switch`, `reset` or `restore` in the user's tree, never
+   edit a file in it and never run the code or its tests there — not to
+   revert, not for a moment. It may hold work that exists nowhere else. Base and head are read-only too, because
+   the other passes are reading them: an experiment that reverts or
+   edits code gets its own throwaway worktree,
+   `git worktree add --detach <scratch>/exp-<n> <base or head sha>`, and
+   reverts there with `git checkout <base sha> -- <file>`.
 
-   *The context pack* handed verbatim to every finder and kept by you: the
-   target and its intent in one line; `base` and `head` shas and worktree
-   paths (plus where installed dependency source lives, e.g. `.venv` or
-   `node_modules`); and the path to `<scratch>/pack.md` (or changed files
-   with `+/-` counts if `pack.sh` failed). Finders start from `pack.md` and
-   do not re-derive what it holds.
+   *The environment, once.* Find the toolchain and the command that runs
+   one test — `PYTHONPATH=src pytest tests/x.py -k name -q`,
+   `go test ./pkg -run Name`, `npx vitest run file -t name` — and run it
+   once in each tree on a real test, so the command passed on is one
+   that worked. In a compiled project (Rust, Go, C++, Java, Swift) do not
+   make the finders wait for that: send them out first and build while they
+   read (step 4). Dependencies that live in the tree (`.venv`,
+   `node_modules`) are reused by the other trees through the same
+   interpreter or a symlink, not installed twice — but only when the
+   diff touches no manifest or lockfile (`pyproject.toml`,
+   `requirements*.txt`, `uv.lock`, `poetry.lock`, `package.json`,
+   `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lock*`). When
+   it does, base and head need different dependencies: each tree installs
+   its own, or the comparison is recorded as not run. Then check that
+   each tree runs its own code, not the copy the shared environment
+   points at: an editable install imports the user's tree from anywhere,
+   and a "main vs PR" run that imports the PR twice proves nothing. Ask
+   the interpreter where the changed module came from, in each tree.
+   When the environment cannot be made to run, record that once; every
+   pass then traces by reading and says so.
 
-   *One place runs code: the coordinator.* Do not build or run tests before
-   step 4 — finders only read. Warm the environment while parallel finders
-   read (step 4), or in step 6 after sequential passes finish when a probe
-   needs to run: find the toolchain and one-test command
-   (`PYTHONPATH=src pytest tests/x.py -k name -q`, `go test ./pkg -run Name`,
-   `npx vitest run file -t name`) and warm one build in `head` (and `base`
-   if needed). Reuse `.venv` or `node_modules` only when the diff touches no
-   manifest or lockfile (`pyproject.toml`, `requirements*.txt`, `uv.lock`,
-   `poetry.lock`, `package.json`, `package-lock.json`, `pnpm-lock.yaml`,
-   `yarn.lock`, `bun.lock*`); otherwise each tree installs its own or the
-   comparison is `"not executed"`. Ask the interpreter where the changed
-   module came from in each tree so an editable install never imports the
-   user's tree twice. Build output is per tree: `base`, `head` and `exp-*`
-   each use `CARGO_TARGET_DIR=<tree>/target`, seeded from the user's
-   `target/` via `scripts/scratch.sh seed-target` or `init --target` (APFS
-   `cp -c -R` on one volume, empty elsewhere; `target/debug/<bin>` is
-   unhashed, so sharing one directory runs whichever tree built last). The
-   user's `target/` is only read; `GOCACHE` is safe to share. If the
-   environment cannot run, record that once.
+   Build output is per tree. Never give `base` and `head` one
+   `CARGO_TARGET_DIR`: cargo locks it, so parallel passes queue behind
+   each other, and `target/debug/<bin>` is unhashed, so both trees run
+   whichever binary was built last — importing the PR twice again. Each
+   tree, `exp-*` included, builds with `CARGO_TARGET_DIR=<tree>/target`,
+   seeded from the user's `target/` by
+   `scripts/scratch.sh seed-target <user target> <tree>/target` (or
+   `init --target <user target>`), an `exp-<n>` from `<scratch>/head/target`
+   once that is built: a copy-on-write clone (`cp -c -R`) on
+   one APFS volume, an empty directory anywhere else, because off APFS
+   `cp -c` silently copies byte for byte and a `target/` can be
+   gigabytes. The user's `target/` is only ever read. `GOCACHE` is
+   content-addressed and safe to share: leave it where it is.
 
-   *Cleanup* runs in step 9 (and on early stop):
-   `scripts/scratch.sh cleanup <repo> <scratch>` removes every worktree
-   under `<scratch>` via `git worktree remove --force` (never `prune`, which
-   drops the user's own stale entries), then `<scratch>`.
+   *The context pack* is one short block, handed verbatim to every
+   finder and kept by you: the target and its intent in one line; base
+   and head shas with their paths; the changed files with `+/-` counts;
+   the one-test command and the example that passed; how to run one
+   input against base and against head — which tree, which interpreter,
+   and the check that each imports its own code; what is known not to
+   run. Finders do not re-derive what the pack states.
 
-   The shortcut and sequential passes start from the same trees and `pack.md`.
-4. **Triage, then search in three independent passes (reading only).** Size
-   the change before dispatching anything, and size it by what it does, not
-   only by how long it is. A diff earns the no-fan-out shortcut only when
-   both are true: it is small — under about a hundred changed lines across a
-   couple of files — and shallow: one concern, no change to how anything is
-   dispatched, routed, or decided. A small, purely mechanical change set
-   (one hat: rename, move, dependency bump, formatting sweep) also
-   qualifies; a large sweep keeps the pipeline and step 1's huge-diff rule.
-   Complexity overrides size in one direction: a diff that rewires control
-   flow, moves behavior between layers or files, changes what a framework
-   matches or dispatches, or edits tests alongside a semantic change gets
-   the full pipeline however few lines it touches. When in doubt, fan out.
+   *Cleanup* runs at the point step 9 gives it, and a review stopped
+   partway runs it too: `scripts/scratch.sh cleanup <repo> <scratch>`.
+   It removes every worktree under the scratch directory with
+   `git worktree remove --force` (it works when the directory is already
+   gone; `prune` would also drop the user's own entries), then the
+   directory. What a crash leaves, the next review's sweep removes. The
+   user's repository is left with the worktrees it had.
 
-   On the shortcut, run the three read-only passes yourself in sequence,
-   starting each from `pack.md` and the diff again, as when no subagent tool
-   exists. Triage escalates one way: if a small diff proves deep mid-pass —
-   a value crosses into a dependency, a removed guarantee has no visible
-   home, a mechanical edit hides a behavior change — dispatch all three
-   subagents after all and keep the candidates you already collected. Triage
-   skips the dispatch, never a pass or a trace.
+   The shortcut and the sequential passes start from the same trees and
+   pack: they are cheap, and they make the main-vs-PR demonstration
+   safe however the passes run.
+4. **Triage, then search in three independent passes.** Size the change
+   before dispatching anything, and size it by what it does, not only by
+   how long it is. A diff earns the no-fan-out shortcut only when both
+   are true: it is small — as a rule of thumb, under about a hundred
+   changed lines across a couple of files — and it is shallow: one
+   concern, no change to how anything is dispatched, routed, or decided.
+   A purely mechanical change set (one hat: a rename, a move, a
+   dependency bump, a formatting sweep) also qualifies while it stays
+   small enough to read whole; a large mechanical sweep keeps the
+   pipeline and step 1's huge-diff rule. Complexity overrides size in
+   one direction only: a diff that rewires control flow, moves a
+   behavior between layers or files, changes what a framework matches
+   or dispatches, or edits tests alongside a semantic change gets the
+   full pipeline however few lines it touches — line count measures
+   reading effort, and what the fan-out protects is search effort. When
+   in doubt, fan out.
 
-   The three passes below are independent readings of the same diff.
-   **Finders only read** (and so do sequential passes during step 4): each
-   starts with `<scratch>/pack.md` and may open any file and grep anywhere,
-   including installed dependency source (`pack.md` is a head start, not a
-   boundary). They do not build, run tests, or run code. When fanning out,
-   dispatch all three in parallel on your own model (cheaper finders lost a
-   blocker) and wait for all three to return — never end your turn, set a
-   timer or poll while one runs. While they read, warm one build in `head`
-   (and `base` if needed) and do step 5, so warm trees and loaded chapters
-   await their return. Hand each the context pack, the path to `pack.md`,
-   and its pass; each returns candidates only — `file:line`, mechanism,
-   concrete consequence traced to the end, and for any claim needing a run a
-   *probe request* (the input, the tree(s), the expected output, what it
-   would prove) — with no severity, verdict, card, or constitution read.
-   Without subagents, run all three read-only passes sequentially first
-   (reading `<scratch>/pack.md` up front, restarting each pass from
-   `pack.md` / the diff, and running zero builds, tests, or code until step
-   6 after step 5 loads the constitution): a reviewer who wrote down one
-   consequence of a value stops looking at it and misses the second. Two
-   passes explaining one line differently are two candidates; collect every
-   one for the gate.
+   On the shortcut, run the three passes yourself, in sequence, each
+   starting from the diff again, exactly as when no subagent tool is
+   available. On a change one screen tall the independence that
+   subagents buy protects nothing — you can hold all of it at once —
+   and their dispatch is most of what such a review costs. Triage moves
+   in one direction only: when the small diff proves bigger than it
+   looked mid-pass — a value crosses into a dependency, a removed
+   guarantee has no visible home, the mechanical change turns out to
+   hide a behavior change — stop and dispatch all three passes as
+   subagents after all; the candidates you already collected go to the
+   gate alongside theirs, and nothing is discarded. A triage decision
+   is never a reason to trace less, and never a reason to skip a pass:
+   the shortcut skips the dispatch, not the readings.
 
-   **Pass 1 — every value to its last consumer.** Read `pack.md` and open
-   the files the diff touches, then take each thing the change alters — a
-   value, a string key, a signature, a stored shape, a default — and trace
-   it in both directions until the trace ends. Forward: everyone who reads,
-   indexes, compares, groups, stores or dispatches on it, including code
-   outside this repository. The repository boundary is not a stopping point:
-   when the value is handed to a framework, a library or a vendor SDK, open
-   that package's installed source and read the code that consumes it.
-   Damage that lands inside a dependency is still this change's damage, and
-   it is the one you are most likely to miss. Tracing a value means every
-   read of it in that consumer, not the one read you already know about:
-   grep the package for the attribute and walk each hit. Backward: every
-   other path that reaches the thing the diff touches, not only the path the
-   diff demonstrates. Diffs lie by omission; never review one cold.
+   The three passes below are three
+   readings of the same diff, run by finders that do not see each other's
+   notes. When a subagent tool is available and triage chose the full
+   pipeline, dispatch them in parallel and
+   wait for all three to return before you judge — never end your turn,
+   set a timer or poll while a finder is still running; their return is
+   what resumes you. The wait is not idle: while the finders run, do step 5
+   yourself — match the routing table, load the chapters — so that when the
+   last finder returns, judging starts, not preparation. Run them on the
+   model you are running on — a cheaper finder was measured and it lost a
+   blocker no full-strength finder had ever missed. Give each the context
+   pack and its own pass, and have it
+   return candidates only — file, line, the mechanism, the concrete
+   consequence it traced to the end, and for each claim the command it ran
+   and what that printed, or the words "not executed" — with no severity,
+   no verdict and no card. Finders do not read the constitution; the
+   chapters are loaded once, by you, in step 5.
+
+   **In a compiled project finders read and never build:** three of them
+   building it side by side was nearly half of their time on a Rust
+   codebase. A claim that only a run can settle comes back as a *probe
+   request*: the input, the tree, and the output it expects. In the message
+   that dispatches them, start one build of `head` and its tests as a
+   background command; you run the requests in step 6.
+
+   When no subagent tool is available, run the three passes yourself in
+   sequence, starting each one from the diff again rather than from what
+   the last pass concluded. Independence is the whole point: a reviewer who
+   has written down one consequence of a value stops looking at that value,
+   and the second consequence — the one nobody else has — is the one that
+   gets lost. Two passes explaining the same line differently are two
+   candidates, not a duplicate; both go to the gate. Collect every
+   candidate — cutting is the gate's job, never the search's.
+
+   **Pass 1 — every value to its last consumer.** Open the files the diff
+   touches, then take each thing the change alters — a value, a string key,
+   a signature, a stored shape, a default — and trace it in both directions
+   until the trace ends. Forward: everyone who reads, indexes, compares,
+   groups, stores or dispatches on it, including code outside this
+   repository. The repository boundary is not a stopping point: when the
+   value is handed to a framework, a library or a vendor SDK, open that
+   package's installed source and read the code that consumes it. Damage
+   that lands inside a dependency is still this change's damage, and it is
+   the one you are most likely to miss. Tracing a value means every read of
+   it in that consumer, not the one read you already know about: grep the
+   package for the attribute and walk each hit. Backward: every other path
+   that reaches the thing the diff touches, not only the path the diff
+   demonstrates. Diffs lie by omission; never review one cold.
 
    **Pass 2 — every removed guarantee to its new home.** Read the diff from
    the other side. For every line it deletes or replaces, name the
@@ -332,31 +383,29 @@ directory and posting rules, and names each one where it does.
    changed behavior — a new branch, a widened effect, a new code path —
    that no test in the diff exercises, is a candidate: name the missing
    case, the input that reaches the branch and the assertion nobody makes
-   about it. Like Passes 1 and 2, this pass reads only and runs nothing;
-   when checking whether an existing test actually fails on revert or
-   reaches a branch requires execution, return a probe request (the test,
-   the revert or input, the expected outcome, what it would prove) for the
-   coordinator to run in step 6.
+   about it. This pass runs targeted experiments, not suites: a named test
+   or a single case, never a whole file, and at most three executions in
+   total — beyond that, name the missing case by reading. The one
+   revert-and-run experiment that decides a verdict belongs to the judge,
+   run once, in a throwaway worktree.
 
 5. **Route and load.** Match the diff against the routing table and read the
    matched constitution chapters plus `constitution/SOURCES.md`.
 6. **Judge.** Walk the core and the loaded chapters, collect candidate
-   findings, and run the probes that matter. You are the one place that runs
-   code: if you ran the passes sequentially and have not yet warmed the
-   environment, warm `head` (and `base` if needed) once now, then run the
-   probe requests — from the finders and from your own reading — that decide
-   a finding or a severity, one after another in the warm trees; edits and
-   reverts still happen only in throwaway `exp-<n>` worktrees. Every rule
-   about evidence holds in full — a BLOCKER needs the same proof as ever,
-   and any claim or probe request nobody ran is worded as `"not executed"`
-   (and marked `# (traced by reading, not run)` on a rendered card). Claims
-   about what a test would do are experiments, not inferences. Never write
-   "this test still passes if you revert the change" or "the existing suite
-   would stay green" unless you reverted it in an `exp-<n>` worktree and ran
-   that test. Without the run you may say what a test does not cover — the
-   uncovered case goes in the missing-tests table — and nothing about
-   whether it would pass. Read every assertion in a test you attack, not the
-   first few lines.
+   findings. Claims about what a test would do are experiments, not
+   inferences. Never write "this test still passes if you revert the
+   change" or "the existing suite would stay green" unless you reverted it
+   in a throwaway worktree and ran that test. Without the run you may say
+   what a test does not cover — the uncovered case goes in the
+   missing-tests table — and nothing about whether it would pass. Read
+   every assertion in a test you attack, not the first few lines.
+   A finder's executed demonstration is evidence: its command and output
+   stand as the run, and you re-run it only when the output decides a
+   verdict and you have a reason to doubt it — never to reproduce what is
+   already on the page. Your own runs go where no finder ran. In a compiled
+   project that is everywhere: run the probe requests that decide a finding
+   or its severity, several in one build where you can, and mark a claim you
+   did not run as traced by reading.
    One mandatory check before you leave this step: name the test that goes
    red if this change is reverted. If the diff adds a module, route or
    public function with no test, or changes behavior — a new branch, a
@@ -388,8 +437,8 @@ directory and posting rules, and names each one where it does.
    to the file.
 9. **End, in this order.** Cleanup comes before posting, so a run that
    dies after the post leaks nothing.
-   1. Your last probe or experiment has finished (and every finder has
-      returned).
+   1. The last execution — a finder's or your own experiment, or the
+      background build — has finished or been stopped.
    2. Run "Before you render, check these five", re-opening every cited
       `path:line` while `head` still exists.
    3. If posting, write the final render to a file outside the scratch

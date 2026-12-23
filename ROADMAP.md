@@ -55,9 +55,9 @@
 - [x] **9. Faster.** Punchcard now finds at least what `/code-review`
   finds, for more tokens and more minutes. The measurement went the
   other direction: the same recall at its speed or better. 1.2.0 took
-  the first half (judge prepares while finders read; probes later moved to
-  the coordinator); **adaptive depth** took the second: a triage —
-  a diff that is both small (~under 100 changed lines) and
+  the first half (the judge prepares while the finders search; pass 3
+  probes); **adaptive depth** took the second: a triage at the top of
+  step 3 — a diff that is both small (~under 100 changed lines) and
   shallow runs the three passes inline with no fan-out; complexity
   overrides size, escalation is one-way, and "when in doubt, fan out"
   is written into the rule. Measured twice, the way this item demanded:

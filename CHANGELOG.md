@@ -2,27 +2,14 @@
 
 ## Unreleased
 
-- **Shared evidence pack (`scripts/pack.sh`).** Added
-  `skills/punchcard/scripts/pack.sh <scratch> <base_sha> <head_sha>` (with
-  unit tests in `scripts/test_pack.py`), writing `<scratch>/pack.md` once per
-  review: commit list, changed files with `+/-` counts, whole-function diff
-  (`git diff -W`), and repo-wide `git grep -n` uses of changed functions,
-  types, and constants with test uses listed apart. Every section is capped
-  and announces any omitted commits, files, lines, or symbols by name; if
-  `pack.sh` fails, the review continues without it.
-- **Read-only finders and coordinator-only execution (`SKILL.md`).** Finders
-  (and sequential passes during step 4) now only read — starting from
-  `pack.md` and opening any file or installed dependency source — and return
-  *probe requests* instead of building, running tests, or running code
-  (replacing Pass 3's up-to-three test runs). Only the coordinator builds and
-  runs code: warming one build in `head` (and `base` if needed) while
-  parallel finders read, then running the probe requests that decide a
-  finding or severity in the warm trees (edits and reverts still isolated to
-  `exp-<n>` worktrees, unexecuted claims marked `"not executed"`, BLOCKER
-  proof bar unchanged).
-- **Inline `/punchcard:verify` (`VERIFY.md`).** Verify now runs all three
-  questions inline in one agent regardless of fix-delta size, without
-  dispatching finders. Round caps, verdicts, and `Next:` lines are unchanged.
+- **Finders no longer build a compiled project.** In Rust, Go, C++, Java or
+  Swift the three finders read, and return a probe request where only a run
+  can settle a claim. The coordinator sends them out first, builds the
+  project once while they read, and runs what decides a finding. Before,
+  three finders built the same Rust project side by side and spent nearly
+  half of their time waiting. Python and JavaScript reviews are unchanged.
+- **`/punchcard:verify` is one agent**, whatever the size of the fixes. Its
+  rounds, verdicts and `Next:` lines are unchanged.
 
 ## 2.2.0 — 2026-12-08
 
