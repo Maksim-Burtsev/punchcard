@@ -25,7 +25,7 @@ whatever coding agent you already work in.
 
 Two jobs, two commands: **`/punchcard`** proves regressions by running `main`
 and the change side by side, and **`/punchcard:design`** audits architectural
-shape read-only across five constitution lenses before the code ever reaches
+shape read-only through 38 questions from the books before the code ever reaches
 the regression pass ([Measured](#measured)).
 
 ## Install
@@ -313,12 +313,14 @@ session or another agent. Every verify ends on one of three lines:
 
 **Design review.** `/punchcard:design` is the read-only architectural pass that
 runs ahead of `/punchcard` and `/punchcard:verify` (no worktrees, no builds, no
-test runs, no subagents). It audits the PR description's premises and
-trade-offs across five constitution lenses (owning layer, module depth and
-indirection rent, single authoritative home and house patterns, measured
-complexity and resource bounds, change shape), reads 1–3 matched chapters of
-`constitution/` in full, and filters every candidate through a five-point
-design gate. Each surviving card uses the open code-first layout
+test runs). Three read-only readers split a sheet of 38 questions taken from the
+constitution ([`QUESTIONS.md`](skills/punchcard-design/QUESTIONS.md)): does the
+change live where it should, is each new piece worth having, what does it cost
+later. Every question gets a `path:line` or a reason why it does not apply. One
+judge then opens the chapter behind each candidate, tests it against that
+principle's *Unless* and a five-point design gate, and holds the PR
+description's premises against the code. Each surviving card uses the open
+code-first layout
 (`🔴 NOW IN PR` → `🟢 TARGET SHAPE (sketch)`) with canonical book citations
 from `constitution/SOURCES.md` and ends on a machine-readable `Next:` line. In
 File mode (`--output <path>` / `--review <path>`), a hidden marker

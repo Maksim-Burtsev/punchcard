@@ -2,7 +2,7 @@
 name: punchcard-design
 description: "Dedicated read-only architectural and software-design review of a diff, branch, or PR/MR grounded in thirty classic software engineering books: owning layer, symptom-vs-fault placement, module depth, indirection rent, single source of truth, measured complexity, and clean change shape. Strictly read-only — no builds, no test runs, no runtime proofs (that belongs to /punchcard). Use ONLY when the user invokes /punchcard:design, explicitly asks for a read-only design-only or architecture-only review without running code, or runs a bounded pre-review / pre-verify design gate."
 license: MIT
-compatibility: "Needs git and a shell; gh/glab only when opening a remote PR/MR URL. Requires the sibling constitution directory `../punchcard/constitution/` next to this skill directory (installed automatically by the plugin and by `npx skills add Maksim-Burtsev/punchcard` when all skills are installed). Strictly read-only: no worktrees, no builds, no test execution, no subagents."
+compatibility: "Needs git and a shell; gh/glab only when opening a remote PR/MR URL. Requires the sibling constitution directory `../punchcard/constitution/` next to this skill directory (installed automatically by the plugin and by `npx skills add Maksim-Burtsev/punchcard` when all skills are installed). Strictly read-only: no worktrees, no builds, no test execution. Sends three read-only readers in parallel when the harness has a subagent tool; without one, a single agent does their three parts in sequence."
 ---
 
 # Punchcard — the design review
@@ -12,7 +12,8 @@ own assumptions — they never ask whether the code should live here, in this
 shape, at all. Your judgment is grounded in 78 principles across 11 chapters
 (`../punchcard/constitution/`, relative to this `SKILL.md` file's directory)
 distilled from thirty classic engineering books and fifteen decided conflicts
-(`F1`–`F15`). Here the books drive how you search the diff.
+(`F1`–`F15`). Here the books drive how you search the diff: `QUESTIONS.md`, next
+to this file, turns them into 38 questions, and every one gets an answer.
 
 ## Boundary with `/punchcard`
 
@@ -38,11 +39,12 @@ architectural shape, strictly read-only:**
 
 - Never create worktrees, never run `git checkout`/`switch`/`stash`/`reset`/
   `restore`, never edit tracked repository files (File mode / `--review` may
-  write **only** the single user-requested review file), never run builds or
-  tests, and never spawn subagents.
+  write **only** the single user-requested review file), and never run builds or
+  tests. The three readers of step 2 are the only subagents, and the same rule
+  binds them.
 - Read only the diff, description, touched/neighboring files at the reviewed
-  revision, `CLAUDE.md`/`AGENTS.md`, package manifests, and targeted `git log`
-  when Lens 3 suspects repeated patching. Every `path:line` and snippet comes
+  revision, `CLAUDE.md`/`AGENTS.md`, package manifests, and the `git log` of
+  question 10. Every `path:line` and snippet comes
   from reading the reviewed `<head>` revision.
 
 ## The description is a proposal, never a settled decision
@@ -80,97 +82,50 @@ in one line. Read the description and commits first.
 - **Explicit branch/range (`<head> != HEAD`):** pin `<base>` and `<head>` SHAs; read via `git show <head>:<path>` (and `<base>:<path>`) and search via `git grep -n <pat> <head>`. Never check out or create worktrees.
 - **Remote PR/MR URL not local:** fetch diff/metadata via `gh`/`glab`, pin `headRefOid`/`baseRefOid`, and read files via `gh api repos/<o>/<r>/contents/<path>?ref=<head>` (or read-only `git fetch --no-tags <remote> pull/<n>/head` + `git show FETCH_HEAD:<path>`).
 
-### 2. Run the five architectural lenses
+### 2. Send three readers through the question sheet
 
-Walk the diff through all five lenses **in order**. Each lens requires a real
-read or grep action — never skip a lens because an earlier one found nothing,
-and never stop after finding one issue. Collect every candidate; cutting is the
-gate's job in step 4.
+`QUESTIONS.md` has three parts: place, shape, price. Dispatch three subagents
+in one message, one per part, on the model you are running on. Give each one:
 
-#### Lens 1 — Problem framing & owning layer
-*Core idea:* Fix the fault at its source, not the symptom; keep dependency
-edges pointing volatile → stable (`11.5`, `10.1`, `10.2`, `3.1`, `3.6`).
-- Read callers, downstream consumers, and doc comments on touched traits/APIs.
-- Flag a **generic/core layer** absorbing a workaround for one caller, plugin,
-  or upstream tool by dropping valid inputs other consumers rely on.
-- Flag **premature data/fidelity loss** at parse/ingest time that hides a
-  downstream formatting or serialization mismatch instead of fixing the
-  consumer (`3.6`, `11.5`).
-- Check imports: does policy/core code now import a volatile detail, or does a
-  lower layer branch on caller identity?
+- the repository path, `<base>` and `<head>`, how to read `<head>` (step 1), and
+  where the description is;
+- the path to `QUESTIONS.md` and its part number: it reads the rules at the top
+  and answers that part only;
+- the read-only discipline above, and no subagents of its own;
+- what to return, and nothing else:
+  - one line per question: `Q4 · path:line — what is there`, or
+    `Q4 · does not apply — why`;
+  - then its candidates, strongest first: question and principle number,
+    `path:line`, the offending lines copied from `<head>`, who pays and how, the
+    better shape with the `path:line` of what it would reuse, and why the
+    *Unless* does not cover it. No verdict, no severity, no card.
 
-#### Lens 2 — Module depth, indirection rent & caller burden
-*Core idea:* Boundaries must hide a secret and pay rent today; keep complexity
-on the implementer's side (`1.1`, `1.2`, `1.5`, `3.2`, `F1`).
-- Audit every new type, interface, wrapper, adapter, factory, config knob, and
-  **generic/parameterized helper** — grep its implementations and call sites.
-- Flag speculative indirection (one local call pattern / one implementation,
-  no hidden secret), shallow pass-through layers, or caller-side burden
-  (hidden call order, leaked internal lifecycle, repeated decoding at call sites).
+While they read, read the description, the diff and the changed files yourself,
+so that judging starts when the last one returns. Never end your turn while a
+reader is still running.
 
-#### Lens 3 — Single authoritative home, ambient state & house patterns
-*Core idea:* One authoritative home per fact; avoid ambient mutable state;
-duplicated knowledge and divergent house patterns are defects (`1.4`, `1.7`,
-`3.3`, `5.1`, `5.2`, `11.4`).
-- Read sibling modules, **other fields/methods on modified structs**, repo
-  `CLAUDE.md`/`AGENTS.md`, and package manifests.
-- Grep for: (1) **shadow/ambient/predicted state** duplicating what the
-  runtime, framework handle, or an existing field already tracks (`5.1`, `3.3`);
-  (2) a **broader sibling reuse/caching seam** on the same struct bypassed by a
-  narrow hack; (3) a **duplicated workaround, runtime patch, or encoding**
-  scattered across files (`1.4`, `1.7`); (4) **hand-rolled duplicates** of
-  verified repo/dependency primitives (`1.7`, `3.4` — never guess unread deps);
-  (5) **direct OS, `env`, `temp_dir`/filesystem, `process`, `thread`, or `clock`
-  calls** that bypass the repo's platform seam module or `AGENTS.md`
-  build-target rules on a reachable target (e.g., WASM/browser builds).
-- Optional hotspot check (only when repeated patching is suspected):
-  `git log -n 10 --oneline -- <file>`.
+Without a subagent tool, do the three parts yourself in sequence, each one from
+the diff again and not from what the last part concluded.
 
-#### Lens 4 — Measured complexity & resource bounds
-*Core idea:* Refuse structural cost bought with unmeasured speed; ship bounds
-with anything that grows with traffic (`1.6`, `6.5`, `11.2`).
-- For any new cache, memoization, deduplication, or fast path: inspect added
-  fragility (manual field projections, lifetime coupling, staleness) against
-  real measurements — including the PR's **own** numbers. Unmeasured speed or a
-  synthetic-only win on a core path fails `1.6` (`🟠`/`🔴`).
-- For traffic/input-driven tables, maps, queues, or eviction paths: flag
-  unbounded growth, O(N) lock-held scans on hot paths, or unenforced bounds.
+### 3. Judge every candidate against its chapter
 
-#### Lens 5 — Change shape & invariant ownership
-*Core idea:* One hat per edit; one door to invariant-bearing state; read diff
-scatter as boundary evidence (`4.4`, `9.1`, `9.2`).
-- Fire **only** on shape: mixed restructuring + behavior change (`9.2`), a
-  second door or hand-copied field projection that silently drifts (`4.4`,
-  `1.4`), or one logical change scattered in lockstep (`9.1`).
-- Never write cards or footers guessing runtime bugs (`/punchcard` owns that).
+You are the one judge. Merge candidates that name the same defect, then open, in
+one batch, the chapter of every principle they cite (`1.4` is in `01-….md`) in
+`../punchcard/constitution/` (anchored to this `SKILL.md` file's directory),
+along with `../punchcard/constitution/SOURCES.md` to map `**Sources:**` numbers
+to exact authors and book titles. For each candidate read the principle whole,
+both `**Finding:**` and `**Unless:**`: the sheet carries only a short form.
+Then re-open its `path:line` yourself. A candidate whose line does not say what
+the reader claimed dies here.
 
-### 3. Read matched constitution chapters in full
+If the sibling `../punchcard/constitution/` directory is missing (incomplete
+manual install), stop and tell the user in one line that `skills/punchcard/`
+must be installed beside `skills/punchcard-design/`. If the directory exists
+(older `punchcard` install) but `SOURCES.md` is missing, continue the review and
+omit book citations rather than guessing from memory.
 
-Before judging, pick the **1 to 3 constitution chapters** in
-`../punchcard/constitution/` (anchored to this `SKILL.md` file's directory)
-governing your strongest candidates and **read each file completely** — both
-`**Finding:**` and `**Unless:**` clauses — along with
-`../punchcard/constitution/SOURCES.md` to map `**Sources:**` numbers to exact
-authors and book titles. Never skim headings only. If the sibling
-`../punchcard/constitution/` directory is missing (incomplete manual install),
-stop and tell the user in one line that `skills/punchcard/` must be installed
-beside `skills/punchcard-design/`. If the directory exists (older `punchcard`
-install) but `SOURCES.md` is missing, continue the review and omit book
-citations rather than guessing from memory.
-
-| Candidate touches | Read full chapter |
-|---|---|
-| Wrong layer, symptom vs fault, unmeasured claim, hotspot history | `11-the-review-act.md` |
-| Module depth, speculative abstraction, duplication, unmeasured perf, house pattern | `01-complexity-and-module-design.md` |
-| Dependency direction, indirection rent, coupling strength, boundary leakage | `03-dependencies-boundaries-coupling.md` |
-| Domain types, single door to invariants, anemic rules | `04-domain-model-and-types.md` |
-| Single authoritative home, shadow state, consistency, storage vs domain shape | `05-data-state-consistency.md` |
-| Unbounded growth, eviction/locks, failure posture at boundaries | `06-failure-errors-resilience.md` |
-| Diff scatter, mixed refactor + behavior, undeclared shortcuts | `09-change-refactoring-legacy.md` |
-| Cost to undo, unstated trade-offs, process/ownership boundaries | `10-architecture-distribution.md` |
-
-If all five lenses found zero candidates on a clean, small change, skip loading
-chapters and verify your green check table directly from the code.
+If the readers bring no candidate, skip the chapters and build your green check
+table from their answers and the code.
 
 ### 4. Apply the 5-point Design Gate
 
@@ -214,7 +169,7 @@ never invent findings on a clean change.
 ## Verdict ladder
 
 **Start directly at the verdict heading (`## …`)** — zero preamble, zero status
-lines ("I've run all five lenses…", "Writing up the review…") before it. Follow
+lines ("The readers are back…", "Writing up the review…") before it. Follow
 with **strictly one short sentence** telling the author (or pipeline) what to
 do next:
 
@@ -462,8 +417,8 @@ one line and run a fresh full read at `0/2`.
      `❌ still open` at `2/2`, do not ask for a third reshape — keep it listed
      in the status table and card as unresolved, and end on `Next: proceed.`
      (unless a `🔴` or new `2/2` `🟠` governs `Next:`).
-   - **Q2. Did the delta introduce or worsen a structural hazard?** Run the five
-     lenses on the **delta only**. Inspect **every** direct OS, `env`,
+   - **Q2. Did the delta introduce or worsen a structural hazard?** Ask the
+     sheet's questions of the **delta only**, yourself, with no readers. Inspect **every** direct OS, `env`,
      `temp_dir`/filesystem, `process`, `thread`, or `clock` call the delta adds
      against the repo's platform seam module and `AGENTS.md` build-target rules,
      tracing which targets reach the touched function (do not stop after the
