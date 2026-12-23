@@ -329,9 +329,10 @@ runs to one full read (`0/2`) plus at most two re-reads (`1/2`, `2/2`; delta-onl
 unless history fell back, stopping on an unchanged commit unless `full` or
 uncommitted `working-tree` is passed), pairing one-to-one with `/punchcard` and
 its two verify rounds so bug-fix commits get checked for design rot before the
-next verify without ping-ponging. Median cost on Opus 5.5 medium: ~$0.50 in
-~62 s on full reads (~$0.43 in ~42 s across 8 guarded re-read runs; ~$0.44 in
-~51 s on 34 unguarded fix-delta full reads).
+next verify without ping-ponging. Median cost of a full read with the question
+sheet on Opus 5.6 medium: ~$0.84 in ~77 s (12 runs on six pull requests; v2.2.0's
+five lenses on the same six: ~$0.74 in ~58 s). Re-reads were measured with the
+lenses on Opus 5.5 medium: ~$0.43 in ~42 s across 8 guarded runs.
 
 <details>
 <summary><strong>The brief</strong> — an orientation before the review, still being road-tested</summary>
