@@ -4,10 +4,9 @@
 in brackets is the principle a question comes from. Principles that would send
 you to the same code share a question.
 
-**Rules for whoever answers**
+**Rules**
 
-- Read the description and the whole diff first. Then answer every question of
-  your part, in order.
+- Answer every question, in order.
 - One line per answer, 25 words at most: `Q4 · path:line — what is there`, the
   line at `<head>`. Questions the change has nothing for share one last line:
   `N/A: 16 reads no environment, 17 adds no type`. "Looks fine" is not an
@@ -19,7 +18,7 @@ you to the same code share a question.
   away. "The description says so", "a known trade-off", "on purpose" and "it
   comes from upstream" are no excuse. Only the *Unless* is, and you quote the
   line that proves it.
-- Collect every candidate; the judge cuts.
+- Collect every candidate. Cutting comes later, at the gate.
 - Shape only. No bug you would have to run to see, no missing test, no style.
 
 ## Part 1. Place: does it live where it should?
@@ -148,8 +147,8 @@ with one real call site of each.
 
 ## Part 3. Price: what does it cost later?
 
-The judge's own part. Hold the description's claims against the code. Then
-follow what is stored, what grows and what leaves the process.
+Hold the description's claims against the code. Then follow what is stored,
+what grows and what leaves the process.
 
 24. **Which promise does nothing in the code hold?** (11.2) Take each "only",
     "always", "never", "nobody uses" and "safe" in the description and the
