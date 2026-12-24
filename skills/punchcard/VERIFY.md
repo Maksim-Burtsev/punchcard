@@ -7,10 +7,11 @@ the fixes and nothing else, and it gets two rounds. After that, a human
 decides.
 
 What verify does not redefine, it takes from `SKILL.md` as written there:
-the gate, the scope rule and the severities; Pass 1 and Pass 2; the scratch
-directory and the read-only user tree in step 3; the finding format; "Before
-you render, check these five"; the end order in step 9; File mode; Posting
-to a PR/MR. Read them there. This file names them and does not repeat them.
+the gate, the scope rule and the severities; Pass 1 and Pass 2; the fan-out
+rule in step 4; the scratch directory and the read-only user tree in step
+3; the finding format; "Before you render, check these five"; the end order
+in step 9; File mode; Posting to a PR/MR. Read them there. This file names
+them and does not repeat them.
 
 ## Three questions, nothing else
 
@@ -46,16 +47,17 @@ invariant: the finding is not fixed, it is
 sibling run.
 
 **2. Did a fix break something?** Read the fix delta — what changed between
-the reviewed head and `HEAD`, pinned in step 3 below — with Pass 1 and Pass
-2, using the whole repository as context: every value the fixes alter,
+the reviewed head and `HEAD`, pinned in step 3 below — with Pass 1 and
+Pass 2, using the whole repository as context: every value the fixes alter,
 traced to its last consumer; every guarantee they remove, followed to its
 new home. A card's cause is a line in the fix delta; its damage may land
-anywhere the trace goes. Run both passes yourself, whatever the size of the
-fix delta: verify has no finders. A candidate goes through the gate and
-becomes a card only as a BLOCKER: a fix that broke something is a blocker by
-definition. A design cost the fixes add without breaking anything belongs to
-`/punchcard:design`'s re-read ahead of verify; here it stays one clause in
-the `Not part of this verify:` line.
+anywhere the trace goes. Run both passes inline unless the fix delta itself
+trips `SKILL.md`'s fan-out rule — then two finders in parallel, as step 4
+there describes, each handed the verify context pack. A candidate goes
+through the gate and becomes a card only as a BLOCKER: a fix that broke
+something is a blocker by definition. A design cost the fixes add without
+breaking anything belongs to `/punchcard:design`'s re-read ahead of verify;
+here it stays one clause in the `Not part of this verify:` line.
 
 **3. Is a fix fighting its mechanism?** "Same mechanism" has one test: the
 new blocker from question 2 violates the invariant an earlier finding
@@ -202,8 +204,9 @@ these holds the record.
    was rewritten; its files with `+/-` counts; the one-test command and how
    to run one input at `head`; what is known not to run.
 
-5. **Ask the three questions** in their order; question 3 needs question 2's
-   blockers.
+5. **Ask the three questions.** When question 2 fans out, answer question 1
+   while the finders work — never end the turn while one runs. Question 3
+   goes last; it needs question 2's blockers.
 
 6. **Verdict and render**, below.
 

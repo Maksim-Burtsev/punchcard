@@ -300,17 +300,17 @@ command that runs it — so the agent that fixes the finding runs the same
 proof. The worktrees and build outputs are still removed.
 
 **Verify.** `/punchcard:verify` is the look after the fixes, and a different
-job from a full review, done by one agent. It answers three questions: was
-each finding fixed (the review's proof re-run at the new `HEAD`, plus one
-sibling input per fixed blocker, so a guard keyed to the reported input stays
-open); did a fix break something (two passes over the fix delta only); is a
-fix fighting its mechanism (a new blocker that breaks an earlier finding's
-invariant gets `🔴 Wrong shape. Stop patching <X>.`, not another patch). Code
-the full review already read gets no new cards. Two rounds at most, counted
-in a hidden line stored with the review, so the next round can run in another
-session or another agent. Every verify ends on one of three lines: `Next:
-merge.`, `Next: fix #N, then verify (1 of 2 left).`, or `Next: stop — hand to
-a human.`
+job from a full review. It answers three questions: was each finding fixed
+(the review's proof re-run at the new `HEAD`, plus one sibling input per
+fixed blocker, so a guard keyed to the reported input stays open); did a
+fix break something (two passes over the fix delta only); is a fix fighting its
+mechanism (a new blocker that breaks an earlier finding's invariant gets
+`🔴 Wrong shape. Stop patching <X>.`, not another patch). Code the full
+review already read gets no new cards. Two rounds at most, counted in a
+hidden line stored with the review, so the next round can run in another
+session or another agent. Every verify ends on one of three lines:
+`Next: merge.`, `Next: fix #N, then verify (1 of 2 left).`, or
+`Next: stop — hand to a human.`
 
 **Design review.** `/punchcard:design` is the read-only architectural pass that
 runs ahead of `/punchcard` and `/punchcard:verify` (no worktrees, no builds, no
