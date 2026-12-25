@@ -201,9 +201,10 @@ First the comparison is prepared once: `main` and the PR checked out as
 worktrees in a scratch directory, the environment found and checked in
 each, and one short context pack every pass starts from. Your working
 tree is read-only throughout — nothing stashed, checked out or reverted
-in it — and the worktrees are removed when the review ends; a review
-killed halfway leaves its scratch directory to be swept by the next one in
-the same repository. Then three
+in it — and code that kills processes runs with the kill replaced or
+fenced, so it never reaches yours. The worktrees are removed when the
+review ends; one killed halfway leaves its scratch directory to be swept
+by the next review of the same repository. Then three
 finders read the same diff independently and return candidates, not
 findings. In a compiled project they never build it: the judge builds it
 once, while they read, and runs what they ask for.
