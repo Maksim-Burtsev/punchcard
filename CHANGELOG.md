@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **A review never kills your own processes (#75).** `/punchcard` and
+  `/punchcard:verify` run the code of a change with your rights, and no rule
+  covered a change that kills processes: one verify, probing such a script with
+  a made-up process id, killed 75 processes on the machine, desktop apps
+  included. Now the call that sends the signal is replaced, or the run is
+  fenced so it can reach only what it started (a container, or on macOS the new
+  `skills/punchcard/scripts/own-processes.sb`), or the claim is traced by
+  reading and marked "not executed". The finders get the rule in their context
+  pack.
+
 ## 2.3.0 — 2026-12-25
 
 - **Finders no longer build a compiled project (#73).** In Rust, Go, C++, Java

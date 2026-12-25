@@ -8,10 +8,10 @@ decides.
 
 What verify does not redefine, it takes from `SKILL.md` as written there:
 the gate, the scope rule and the severities; Pass 1 and Pass 2; the fan-out
-rule in step 4; the scratch directory and the read-only user tree in step
-3; the finding format; "Before you render, check these five"; the end order
-in step 9; File mode; Posting to a PR/MR. Read them there. This file names
-them and does not repeat them.
+rule in step 4; the scratch directory, the read-only user tree and the rule
+on code that kills processes in step 3; the finding format; "Before you
+render, check these five"; the end order in step 9; File mode; Posting to a
+PR/MR. Read them there. This file names them and does not repeat them.
 
 ## Three questions, nothing else
 
@@ -202,7 +202,8 @@ these holds the record.
    the earlier review's source and round; `<base>`, `<reviewed>` and `HEAD`
    with their tree paths; how the fix delta was pinned and whether history
    was rewritten; its files with `+/-` counts; the one-test command and how
-   to run one input at `head`; what is known not to run.
+   to run one input at `head`; what is known not to run; the rule on
+   code that kills processes, word for word, with the profile's full path.
 
 5. **Ask the three questions.** When question 2 fans out, answer question 1
    while the finders work — never end the turn while one runs. Question 3

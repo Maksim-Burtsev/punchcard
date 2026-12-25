@@ -234,6 +234,17 @@ directory and posting rules, and names each one where it does.
    `git worktree add --detach <scratch>/exp-<n> <base or head sha>`, and
    reverts there with `git checkout <base sha> -- <file>`.
 
+   *Code that kills processes never reaches the machine's real ones.*
+   When something you are about to run could signal a process it did not
+   start — the change, the code it calls, your own probe — replace the
+   call that sends the signal and check which pids it was given. Faking
+   its input is not enough: a made-up pid beside the real process list
+   once killed 75 processes, desktop apps included. Or run it where it can
+   reach only what it started: a container, or on macOS
+   `sandbox-exec -f scripts/own-processes.sb <command>`, the profile next
+   to this file. If neither works, trace it by reading and say "not
+   executed".
+
    *The environment, once.* Find the toolchain and the command that runs
    one test — `PYTHONPATH=src pytest tests/x.py -k name -q`,
    `go test ./pkg -run Name`, `npx vitest run file -t name` — and run it
@@ -275,7 +286,8 @@ directory and posting rules, and names each one where it does.
    the one-test command and the example that passed; how to run one
    input against base and against head — which tree, which interpreter,
    and the check that each imports its own code; what is known not to
-   run. Finders do not re-derive what the pack states.
+   run; the rule above on code that kills processes, word for word, with
+   the profile's full path. Finders do not re-derive what the pack states.
 
    *Cleanup* runs at the point step 9 gives it, and a review stopped
    partway runs it too: `scripts/scratch.sh cleanup <repo> <scratch>`.
