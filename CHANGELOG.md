@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Finders no longer build a compiled project.** In Rust, Go, C++, Java or
+  Swift the three finders read, and return a probe request where only a run
+  can settle a claim. The coordinator sends them out first, builds the
+  project once while they read, and runs what decides a finding. Before,
+  three finders built the same Rust project side by side and spent nearly
+  half of their time waiting. In our test a Rust review took about a third
+  less time and a Go one about the same. Python and JavaScript reviews are
+  unchanged.
+
 ## 2.2.0 — 2026-12-08
 
 - **Fowler code-first review report format (#70).** Replaced prose-first cards

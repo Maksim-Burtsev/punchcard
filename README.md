@@ -205,7 +205,8 @@ in it — and the worktrees are removed when the review ends; a review
 killed halfway leaves its scratch directory to be swept by the next one in
 the same repository. Then three
 finders read the same diff independently and return candidates, not
-findings:
+findings. In a compiled project they never build it: the judge builds it
+once, while they read, and runs what they ask for.
 
 | Pass | Reads the diff as | Returns |
 |---|---|---|

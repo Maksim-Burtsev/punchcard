@@ -238,7 +238,9 @@ directory and posting rules, and names each one where it does.
    one test — `PYTHONPATH=src pytest tests/x.py -k name -q`,
    `go test ./pkg -run Name`, `npx vitest run file -t name` — and run it
    once in each tree on a real test, so the command passed on is one
-   that worked. Dependencies that live in the tree (`.venv`,
+   that worked. In a compiled project (Rust, Go, C++, Java, Swift) do not
+   make the finders wait for that: send them out first and build while they
+   read (step 4). Dependencies that live in the tree (`.venv`,
    `node_modules`) are reused by the other trees through the same
    interpreter or a symlink, not installed twice — but only when the
    diff touches no manifest or lockfile (`pyproject.toml`,
@@ -260,7 +262,8 @@ directory and posting rules, and names each one where it does.
    tree, `exp-*` included, builds with `CARGO_TARGET_DIR=<tree>/target`,
    seeded from the user's `target/` by
    `scripts/scratch.sh seed-target <user target> <tree>/target` (or
-   `init --target <user target>`): a copy-on-write clone (`cp -c -R`) on
+   `init --target <user target>`), an `exp-<n>` from `<scratch>/head/target`
+   once that is built: a copy-on-write clone (`cp -c -R`) on
    one APFS volume, an empty directory anywhere else, because off APFS
    `cp -c` silently copies byte for byte and a `target/` can be
    gigabytes. The user's `target/` is only ever read. `GOCACHE` is
@@ -332,9 +335,17 @@ directory and posting rules, and names each one where it does.
    consequence it traced to the end, and for each claim the command it ran
    and what that printed, or the words "not executed" — with no severity,
    no verdict and no card. Finders do not read the constitution; the
-   chapters are loaded once, by you, in step 5. When no subagent tool is
-   available, run the three passes yourself
-   in sequence, starting each one from the diff again rather than from what
+   chapters are loaded once, by you, in step 5.
+
+   **In a compiled project finders read and never build:** three of them
+   building it side by side was nearly half of their time on a Rust
+   codebase. A claim that only a run can settle comes back as a *probe
+   request*: the input, the tree, and the output it expects. In the message
+   that dispatches them, start one build of `head` and its tests as a
+   background command; you run the requests in step 6.
+
+   When no subagent tool is available, run the three passes yourself in
+   sequence, starting each one from the diff again rather than from what
    the last pass concluded. Independence is the whole point: a reviewer who
    has written down one consequence of a value stops looking at that value,
    and the second consequence — the one nobody else has — is the one that
@@ -391,7 +402,10 @@ directory and posting rules, and names each one where it does.
    A finder's executed demonstration is evidence: its command and output
    stand as the run, and you re-run it only when the output decides a
    verdict and you have a reason to doubt it — never to reproduce what is
-   already on the page. Your own runs go where no finder ran.
+   already on the page. Your own runs go where no finder ran. In a compiled
+   project that is everywhere: run the probe requests that decide a finding
+   or its severity, several in one build where you can, and mark a claim you
+   did not run as traced by reading.
    One mandatory check before you leave this step: name the test that goes
    red if this change is reverted. If the diff adds a module, route or
    public function with no test, or changes behavior — a new branch, a
@@ -423,8 +437,8 @@ directory and posting rules, and names each one where it does.
    to the file.
 9. **End, in this order.** Cleanup comes before posting, so a run that
    dies after the post leaks nothing.
-   1. The last execution — a finder's or your own experiment — has
-      finished.
+   1. The last execution — a finder's or your own experiment, or the
+      background build — has finished or been stopped.
    2. Run "Before you render, check these five", re-opening every cited
       `path:line` while `head` still exists.
    3. If posting, write the final render to a file outside the scratch
