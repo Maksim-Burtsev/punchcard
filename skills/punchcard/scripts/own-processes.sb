@@ -1,0 +1,9 @@
+; macOS: run a command that can signal only processes started inside this sandbox.
+;   sandbox-exec -f own-processes.sb <command>
+(version 1)
+(allow default)
+(deny signal)
+(allow signal (target self))
+(allow signal (target same-sandbox))
+; ps is setuid root: without this line a sandboxed command cannot start it
+(allow process-exec* (literal "/bin/ps") (with no-sandbox))
