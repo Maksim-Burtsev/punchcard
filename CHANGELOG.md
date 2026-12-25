@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.3.1 — 2026-12-25
 
 - **A review never kills your own processes (#75).** `/punchcard` and
   `/punchcard:verify` run the code of a change with your rights, and no rule
