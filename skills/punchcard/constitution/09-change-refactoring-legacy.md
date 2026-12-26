@@ -92,7 +92,7 @@ note, never a silent change of what an existing name means.
 — then the one-shot reshape is correct and the compatibility layer is speculative (F12). A toggle
 that is a permanent operational control rather than a migration device is not on a clock; it just has
 to say so.
-**Sources:** (08, 09, 21, 24; F12)
+**Sources:** (05, 08, 09, 21, 24; F12)
 
 ### 9.7 Make every deliberate shortcut say so out loud
 **Finding:** The diff takes a knowingly worse option — bolts a special case onto a shape that does
@@ -107,4 +107,4 @@ that hides its own reasoning teaches the next author that the shape is endorsed.
 Correctness and security shortcuts are never discounted this way — a naming ritual does not buy a
 trust-boundary hole. A ceremonial marker with no content ("TODO: fix later") is the same silence in
 different clothing.
-**Sources:** (01, 03, 06, 08, 21, 22; F2)
+**Sources:** (01, 03, 06, 08, 22; F2)

@@ -51,7 +51,7 @@ argument is about confinement (3.1), and confinement is achieved by keeping the 
 which requires no new interface. Extraction is cheap later; do not block a diff for lacking a
 flexibility no present code needs.
 
-**Sources:** (01, 03, 05, 12, 13, 14, 16, 17, 19, 21, 24, 26; F1)
+**Sources:** (01, 03, 05, 12, 13, 14, 16, 19, 21, 24, 26; F1)
 
 ### 3.3 Hand collaborators in; treat anything the code reaches for by itself as an undeclared dependency
 
@@ -71,7 +71,7 @@ layers purely to remove one static can cost more than the static did — say so 
 the plumbing. And handing the concrete collaborator in satisfies this rule on its own: asking for an
 interface on top of the injection is a separate demand that must clear 3.2.
 
-**Sources:** (03, 04, 17, 23, 25; F1)
+**Sources:** (01, 03, 04, 17, 23, 25, 26; F1)
 
 ### 3.4 Weaken the kind of agreement two parts share as the distance between them grows
 
@@ -92,7 +92,7 @@ cryptographic sequence — and the ask there is that it be explicit and single-s
 Reserve the deep argument for shapes that are expensive to undo or for code that is hot or brand
 new; on cold, cheaply reversed code this is a note, and say which it is.
 
-**Sources:** (12, 17, 19, 21; F2)
+**Sources:** (17, 19, 21; F2)
 
 ### 3.5 Let a boundary carry only what its consumer reads, in a shape the consumer's side owns
 
@@ -135,7 +135,7 @@ outside that unit — another repository, another deploy cadence, persisted data
 published package — the unversioned in-place break is the finding instead, and the staged path needs
 a named owner and an end date.
 
-**Sources:** (03, 04, 08, 19, 21, 23; F12)
+**Sources:** (01, 03, 04, 05, 08, 19, 21, 23; F12)
 
 ### 3.7 Treat a process boundary as the most expensive coupling available, and refuse a split as proof of decoupling
 

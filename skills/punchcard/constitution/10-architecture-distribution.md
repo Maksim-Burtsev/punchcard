@@ -37,7 +37,7 @@ inside one module belong to the author. A tally of pluses and minuses is not a v
 unweighted until this system's context weights them. A few decisions really are binary (a vendor-fixed
 protocol, an on/off switch), and "it is a spectrum" is not permission to skip deciding: a middle
 position still has to name its point and its costs.
-**Sources:** (16, 18, 19, 20; F15)
+**Sources:** (18, 19, 20; F15)
 
 ### 10.3 Keep the burden of proof on the new process boundary, and name the driver that pays for it
 **Finding:** The diff carves a new deployable unit out of an existing one, or turns a local call into
@@ -57,7 +57,7 @@ A split made to put sensitive data out of reach is endorsed when the reviewer ca
 that becomes unreachable and the per-request end-user context the callee enforces; otherwise ask for
 in-process isolation first. Background flows where nobody waits tolerate far more chatter than a
 user-facing path.
-**Sources:** (16, 18, 19, 20, 29; F9)
+**Sources:** (16, 19, 20, 29; F9)
 
 ### 10.4 Check claimed independence against the operational dependency set, not the diagram
 **Finding:** The change describes a component as independently deployable while adding, or leaving in
@@ -92,7 +92,7 @@ security primitives) are exactly where a single shared implementation beats cons
 and are never a reason to merge services. A runtime shared service is right for polyglot estates or
 fast-changing behavior, at the cost of latency, scaling and availability. Very fine library
 granularity makes the dependency graph the new problem.
-**Sources:** (20, 21, 22; F3)
+**Sources:** (08, 19, 20, 21, 22; F3)
 
 ### 10.6 Give a workflow that spans services a named owner for its state, and choose the coordination style deliberately
 **Finding:** The diff adds a multi-step process across services, or a failure branch, cancellation,

@@ -17,7 +17,7 @@ one call site. Transfer and storage shapes may mirror a table or payload without
 the shape's job, not an anemia defect. Domain-logic style follows rule complexity and what the
 platform's tooling speaks: transaction script, table module and domain model can coexist, and
 CRUD-ish logic owes none of them (F4).
-**Sources:** (13, 14, 16, 24, 25, 30; F4)
+**Sources:** (13, 14, 16, 24, 30; F4)
 
 ### 4.2 Move a rule the callers keep re-checking into the type that owns the value
 **Finding:** The diff adds another site that checks the same thing about a raw primitive — a range, a
@@ -73,7 +73,7 @@ ceremony where no domain model exists (F4). Sequencing several objects through a
 belongs to a coordinator or a domain service named for the activity. Application, session and
 process state is not entity state. Thin adapters and mappers at the edge are supposed to depend on
 infrastructure.
-**Sources:** (11, 13, 14, 15, 16, 25; F4)
+**Sources:** (05, 11, 13, 14, 15, 16, 25, 30; F4)
 
 ### 4.6 Name the concept the branches keep spelling out
 **Finding:** The diff adds one more branch, flag or sentinel to a place already carrying several for

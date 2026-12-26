@@ -50,7 +50,7 @@ rather than a drive-by decomposition of the host.
 exhaustive dispatch over a closed set) trips the counters without being a defect; a long unit with a
 simple interface and one abstraction level throughout is fine. Treat a numeric budget as an
 invitation to look, never as an auto-reject (F5).
-**Sources:** (01, 02, 09, 11; F5)
+**Sources:** (01, 02, 09, 11, 13; F5)
 
 ### 1.4 Treat duplicated knowledge as a defect on sight
 **Finding:** The same piece of knowledge — a format, a rule, an invariant, a protocol step, a magic
@@ -64,7 +64,7 @@ every future fix must chase every copy (F3).
 lookalikes into one shape when they answer to different reasons to change; where unification is
 unclear the remedy is to move the copies next to each other and make them symmetrical, not to invent
 a premature helper.
-**Sources:** (01, 02, 05, 13, 14, 18; F3)
+**Sources:** (01, 02, 03, 05, 08, 13, 14; F3)
 
 ### 1.5 Keep the complexity on the implementer's side of the interface
 **Finding:** The change makes callers cope with something the module could absorb: a new required
@@ -88,7 +88,7 @@ so the measurement is the price of admission.
 **Unless:** A measurement accompanies the change — then judge the fix on the data, and check that the
 faster version still means the same thing. Where the cost is algorithmic and visible in the diff (a
 lookup inside a loop over the same collection), no profile is needed to accept the fix.
-**Sources:** (05, 07, 11, 13, 18)
+**Sources:** (01, 02, 05, 07, 11, 13, 18)
 
 ### 1.7 Conform to how this codebase already solves this class of problem
 **Finding:** The diff introduces a second way of doing something the surrounding code already does —
@@ -100,4 +100,4 @@ worse than either alternative.
 **Unless:** An argued, stated divergence is fine — silent divergence is not; conformance to a pattern
 the project is deliberately migrating away from entrenches it; and a convention change is welcome
 when the author migrates the existing occurrences or names the owner and end date for the migration.
-**Sources:** (01, 14, 18)
+**Sources:** (01, 08, 14, 18)

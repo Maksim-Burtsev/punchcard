@@ -60,7 +60,7 @@ real cost — a new failure point needing its own availability story — so do n
 handful of actions, and it must forward the caller's identity rather than act under its own
 privileged role. Splitting code that sits wholly inside one trust boundary buys interfaces, not
 security (F7, F9).
-**Sources:** (14, 29, 30; F7, F9)
+**Sources:** (29, 30; F7, F9)
 
 ### 7.4 Make every claimed security property enforceable at one locatable place
 **Finding:** The change asserts a property — no injection here, this data is always encrypted, only
@@ -113,7 +113,7 @@ a hash, a correlation or request id, named fields read through explicit accessor
 canonicalization — decoding to a known encoding, normalizing Unicode — followed by validation is
 legitimate; silent scrubbing is not. Audit volume nobody reads is not an improvement, and an alarm
 that fires daily is worse than none — fix the frequency rather than deleting the record.
-**Sources:** (09, 27, 29, 30)
+**Sources:** (27, 29, 30)
 
 ### 7.7 Hold configuration and defaults to the same bar as the code
 **Finding:** The safety of the change rests on something that is not reviewed like code — a framework
@@ -130,4 +130,4 @@ evidence for bad-day paths — break-glass, fallback, degraded mode, rollback, r
 **Unless:** Some knobs cannot round-trip through review — emergency traffic draining, live capacity
 tuning — and the ask there is a logged, alarmed override, not a block. Where the defect is provably
 one-off local logic, the class-wide sweep does not apply.
-**Sources:** (18, 29, 30; F2)
+**Sources:** (29, 30; F2)
