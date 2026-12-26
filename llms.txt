@@ -1,0 +1,55 @@
+# Punchcard
+
+> Architecture-level design review and execution-proven regression review for coding agents, distilled from 30 classic software engineering books and 15 resolved school conflicts.
+
+## Skills (Entrypoints)
+
+- [Design Review Skill](skills/punchcard-design/SKILL.md): Strictly read-only architectural review across 5 lenses (owning layer, module depth & indirection rent, single authoritative home, measured complexity, change shape). No worktrees, no builds, no subagents. Median ~60s.
+- [Regression Review Skill](skills/punchcard/SKILL.md): Full regression review executing `main` and the branch side by side in temporary worktrees. Drops any claim that cannot be proven. Fences process-killing code so user processes stay safe.
+- [Verify Protocol](skills/punchcard/VERIFY.md): Post-fix verification re-running saved probes plus one blind sibling input. Hard-capped at 2 rounds (`0/2 -> 2/2`).
+- [Pre-Review Brief Skill](skills/punchcard-brief/SKILL.md): Orientation before reviewing a PR: claim, ASCII flow map, invariants table, decision hunks.
+
+## Commands & Invocations
+
+- Install everywhere: `npx skills add Maksim-Burtsev/punchcard`
+- Claude Code plugin: `/plugin marketplace add Maksim-Burtsev/punchcard` then `/plugin install punchcard@punchcard`
+- Gemini extension: `gemini extensions install https://github.com/Maksim-Burtsev/punchcard`
+- Slash commands (Claude Code): `/punchcard:design`, `/punchcard`, `/punchcard:verify`, `/punchcard:pr <url>`, `/punchcard:brief`
+- Codex prefix: `$punchcard` (append `post` to publish to PR/MR)
+
+## Machine-Readable Output Contract (File Mode)
+
+Both `/punchcard:design` and `/punchcard` support `--output <path>` and `/punchcard:verify` supports `--review <path>`.
+
+- Hidden round markers (first line of output file):
+  - `<!-- punchcard design <k>/2 sha=<head> base=<base> -->`
+  - `<!-- punchcard verify <k>/2 sha=<head> base=<base> -->`
+- Final closing line (always English, exact match for pipeline branching):
+  - `Next: proceed.` / `Next: merge.`
+  - `Next: reshape #N, then proceed (<r> of 2 re-reads left).`
+  - `Next: fix #N, then verify (<r> of 2 left).`
+  - `Next: stop — hand to a human.`
+- Repro probes written beside `review.md` in `review-probes/`.
+
+## Recommended Bounded Agent Loop (AGENTS.md / CLAUDE.md)
+
+Cap at 6 total Punchcard runs per task (never reset by rebase):
+1. Run `punchcard-design --output design-review.md full` (`0/2`).
+2. Before each regression check (`punchcard`, then `verify` `1/2` and `2/2`): if new commits landed and design re-reads remain (`< 2/2`), re-run `punchcard-design --output design-review.md` (delta-only).
+3. On `Next: stop — hand to a human.` (`🔴`), halt immediately. On `🟠`, make at most one bounded reshape commit per card before the regression check (never reshape after the final check).
+4. Run `punchcard --output punchcard-review.md`. Fix blockers with `design-review.md` in hand; re-run probes in `punchcard-review-probes/`.
+5. Run `punchcard verify --review punchcard-review.md` and follow its `Next:` line literally.
+
+## Constitution & Sources
+
+- [Book Corpus (30 core + 4 expansion)](CORPUS.md)
+- [15 Resolved School Disagreements](corpus/conflicts.md)
+- [Canonical Book Citations Lookup](skills/punchcard/constitution/SOURCES.md)
+- [Constitution Chapters 01–11](skills/punchcard/constitution/): 78 review principles across complexity, readability, boundaries, domain modeling, state, errors, security, testing, refactoring, architecture, and the review act.
+
+## Benchmarks & Reference
+
+- [Design Review Benchmark (Opus 5.5, held-out Stage 2B)](benchmarks/design-opus-5-5-2026-12.md)
+- [Design Fix-Delta Replay (merl, 17 deltas)](benchmarks/design-fix-delta-merl-2026-12.md)
+- [v2.0 Regression Benchmark (Opus 5.5, 300 cold runs)](benchmarks/v2.0-opus-5-5-2026-12.md)
+- [Operational Reference: CI Workflows, Harness Setup & File Mode](docs/reference.md)
