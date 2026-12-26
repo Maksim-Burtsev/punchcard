@@ -18,9 +18,10 @@ service, or emits side effects is a further finding, because it can never be rep
 copy. Ask what re-derives the copy and what would ever detect that it no longer matches its source.
 **Unless:** Both writes commit inside one transaction against one store (the outbox shape) is fine.
 So is a value recomputed on read whose staleness is bounded and harmless, and an index that removes
-a hot scan. Deliberate projection — a copy that intentionally carries less — is not drift, provided
-the diff says so. A read-your-own-write path still needs a synchronous route even when the general
-copy is asynchronous.
+a hot scan. A value frozen on purpose at a moment in time, such as the price on an order line, is
+its own fact and not a copy. Deliberate projection — a copy that intentionally carries less — is not
+drift, provided the diff says so. A read-your-own-write path still needs a synchronous route even
+when the general copy is asynchronous.
 **Sources:** (02, 04, 05, 16, 20, 21, 27; F3)
 
 ### 5.2 Let exactly one component write a store, and route every other access through its interface
@@ -41,13 +42,15 @@ dual access are acceptable as migration scaffolding when the diff names who remo
 ### 5.3 Make the store refuse the second concurrent writer, and never let a clock decide
 **Finding:** The diff reads a row (or checks whether something exists, or sums a set) and then writes
 based on what it read, with nothing between the two that a competing request would trip over.
-Answer one mechanical question from the diff: what makes the second concurrent request fail? If the
-answer is not a uniqueness or check constraint, an atomic engine operation, or a conditional write
-on a version, this is a lost update or write skew that will pass review, tests and snapshot
-isolation and appear only under load. Two further findings of the same family: a version check that
-covers only the fields written and not the data that was read to decide, and ordering or conflict
-resolution based on timestamps, last-write-wins, or a lease the holder assumes is still valid — a
-paused process writes as if still in charge, so only the resource itself can refuse it.
+Answer one mechanical question from the diff: what makes the second concurrent request fail or wait?
+Good answers are a uniqueness or check constraint, an atomic engine operation, a conditional write
+on a version, a lock in the same store on the rows the decision read, or serializable isolation.
+Without one, this is a lost update or write skew that will pass review and tests and appear only
+under load; snapshot isolation does not stop write skew, and a row lock does nothing when the check
+is that no row exists. Two further findings of the same family: a version check that covers only the
+fields written and not the data that was read to decide, and ordering or conflict resolution based
+on timestamps, last-write-wins, or a lease the holder assumes is still valid — a paused process
+writes as if still in charge, so only the resource itself can refuse it.
 **Unless:** A row private to the request needs none of this, nor does a race whose worst outcome is
 duplicated work rather than lost or wrong data. Monotonic clocks for local durations, single-node
 sequences, and last-write-wins on insert-once keys or disposable cache entries are legitimate. Where
@@ -95,8 +98,9 @@ Also flag a migration that lands in a different change from the code that needs 
 destructive in-place rewrite of the system of record where an append or a parallel representation
 would have kept the previous state recoverable.
 **Unless:** Where the build can prove every producer and consumer moves in this same change — one
-deployment unit, no persisted data in the old shape, no external readers — the one-shot reshape is
-correct and the transition machinery (dual writes, sync triggers, proxies) is itself the finding. Do
-not demand reverse migrations; they double testing and cannot honestly undo destructive steps. Once
-a version genuinely has no traffic and no stored records, deleting it is the point.
+deployment unit that never runs two versions at once, no external readers, and any stored data
+converted by a migration in the change — the one-shot reshape is correct and the transition
+machinery (dual writes, sync triggers, proxies) is itself the finding. Do not demand reverse
+migrations; they double testing and cannot honestly undo destructive steps. Once a version genuinely
+has no traffic and no stored records, deleting it is the point.
 **Sources:** (04, 05, 21, 27; F12)
