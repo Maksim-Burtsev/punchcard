@@ -23,90 +23,104 @@ Punchcard reviews the **shape** of a change first with `/punchcard:design`, and 
 
 ## What it catches
 
-Every example below comes from a real 2026 open-source pull request. Code comes first (`🔴 NOW IN PR` → `🟢 TARGET SHAPE`), backed by the principle it broke:
+Every example below is from a real open-source pull request. Each card puts the offending code next to the target shape (`🔴 NOW IN PR` → `🟢 TARGET SHAPE`) and cites the classic behind the rule.
+
+### 1. Symptom workaround inside a shared core — [`vitest#11440`](https://github.com/vitest-dev/vitest/pull/11440) (TypeScript)
+
+Tailwind triggered extra test reruns, so the PR made Vitest's general file watcher drop real Vite stylesheet links by file extension — breaking browser tests and letting one project silence another.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/specimens/specimen-vitest-dark.png">
+    <img src="assets/specimens/specimen-vitest-light.png" alt="Punchcard design review on vitest-dev/vitest#11440: Wrong shape" width="880">
+  </picture>
+</p>
+
+### 2. A safety cap that turns into an O(N) lock-held DoS — [`caddy#8260`](https://github.com/caddyserver/caddy/pull/8260) (Go)
+
+The PR capped a UDP peer map at 65,536 entries to block flood attacks, yet once full every unknown datagram scanned all 65,536 entries while holding the mutex `WriteTo` needs on every HTTP/3 packet.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/specimens/specimen-caddy-8260-dark.png">
+    <img src="assets/specimens/specimen-caddy-8260-light.png" alt="Punchcard design review on caddyserver/caddy#8260: O(N) lock-held scan" width="880">
+  </picture>
+</p>
+
+### 3. Shadow state and code that contradicts the PR description — [`caddy#8234`](https://github.com/caddyserver/caddy/pull/8234) (Go)
+
+The description claimed the server certificate came from `tls.ConnectionState`. The code actually ran certificate selection a second time on every TLS handshake and smuggled a copy through a custom `net.Conn` wrapper.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/specimens/specimen-caddy-8234-dark.png">
+    <img src="assets/specimens/specimen-caddy-8234-light.png" alt="Punchcard design review on caddyserver/caddy#8234: shadow state and double lookup" width="880">
+  </picture>
+</p>
+
+### 4. Private control bytes leaked into a public API — [`pytest#14881`](https://github.com/pytest-dev/pytest/pull/14881) (Python)
+
+To defer syntax highlighting until display time, the PR hid `\x01` markers inside plain `ReprEntry.lines`, forcing six manual strip calls across four modules, leaking raw bytes onto the xdist wire, and making generic `_code` import assertion internals. Caught **3/3** by `/punchcard:design`, **0/3** by `/code-review`.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/specimens/specimen-pytest-dark.png">
-    <img src="assets/specimens/specimen-pytest-light.png" alt="GitHub PR review on pytest#14881" width="880">
+    <img src="assets/specimens/specimen-pytest-light.png" alt="Punchcard design review on pytest-dev/pytest#14881: in-band markers and inverted layer" width="880">
   </picture>
 </p>
 
-*PR: [`pytest-dev/pytest#14881`](https://github.com/pytest-dev/pytest/pull/14881) · Caught 3/3 by `/punchcard:design`, 0/3 by `/code-review`.*
+### 5. Execution-proven regression (`/punchcard`) — [`requests#7520`](https://github.com/psf/requests/pull/7520) (Python)
+
+When checking for runtime regressions, `/punchcard` executes `main` and the PR side by side in scratch worktrees instead of guessing from the diff, and saves the reproducer for `/punchcard:verify` ([full raw review](assets/demo-review.md)).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/specimens/specimen-requests-dark.png">
+    <img src="assets/specimens/specimen-requests-light.png" alt="Punchcard regression review on psf/requests#7520: executed main vs PR probe" width="880">
+  </picture>
+</p>
+
+More real PRs — Rust contract ownership, Go parallel state, and a clean approval:
+
+<details>
+<summary><strong>🟠 tokio#8630 (Rust)</strong> — Split buffer-cleanup ownership contradicting UdpFramed's own doc comment</summary>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/specimens/specimen-tokio-dark.png">
+    <img src="assets/specimens/specimen-tokio-light.png" alt="Punchcard design review on tokio-rs/tokio#8630" width="880">
+  </picture>
+</p>
+
+*PR: [`tokio-rs/tokio#8630`](https://github.com/tokio-rs/tokio/pull/8630) · Read-only Rust contract and ownership check (~60 s).*
+
+</details>
+
+<details>
+<summary><strong>🟠 tailscale#22359 (Go)</strong> — Parallel trust state beside magicsock's existing trust lever (2.5/3 vs /code-review 0/3)</summary>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/specimens/specimen-tailscale-dark.png">
-    <img src="assets/specimens/specimen-tailscale-light.png" alt="GitHub PR review on tailscale#22359" width="880">
+    <img src="assets/specimens/specimen-tailscale-light.png" alt="Punchcard design review on tailscale/tailscale#22359" width="880">
   </picture>
 </p>
 
 *PR: [`tailscale/tailscale#22359`](https://github.com/tailscale/tailscale/pull/22359) · Caught 2.5/3 by `/punchcard:design`, 0/3 by `/code-review`.*
 
-More real PRs across languages:
+</details>
 
 <details>
-<summary><strong>🟠 tokio#8630 (Rust)</strong> — Datagram-discard ownership split between LengthDelimitedCodec::decode_eof and UdpFramed::poll_next, contradicting the doc contract.</summary>
+<summary><strong>🟢 traefik#14430 (Go · Clean PR)</strong> — Knows when to approve cleanly in ~25 s without inventing nits</summary>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/specimens/specimen-tokio-dark.png">
-    <img src="assets/specimens/specimen-tokio-light.png" alt="GitHub PR review on tokio#8630" width="880">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/specimens/specimen-traefik-dark.png">
+    <img src="assets/specimens/specimen-traefik-light.png" alt="Punchcard design review on traefik/traefik#14430: clean approval" width="880">
   </picture>
 </p>
 
-*PR: [`tokio-rs/tokio#8630`](https://github.com/tokio-rs/tokio/pull/8630) · Read-only ownership and contract check in ~60s.*
-
-</details>
-
-<details>
-<summary><strong>🔴 vitest#11440 (TypeScript)</strong> — Core file watcher drops real Vite stylesheet edges to work around Tailwind, and lets one project mute another.</summary>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/specimens/specimen-vitest-dark.png">
-    <img src="assets/specimens/specimen-vitest-light.png" alt="GitHub PR review on vitest#11440" width="880">
-  </picture>
-</p>
-
-*PR: [`vitest-dev/vitest#11440`](https://github.com/vitest-dev/vitest/pull/11440) · Hard stop (`Next: stop — hand to a human.`).*
-
-</details>
-
-<details>
-<summary><strong>🟢 traefik#14430 (Go · Clean PR)</strong> — Knows when to say yes: clean CA refactor cleared 3/3 in ~25s with zero false alarms.</summary>
-
-#### [`traefik/traefik#14430`](https://github.com/traefik/traefik/pull/14430) (Go) — 🟢 Right shape.
-
-A useful reviewer approves clean code instead of hunting for complaints. On this merged CA refactor, `/punchcard:design` returned `🟢 Right shape.` in 3 of 3 cold runs (~25 s):
-
-| Check | Assessment | Location |
-|---|---|---|
-| 🟢 **Owning layer** | File provider stops dropping unreadable CA entries; TLS builders keep missing-file policy | `pkg/provider/file/file.go:243` |
-| 🟢 **Single home** | Both CA loops call one private `readCA` helper with zero new public types | `pkg/provider/file/file.go:303` |
-| 🟢 **Scope** | Single-hat diff touching CA loading only; sibling cert and key reads untouched | `pkg/provider/file/file.go` |
-
-</details>
-
-<details>
-<summary><strong>🟠 requests#7520 (Python · /punchcard)</strong> — Executed main vs PR in scratch worktrees: stray quote swallows every later Link header entry.</summary>
-
-#### [`psf/requests#7520`](https://github.com/psf/requests/pull/7520) (Python, `/punchcard`) — 🟠 Ship after <span>#</span>1
-
-When you run `/punchcard`, it checks out `main` and your branch in scratch worktrees, executes a reproducer against both, and drops any claim it cannot prove:
-
-```python
-# 🔴 EXECUTED PROBE — main vs PR on parse_header_links()
-# main
->>> parse_header_links('<https://x/a"b>; rel="next", <https://x/c>; rel="last"')
-[{'url': 'https://x/a"b', 'rel': 'next'}, {'url': 'https://x/c', 'rel': 'last'}]
-
-# this PR
->>> parse_header_links('<https://x/a"b>; rel="next", <https://x/c>; rel="last"')
-[{'url': 'https://x/a"b', 'rel': 'last'}]   # ← next entry silently swallowed
-```
-
-*Card 2 also caught the duplicated quote/escape state machine across two helpers so the fix only has to happen once. Full raw review: [`assets/demo-review.md`](assets/demo-review.md).*
+*PR: [`traefik/traefik#14430`](https://github.com/traefik/traefik/pull/14430) · 3/3 clean `🟢 Right shape.` approvals (~25 s); 0 fake wrong-shape verdicts across 120 scored runs.*
 
 </details>
 
