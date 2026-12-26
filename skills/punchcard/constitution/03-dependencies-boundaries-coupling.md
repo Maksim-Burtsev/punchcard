@@ -19,10 +19,11 @@ is the same finding at an earlier stage — the boundary is being dissolved rath
 
 **Unless:** The composition root is the designated dirtiest place and may know everything. The
 adapter, gateway, repository or controller layer exists to know the mechanism; do not demand purity
-from the code whose job is the mechanism. An ORM- or framework-shaped type reaching an application
+from the code whose job is the mechanism. An ORM- or table-shaped type reaching an application
 service inside one deployment unit is not this finding while object and schema stay isomorphic; the
 trigger is independent evolution, or the type crossing a published, remote or cross-team boundary —
-5.5 owns that case, so raise it there rather than here (F4). Depending on stable, boring
+5.5 owns that case, so raise it there rather than here (F4). That exemption is for storage only: a
+request, response or UI type below the edge is still the finding. Depending on stable, boring
 concretions — the standard library, a language-level value type — is not a violation. Mutual
 references inside one module are normal, and results traveling upward through callbacks, events or
 return values are not usage dependencies. Breaking a cycle by extracting a component is in scope for
@@ -42,16 +43,17 @@ the caller still names the same concepts, and the layer beneath repeats the abst
 Testability is not an exemption; a seam whose only consumer is a test that does not actually
 substitute across it is the same speculative indirection under a friendlier name.
 
-**Unless:** A seam is earned when a concrete second consumer already exists in the tree, or when the
-boundary is genuinely one-way — remote, published outside this build, cross-team, or a wire or
-stored format — because there the cost of extracting it later is not symmetric. Existing seams are
-not in scope: this is a rule against adding indirection, not a licence to strip a boundary someone
-is already using. Where the mechanism is genuinely broad enough to shape the architecture, the
-argument is about confinement (3.1), and confinement is achieved by keeping the calls in one module,
-which requires no new interface. Extraction is cheap later; do not block a diff for lacking a
-flexibility no present code needs.
+**Unless:** A seam is earned when a concrete second consumer already exists in the tree, when it
+inverts a forbidden edge or breaks a cycle that moving or confining the code cannot remove (3.1), or
+when the boundary is genuinely one-way — remote, published outside this build, cross-team, or a wire
+or stored format — because there the cost of extracting it later is not symmetric. Existing seams
+are not in scope: this is a rule against adding indirection, not a licence to strip a boundary
+someone is already using. Where the mechanism is genuinely broad enough to shape the architecture,
+the argument is about confinement (3.1), and confinement is achieved by keeping the calls in one
+module, which requires no new interface. Extraction is cheap later; do not block a diff for lacking
+a flexibility no present code needs.
 
-**Sources:** (01, 03, 05, 12, 13, 14, 16, 17, 19, 21, 24, 26; F1)
+**Sources:** (01, 03, 05, 12, 13, 14, 16, 19, 21, 24, 26; F1)
 
 ### 3.3 Hand collaborators in; treat anything the code reaches for by itself as an undeclared dependency
 
@@ -66,12 +68,13 @@ outside it, which welds that structure into every caller.
 **Unless:** One composition root at the process boundary legitimately reads the real environment and
 knows everything; that is where these reads belong, not nowhere. Immutable constants are not global
 state, and chains over stable value or standard-library types, or pipelines of pure transformations,
-are not structure reaching. Some state genuinely is process-wide. Threading a value through six
-layers purely to remove one static can cost more than the static did — say so rather than demanding
-the plumbing. And handing the concrete collaborator in satisfies this rule on its own: asking for an
-interface on top of the injection is a separate demand that must clear 3.2.
+are not structure reaching. Some state genuinely is process-wide. When handing a value in would
+thread it through layers that never use it, don't excuse the static: ask first for the work to move
+to where the value already is, or for an immutable context object given at construction — never a
+mutable grab-bag or service locator. And handing the concrete collaborator in satisfies this rule on
+its own: asking for an interface on top of the injection is a separate demand that must clear 3.2.
 
-**Sources:** (03, 04, 17, 23, 25; F1)
+**Sources:** (01, 03, 04, 17, 23, 25, 26; F1)
 
 ### 3.4 Weaken the kind of agreement two parts share as the distance between them grows
 
@@ -92,7 +95,7 @@ cryptographic sequence — and the ask there is that it be explicit and single-s
 Reserve the deep argument for shapes that are expensive to undo or for code that is hot or brand
 new; on cold, cheaply reversed code this is a note, and say which it is.
 
-**Sources:** (12, 17, 19, 21; F2)
+**Sources:** (17, 19, 21; F2)
 
 ### 3.5 Let a boundary carry only what its consumer reads, in a shape the consumer's side owns
 
@@ -131,11 +134,11 @@ it is not being quietly promoted to shared code. Pure additions that leave the o
 intact need no ceremony. On breaking changes, gate on the atomicity of the consumer set rather than
 on the word public: when the build can prove every consumer moved in this change, the one-shot
 reshape is correct and a compatibility shim is itself the finding. The moment one consumer sits
-outside that unit — another repository, another deploy cadence, persisted data, a wire format, a
-published package — the unversioned in-place break is the finding instead, and the staged path needs
-a named owner and an end date.
+outside that unit — another repository, another deploy cadence, persisted data this change doesn't
+migrate or that two running versions share, a wire format, a published package — the unversioned
+in-place break is the finding instead, and the staged path needs a named owner and an end date.
 
-**Sources:** (03, 04, 08, 19, 21, 23; F12)
+**Sources:** (01, 03, 04, 05, 08, 19, 21, 23; F12)
 
 ### 3.7 Treat a process boundary as the most expensive coupling available, and refuse a split as proof of decoupling
 
@@ -153,8 +156,7 @@ do not have is. A monolith or modular monolith is one unit by design and shares 
 cost; a few services that are really one bounded context may legitimately share data if the team
 accepts the consequence. Ownership legitimately decides where a boundary goes, and placing a new
 seam along existing ownership lines is sound; it does not by itself argue for making that seam a
-process boundary. Where a split does earn independence, the argument belongs with the other
-distribution costs rather than here — this rule's scope is the coupling claim, not the granularity
-decision.
+process boundary. Where a split does earn independence, 10.3 weighs its cost and granularity; when
+the unit's independence is the only question, report it once, under 10.4.
 
 **Sources:** (16, 17, 19, 20, 21; F9)

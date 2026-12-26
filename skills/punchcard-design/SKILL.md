@@ -89,7 +89,7 @@ gate's job in step 4.
 
 #### Lens 1 — Problem framing & owning layer
 *Core idea:* Fix the fault at its source, not the symptom; keep dependency
-edges pointing volatile → stable (`11.5`, `10.1`, `10.2`, `3.1`, `3.6`).
+edges pointing volatile → stable (`11.5`, `3.1`, `3.6`).
 - Read callers, downstream consumers, and doc comments on touched traits/APIs.
 - Flag a **generic/core layer** absorbing a workaround for one caller, plugin,
   or upstream tool by dropping valid inputs other consumers rely on.

@@ -78,21 +78,24 @@ applies; the routing table tells you which chapters to read for this diff.
 
 <!-- Keep inline source numbers synced with constitution/[01-11]*.md **Sources:** lines. -->
 
-- **1.4** `(01, 02, 05, 13, 14, 18)` Duplicated knowledge is a defect on sight — a rule, format,
+- **1.4** `(01, 02, 03, 05, 08, 13, 14)` Duplicated knowledge is a defect on sight — a rule, format,
   invariant or magic value living in two places. Note the second copy, block
   the third.
-- **1.7** `(01, 14, 18)` Conform to how this codebase already solves this class of problem;
-  an equally good novel solution is the finding. Grep before objecting — and
+- **1.7** `(01, 08, 14, 18)` Conform to how this codebase already solves this class of problem;
+  a second way is the finding even when equally good, unless the change states
+  why the house pattern doesn't fit here, migrates the old uses, or names an
+  owner and an end date to migrate them. Grep before objecting — and
   grep your own fix too: if the diff matches the house pattern and your
   suggestion doesn't, drop the finding or file it against the pattern, not
   against this author.
-- **2.1** `(01, 09, 10, 11, 15)` A name or signature that contradicts what the body does gets a
-  rename, never a warning comment.
+- **2.1** `(01, 02, 04, 09, 10, 11, 15)` A name or signature that contradicts what the body does gets a
+  rename or loses the effect, never a warning comment.
 - **3.1** `(03, 04, 12, 16, 17, 21, 23, 25)` Dependency edges point from volatile detail toward stable policy,
   never back. Read it off the import list.
-- **3.2** `(01, 03, 05, 12, 13, 14, 16, 17, 19, 21, 24, 26)` Indirection must pay rent: a seam needs a consumer that exists,
-  not a forecast. Testability counts only when a test actually substitutes
-  across the seam.
+- **3.2** `(01, 03, 05, 12, 13, 14, 16, 19, 21, 24, 26)` Indirection must pay rent: a seam needs a second consumer that exists,
+  a forbidden edge to invert (3.1), or a one-way boundary (remote, published,
+  wire or stored format), not a forecast. Testability counts only when a
+  test actually substitutes across the seam.
 - **5.3** `(15, 16, 27, 30)` The store must refuse the second concurrent writer. Ask
   mechanically: what makes the second concurrent request fail?
 - **5.6** `(04, 05, 21, 27)` Stored and transmitted shapes change by expand–migrate–contract
@@ -107,15 +110,15 @@ applies; the routing table tells you which chapters to read for this diff.
 - **7.1** `(02, 09, 14, 30)` Untrusted input is parsed once at the edge of its trust region
   into a value that carries its proof. "Already validated" requires pointing
   at the enforcing site.
-- **7.3** `(14, 29, 30)` Enforcement sits at the resource with per-request end-user
+- **7.3** `(29, 30)` Enforcement sits at the resource with per-request end-user
   context. Trust regions are drawn by attacker reachability, never by team
   ownership — and a comment claiming auth happens upstream is a claim, not
   an enforcing site: point at the code that refuses the request.
-- **8.1** `(02, 06, 08, 09, 24)` Name the test that goes red if this change is reverted; its
+- **8.1** `(02, 05, 06, 08, 09, 24)` Name the test that goes red if this change is reverted; its
   absence is the finding, naming the specific missing case.
-- **8.8** `(05, 06, 09, 11, 24)` Test edits are scrutinized harder than production edits: a deleted
+- **8.8** `(05, 06, 08, 09, 11, 24)` Test edits are scrutinized harder than production edits: a deleted
   or weakened test in the same diff as a production change is an automatic
-  block.
+  block, unless the change openly removes or alters the behavior it tested.
 - **9.2** `(05, 06, 07, 08, 09, 24)` One hat per edit: restructuring and behavior change never share a
   diff. Read the mechanical parts adversarially.
 - **11.1** `(02, 08, 18, 19, 22)` Rigor is set by consequence, never by diff size. Say whether each
