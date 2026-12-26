@@ -17,6 +17,9 @@
     excuses a global (3.3).
   - Findings name the right books: duplication now cites *The Pragmatic
     Programmer*, where DRY comes from (1.4).
+  - Measured on six merged pull requests with 17 known problems, two reviews
+    each: 62% of them found per review against 56% for v2.3.1, which is within
+    the noise, and no claim scored as false in either.
 
 ## 2.3.1 — 2026-12-25
 
