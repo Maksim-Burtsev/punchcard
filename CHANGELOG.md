@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.4.0 — 2026-12-27
 
 - **Every principle checked against its books (#48).** The 78 principles and
   the 15 core lines were checked against the text of the 30 books. In eight a
