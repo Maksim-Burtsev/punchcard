@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+- **Every principle checked against its books (#48).** The 78 principles and
+  the 15 core lines were checked against the text of the 30 books. In eight a
+  cited book said otherwise, fourteen listed a book that doesn't say it,
+  nineteen missed one that does, and 27 needed nothing.
+  - The rules now accept a row lock or a serializable transaction as the
+    answer to a race (5.3), two services that each keep their own model of a
+    customer (10.5), a price copied onto an order line on purpose (5.1), an
+    untouched vendored library (1.4), and a feature deleted together with its
+    tests (8.8, 9.2).
+  - They are stricter in three places: a wait on a pool, a thread or a queue
+    needs a bound inside one process too (6.4), an HTTP or UI type below the
+    edge is a finding (3.1), and a value that is tedious to pass in no longer
+    excuses a global (3.3).
+  - Findings name the right books: duplication now cites *The Pragmatic
+    Programmer*, where DRY comes from (1.4).
+
 ## 2.3.1 — 2026-12-25
 
 - **A review never kills your own processes (#75).** `/punchcard` and

@@ -55,11 +55,13 @@ diagram: ask what set of code must now be correct for the claim to hold, and fla
 enlarges it — a new module reaching the sensitive store, a broad surface (a shell, a generic host API,
 standing production credentials) handed out where three named operations would do.
 **Unless:** Inside one process and one deploy unit, co-designed neighbours may trust each other under
-an explicit contract, and paranoid symmetric checking there is the defect. A mediated choke point is
-real cost — a new failure point needing its own availability story — so do not demand one for a
-handful of actions, and it must forward the caller's identity rather than act under its own
-privileged role. Splitting code that sits wholly inside one trust boundary buys interfaces, not
-security (F7, F9).
+an explicit contract, and paranoid symmetric checking there is the defect. A call a service makes on
+its own behalf, such as a nightly job, has no end user: there its workload identity is the
+authority, limited to the operations it needs. A proxy in front of the target is real cost — a new
+failure point needing its own availability story — so for a handful of actions ask for a few narrow
+operations on the target itself; a proxy, where used, must forward the caller's identity rather than
+act under its own privileged role. Splitting code that sits wholly inside one trust boundary buys
+interfaces, not security (F7, F9).
 **Sources:** (29, 30; F7, F9)
 
 ### 7.4 Make every claimed security property enforceable at one locatable place
@@ -111,8 +113,9 @@ no way to erase it, or a log carries the sensitive payload itself.
 **Unless:** Failure analysis still needs something: a stable reason code, the field name, a length or
 a hash, a correlation or request id, named fields read through explicit accessors. One-time
 canonicalization — decoding to a known encoding, normalizing Unicode — followed by validation is
-legitimate; silent scrubbing is not. Audit volume nobody reads is not an improvement, and an alarm
-that fires daily is worse than none — fix the frequency rather than deleting the record.
+legitimate, and so is an HTML sanitizer that parses untrusted markup and returns a value meeting a
+stated contract; silent scrubbing is not. Audit volume nobody reads is not an improvement, and an
+alarm that fires daily is worse than none — fix the frequency rather than deleting the record.
 **Sources:** (27, 29, 30)
 
 ### 7.7 Hold configuration and defaults to the same bar as the code

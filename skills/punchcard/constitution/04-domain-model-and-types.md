@@ -28,8 +28,8 @@ construction enforces the rule, not a shared `validate...` helper, which leaves 
 sites free to forget it.
 **Unless:** There is one interpreting site and the rest is pass-through plumbing that never reads the
 value; the value genuinely spans the full range of its primitive; or the rule varies by caller, in
-which case it is policy belonging to the context and not an invariant of the value. Do not redefine a
-well-known external term (ISBN, email) to fit a local rule — introduce a new term beside it.
+which case it is policy belonging to the context and not an invariant of the value. Do not redefine
+an externally standardized term (ISBN) to fit a local rule — introduce a new term beside it.
 **Sources:** (05, 09, 13, 15, 25, 30; F3, F4)
 
 ### 4.3 Make construction the enforcement point, and enforce the whole concept
@@ -43,7 +43,9 @@ value or fails loudly.
 is legitimate and not a finding (F4). Reconstituting data that is already stored may be more lenient
 than creating a new value; balking on bad stored state still beats silently repairing it. Do not
 invent a bound to satisfy the rule: an unknown limit is a question for a domain expert, not a number
-to guess. A single deliberate canonicalization step before validation is fine.
+to guess. A single deliberate canonicalization step before validation is fine, and so is a
+substitute the domain itself defines: an empty value for a field the operation can do without, a cap
+that is the business rule.
 **Sources:** (09, 13, 15, 25, 30; F4)
 
 ### 4.4 Leave exactly one door to state an invariant depends on
@@ -65,7 +67,7 @@ and derives a business outcome — eligibility, pricing, a limit, a status decis
 could answer itself, while that owner already holds behaviour of the same kind. It escalates when
 the same rule now appears in a second handler, or lands in code that has been patched for this
 reason before: that repetition is the signal to move the logic up the scale, and it is cheapest
-early. A domain type whose signatures name web request, framework or messaging types is 5.5's
+early. A domain type whose signatures name web request, framework or messaging types is 3.1's
 finding, not this one — raise it there.
 **Unless:** A codebase deliberately built on transaction scripts or table modules is making a
 whole-application choice, not committing a per-diff defect — do not demand a rich model or mapping

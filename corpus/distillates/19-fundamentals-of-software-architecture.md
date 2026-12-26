@@ -43,7 +43,7 @@
 ### 19.7 Treat every new remote call as unreliable, slow, insecure, and invisible until proven otherwise
 - **Why:** The fallacies of distributed computing are the book's checklist for distributed change: the network fails, latency is never zero (and the tail is what breaks a chain), bandwidth is finite so an oversized payload is stamp coupling at request-rate scale, each endpoint is its own trust boundary, and compensating updates are assumed to always succeed until they don't.
 - **Applies:** Any diff that turns a local call into a remote one, adds a service hop, exposes an endpoint, or coordinates updates across services with a rollback path.
-- **Unless:** None of it applies in-process — timeouts, correlation IDs, and circuit breakers around a method call are ceremony. Do not stack retries on non-idempotent operations, and an ACID transaction in one service needs no compensation logic.
+- **Unless:** None of it applies in-process — timeouts, correlation IDs, and circuit breakers around a method call are ceremony. An ACID transaction in one service needs no compensation logic.
 - **Source:** Ch. 9 Fallacies of Distributed Computing #1–#11
 
 ### 19.8 Reject components named for entities, and apply the conjunction test to what the component now owns

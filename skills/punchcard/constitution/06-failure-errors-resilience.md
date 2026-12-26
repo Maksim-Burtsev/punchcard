@@ -19,7 +19,7 @@ This chapter answers what happens to this diff on a bad day: how a failure is re
 
 ### 6.4 Bound every wait that leaves the process, and define what the caller does when it expires
 **Finding:** Any call in the diff crossing a process, host, or pool boundary with no explicit timeout — sockets, HTTP, RPC, database calls, message request/reply, connection- and thread-pool checkouts, lock and queue waits — including calls through a vendor client where the socket is hidden and the default is infinite. Equally a finding: a timeout with no defined behavior on expiry, which is a rethrow into nothing or an immediate retry into the same broken dependency. For an added synchronous dependency, the reviewer asks for one named behavior while it hangs; silence is the finding.
-**Unless:** In-process calls owe none of this — timeouts around a method call are ceremony. A bound picked arbitrarily is its own defect: a pool sized too small produces contention indistinguishable from a slow dependency, so a number with no basis is worth a note. Nobody owes an enumeration of every failure permutation, just one defined degraded behavior.
+**Unless:** A plain in-process method call owes none of this, and neither does a short lock around work that cannot block. A wait for a pooled resource, another thread or a queue does, even inside one process. A bound picked arbitrarily is its own defect: a pool sized too small produces contention indistinguishable from a slow dependency, so a number with no basis is worth a note. Nobody owes an enumeration of every failure permutation, just one defined degraded behavior.
 **Sources:** (18, 19, 28, 29, 30; F13)
 
 ### 6.5 Ship the bound with anything the change lets grow with traffic

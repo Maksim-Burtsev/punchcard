@@ -10,12 +10,13 @@ finding is in (F2).
 ### 9.1 Read where the diff landed as evidence about the boundaries
 **Finding:** One coherent change — a single rule, field, format or user-visible behavior — had to be
 edited into several modules in lockstep, and each edit exists only because of the others. The tells
-are in the file list plus the code around it: the same new field added to a request type, a mapper, a
-validator, an entity and a template; a new variant requiring an arm in three sibling switches; a
-parallel hierarchy that must grow a class in each branch. Flag the boundary, not the individual
-edits, and name which module should have absorbed the change. The same finding fires the other way:
-a diff that repeatedly patches one file the surrounding code has clearly been patching before —
-stacked special cases, a growing chain of flags on one call — is reporting a concept that has no home.
+are in the file list plus the code around it: the same new field copied by hand through a request
+type, a mapper and an entity that only pass it on; a new variant requiring an arm in three sibling
+switches; a parallel hierarchy that must grow a class in each branch. Flag the boundary, not the
+individual edits, and name which module should have absorbed the change. The same finding fires the
+other way: a diff that repeatedly patches one file the surrounding code has clearly been patching
+before — stacked special cases, a growing chain of flags on one call — is reporting a concept that
+has no home.
 **Unless:** Wide but shallow edits with no shared reason to change — a mechanical rename, a
 formatting pass, an interface a compiler forced — are not scatter. Vertical slices legitimately touch
 a layer per stage when each layer's edit means something different there. Cross-service ripple is
@@ -35,6 +36,8 @@ change is harmless; when the tooling performs the change and the tests are solid
 inside a refactor is still a refactor. A behavior change forced by the restructuring — a name that
 was already a lie, a bug the extraction makes unrepresentable — is fine when called out explicitly
 in the diff rather than left for the reviewer to notice.
+A test removed or rewritten because the diff openly removes or changes the behavior it covered is
+not this finding; 8.8 sets the burden of proof.
 **Sources:** (05, 06, 07, 08, 09, 24; F11)
 
 ### 9.3 Demand behavior evidence that existed and passed before a behavior-preserving rework
@@ -45,9 +48,10 @@ written after the rework, against the reworked code, do not close this — they 
 whatever it turned out to be. The same finding fires when the rework's only claimed net is a slow
 end-to-end suite or manual verification for a localized logic change.
 **Unless:** The touched code was pre-existing and untested and this diff is actively bringing it
-under test — then 9.4 governs. A mechanical, signature-preserving move performed by tooling, whose
-result the reviewer can verify is character-identical, needs less; so does code whose behavior is
-fully constrained by types the compiler checks.
+under test — then 9.4 governs. A coarse suite that was added first so untested code could be split,
+and is named as temporary, is a valid net for that split. A mechanical, signature-preserving move
+performed by tooling, whose result the reviewer can verify is character-identical, needs less; so
+does a move or rename whose every broken use the compiler reports.
 **Sources:** (05, 06, 08, 09, 22, 24; F11)
 
 ### 9.4 Grant the legacy exception only to a diff that is actually bringing the code under test, and book the scar
@@ -73,8 +77,9 @@ labeled behavior-preserving.
 released or reverted on its own: an old and a new implementation swapped wholesale, a representation
 replaced in place across the tree, a rewrite that must land complete or not at all. Ask for the
 staged form — the new representation built beside the old, callers moved a few at a time behind the
-original interface, incomplete work guarded so the mainline stays releasable at every step. Each step
-must state how it is undone in production, not just in the repository.
+original interface, incomplete work guarded so the mainline stays releasable at every step. A step
+that changes what production does must state how it is backed out there: a toggle, a redeploy of the
+previous version, or, for a schema or data step, the forward change that repairs it.
 **Unless:** A genuinely atomic change that is smaller as one step than as three — the compiler forces
 all call sites, and splitting it would create a broken intermediate state — is correct as one diff. A
 mechanical change that is large in lines but uniform in kind is readable at scale; judge by the

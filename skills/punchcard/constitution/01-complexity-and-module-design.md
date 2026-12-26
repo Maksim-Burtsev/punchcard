@@ -23,13 +23,13 @@ consumer is 3.2's finding, not this one.
 **Sources:** (01, 02, 12, 13, 18; F2)
 
 ### 1.2 Flag over-decomposition as hard as under-decomposition
-**Finding:** Pass-through methods that only forward, a class with one caller and one collaborator, a
-facade that adds no decision, a helper extracted so small that its name says less than its body, a
-parameter threaded through units that never read it, a parallel hierarchy the diff must edit in
-lockstep to add one variant. Also file the reverse-direction finding on refactors: an extraction
-whose pieces cannot be understood or exercised standing alone, that needs the reader to flip between
-the halves to understand either, or that breaks a loop's early exit, is a defect against the
-refactoring, not an improvement (F5).
+**Finding:** Pass-through methods that only forward, a small class that serves a single client and
+does little of its own, a facade that narrows nothing, a helper extracted so small that its name
+says less than its body, a parameter threaded through units that never read it, a parallel hierarchy
+the diff must edit in lockstep to add one variant. Also file the reverse-direction finding on
+refactors: an extraction whose pieces cannot be understood or exercised standing alone, that needs
+the reader to flip between the halves to understand either, or that breaks a loop's early exit, is a
+defect against the refactoring, not an improvement (F5).
 **Unless:** A subtask that is genuinely independent, or a general-purpose mechanism being peeled away
 from special-purpose policy, is worth its interface even when small; a delegating entry point that
 narrows a subsystem's surface is doing real work; and where the codebase's existing convention is
@@ -58,8 +58,8 @@ value, a unit or encoding assumption — now exists in two places, such that one
 the other silently wrong. This fires with no copied text: a computation over another module's data
 layout, a constant that must match a schema, a switch that must gain an arm whenever a sibling
 hierarchy does. One knowing, briefly-lived second copy may be tolerated when the diff names it; a
-third copy blocks. Forks of a module and vendored copies are findings in their own right, because
-every future fix must chase every copy (F3).
+third copy blocks. A fork of a module, or a vendored copy that is edited locally or sits beside
+another version, is a finding in its own right, because every future fix must chase every copy (F3).
 **Unless:** Two things that merely resemble each other are not duplicated knowledge — do not force
 lookalikes into one shape when they answer to different reasons to change; where unification is
 unclear the remedy is to move the copies next to each other and make them symmetrical, not to invent
